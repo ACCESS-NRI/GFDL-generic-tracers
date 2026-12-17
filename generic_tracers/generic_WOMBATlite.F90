@@ -358,7 +358,6 @@ module generic_WOMBATlite
         ligK, &
         fecol, &
         fescaven, &
-        fescadet, &
         fecoag2det, &
         fesources, &
         fesinks, &
@@ -453,7 +452,6 @@ module generic_WOMBATlite
         id_ligK = -1, &
         id_fecol = -1, &
         id_fescaven = -1, &
-        id_fescadet = -1, &
         id_fecoag2det = -1, &
         id_fesources = -1, &
         id_fesinks = -1, &
@@ -1000,11 +998,6 @@ module generic_WOMBATlite
     vardesc_temp = vardesc( &
         'fescaven', 'Scavenging of free Fe onto detritus (organic + inorganic)', 'h', 'L', 's', 'mol/kg/s', 'f')
     wombat%id_fescaven = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
-        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
-
-    vardesc_temp = vardesc( &
-        'fescadet', 'Scavenging of free Fe onto organic detritus', 'h', 'L', 's', 'mol/kg/s', 'f')
-    wombat%id_fescadet = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
@@ -2429,7 +2422,6 @@ module generic_WOMBATlite
     wombat%felig(:,:,:) = 0.0
     wombat%fecol(:,:,:) = 0.0
     wombat%fescaven(:,:,:) = 0.0
-    wombat%fescadet(:,:,:) = 0.0
     wombat%fesources(:,:,:) = 0.0
     wombat%fesinks(:,:,:) = 0.0
     wombat%fecoag2det(:,:,:) = 0.0
@@ -2940,7 +2932,6 @@ module generic_WOMBATlite
       ! Scavenging of Fe` onto biogenic particles
       partic = (det_mmolm3*2 + caco3_mmolm3*8.3)
       wombat%fescaven(i,j,k) = wombat%feIII(i,j,k) * (1e-7/86400.0 + wombat%kscav_dfe * partic)
-      wombat%fescadet(i,j,k) = wombat%fescaven(i,j,k) * det_mmolm3*2 / (partic+epsi)
 
       ! Coagulation of colloidal Fe (umol/m3) to form sinking particles (mmol/m3)
       ! Following Tagliabue et al. (2023), make coagulation rate dependent on DOC and Phytoplankton biomass
@@ -2974,7 +2965,6 @@ module generic_WOMBATlite
 
       ! Convert the terms back to mol/kg
       wombat%fescaven(i,j,k) = wombat%fescaven(i,j,k) * umol_m3_to_mol_kg
-      wombat%fescadet(i,j,k) = wombat%fescadet(i,j,k) * umol_m3_to_mol_kg
       wombat%feIII(i,j,k) = wombat%feIII(i,j,k) * umol_m3_to_mol_kg
       wombat%ligK(i,j,k) = wombat%ligK(i,j,k) * 1e9 ! PJB: convert back to L/mol
       wombat%felig(i,j,k) = wombat%felig(i,j,k) * umol_m3_to_mol_kg
@@ -3257,7 +3247,7 @@ module generic_WOMBATlite
                                 wombat%zoomorq(i,j,k) * zoo_Fe2C - &
                                 wombat%zoograzdet(i,j,k) * det_Fe2C - &
                                 wombat%detremi(i,j,k) * det_Fe2C + &
-                                wombat%fescadet(i,j,k) + &
+                                wombat%fescaven(i,j,k) + &
                                 wombat%fecoag2det(i,j,k) )
 
       ! Oxygen equation ! [molO2/kg]
@@ -3786,10 +3776,6 @@ module generic_WOMBATlite
       used = g_send_data(wombat%id_fescaven, wombat%fescaven, model_time, &
           rmask=grid_tmask, is_in=isc, js_in=jsc, ks_in=1, ie_in=iec, je_in=jec, ke_in=nk)
 
-    if (wombat%id_fescadet > 0) &
-      used = g_send_data(wombat%id_fescadet, wombat%fescadet, model_time, &
-          rmask=grid_tmask, is_in=isc, js_in=jsc, ks_in=1, ie_in=iec, je_in=jec, ke_in=nk)
-
     if (wombat%id_fecoag2det > 0) &
       used = g_send_data(wombat%id_fecoag2det, wombat%fecoag2det, model_time, &
           rmask=grid_tmask, is_in=isc, js_in=jsc, ks_in=1, ie_in=iec, je_in=jec, ke_in=nk)
@@ -4275,7 +4261,6 @@ module generic_WOMBATlite
     allocate(wombat%ligK(isd:ied, jsd:jed, 1:nk)); wombat%ligK(:,:,:)=0.0
     allocate(wombat%fecol(isd:ied, jsd:jed, 1:nk)); wombat%fecol(:,:,:)=0.0
     allocate(wombat%fescaven(isd:ied, jsd:jed, 1:nk)); wombat%fescaven(:,:,:)=0.0
-    allocate(wombat%fescadet(isd:ied, jsd:jed, 1:nk)); wombat%fescadet(:,:,:)=0.0
     allocate(wombat%fecoag2det(isd:ied, jsd:jed, 1:nk)); wombat%fecoag2det(:,:,:)=0.0
     allocate(wombat%fesources(isd:ied, jsd:jed, 1:nk)); wombat%fesources(:,:,:)=0.0
     allocate(wombat%fesinks(isd:ied, jsd:jed, 1:nk)); wombat%fesinks(:,:,:)=0.0
@@ -4394,7 +4379,6 @@ module generic_WOMBATlite
         wombat%ligK, &
         wombat%fecol, &
         wombat%fescaven, &
-        wombat%fescadet, &
         wombat%fecoag2det, &
         wombat%fesources, &
         wombat%fesinks, &
