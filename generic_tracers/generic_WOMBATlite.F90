@@ -232,6 +232,7 @@ module generic_WOMBATlite
         fburyscaler, &
         fburykflux, &
         detlrem_sed, &
+        detfelrem_sed, &
         wdetbio, &
         wdetmax, &
         wdetphyexp, &
@@ -246,7 +247,6 @@ module generic_WOMBATlite
         detsedimentmax, &
         detfesedimentmax, &
         caco3sedimentmax, &
-        seddenitmax, &
         f_inorg, &
         pic2pocmax, &
         disscal, &
@@ -315,9 +315,13 @@ module generic_WOMBATlite
         detfe_btm, &
         caco3_btm, &
         det_sed_remin, &
+        det_sed_aerob, &
         det_sed_denit, &
+        det_sed_burial, &
         detfe_sed_remin, &
+        detfe_sed_burial, &
         caco3_sed_remin, &
+        caco3_sed_burial, &
         fbury, &
         ffebury, &
         fdenit, &
@@ -493,15 +497,19 @@ module generic_WOMBATlite
         id_tri_lpar = -1, &
         id_nitrfix = -1, &
         id_det_sed_remin = -1, &
+        id_det_sed_aerob = -1, &
         id_det_sed_denit = -1, &
         id_det_sed_depst = -1, &
+        id_det_sed_burial = -1, &
         id_fbury = -1, &
         id_ffebury = -1, &
         id_fdenit = -1, &
         id_detfe_sed_remin = -1, &
         id_detfe_sed_depst = -1, &
+        id_detfe_sed_burial = -1, &
         id_caco3_sed_remin = -1, &
         id_caco3_sed_depst = -1, &
+        id_caco3_sed_burial = -1, &
         id_zeuphot = -1, &
         id_seddep = -1, &
         id_sedmask = -1, &
@@ -842,8 +850,14 @@ module generic_WOMBATlite
 
     vardesc_temp = vardesc( &
         'det_sed_remin', 'Rate of remineralisation of detritus in accumulated sediment', &
-        'h', '1', 's', 'mol/m^2/s', 'f')
+        'h', '1', 's', 'molC/m^2/s', 'f')
     wombat%id_det_sed_remin = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
+        'det_sed_aerob', 'Rate of oxic remineralisation of detritus in accumulated sediment', &
+        'h', '1', 's', 'molC/m^2/s', 'f')
+    wombat%id_det_sed_aerob = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
@@ -856,6 +870,12 @@ module generic_WOMBATlite
         'det_sed_depst', 'Rate of deposition of detritus to sediment at base of water column', &
         'h', '1', 's', 'mol/m^2/s', 'f')
     wombat%id_det_sed_depst = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
+        'det_sed_burial', 'Rate of burial of detritus within sediment at base of water column', &
+        'h', '1', 's', 'mol/m^2/s', 'f')
+    wombat%id_det_sed_burial = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
@@ -889,6 +909,12 @@ module generic_WOMBATlite
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
+        'detfe_sed_burial', 'Rate of burial of detrital iron within sediment at base of water column', &
+        'h', '1', 's', 'molFe/m^2/s', 'f')
+    wombat%id_detfe_sed_burial = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
         'caco3_sed_remin', 'Rate of remineralisation of CaCO3 in accumulated sediment', &
         'h', '1', 's', 'mol/m^2/s', 'f')
     wombat%id_caco3_sed_remin = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
@@ -898,6 +924,12 @@ module generic_WOMBATlite
         'caco3_sed_depst', 'Rate of deposition of CaCO3 to sediment at base of water column', &
         'h', '1', 's', 'mol/m^2/s', 'f')
     wombat%id_caco3_sed_depst = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
+        'caco3_sed_burial', 'Rate of burial of CaCO3 within sediment at base of water column', &
+        'h', '1', 's', 'mol/m^2/s', 'f')
+    wombat%id_caco3_sed_burial = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
@@ -1523,7 +1555,11 @@ module generic_WOMBATlite
 
     ! Detritus remineralisation rate constant in sediments [1/s]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('detlrem_sed', wombat%detlrem_sed, 0.01/86400.0)
+    call g_tracer_add_param('detlrem_sed', wombat%detlrem_sed, 0.001/86400.0)
+
+    ! Detrital iron remineralisation rate constant in sediments [1/s]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detfelrem_sed', wombat%detfelrem_sed, 0.01/86400.0)
 
     ! CaCO3 remineralisation rate constant [1/s]
     !-----------------------------------------------------------------------
@@ -1531,7 +1567,7 @@ module generic_WOMBATlite
 
     ! CaCO3 remineralization rate constant in sediments [1/s]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('caco3lrem_sed', wombat%caco3lrem_sed, 0.01/86400.0)
+    call g_tracer_add_param('caco3lrem_sed', wombat%caco3lrem_sed, 0.001/86400.0)
 
     ! Ceiling of omega in the sediments (controls rate of CaCO3 dissolution) [0-1]
     ! - if == 1.0, then there may be at minimum no dissolution of CaCO3
@@ -1554,10 +1590,6 @@ module generic_WOMBATlite
     ! Maximum fraction of detrital carbon that can be present in the active sediment pool [mol/m2]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('caco3sedimentmax', wombat%caco3sedimentmax, 1.0)
-
-    ! Maximum fraction of organic carbon that is remineralised with denitrification [1]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('seddenitmax', wombat%seddenitmax, 0.9)
 
     ! CaCO3 inorganic fraction [1]
     !-----------------------------------------------------------------------
@@ -2073,11 +2105,25 @@ module generic_WOMBATlite
     wombat%p_caco3_sediment(:,:,1) =  wombat%p_caco3_sediment(:,:,1) + wombat%caco3_btm(:,:) * (1.0-wombat%fbury(:,:)) ! [mol/m2]
     call g_tracer_set_values(tracer_list, 'caco3', 'btm_reservoir', 0.0)
 
-    ! Cap (i.e., bury permanently) any organic detritus and CaCO3 greater than a threshold concentration.
-    ! This avoids an unrealistic accumulation of material that exchanges with the overlying water column.
-    wombat%p_det_sediment(:,:,1) = min(wombat%p_det_sediment(:,:,1), wombat%detsedimentmax)
-    wombat%p_detfe_sediment(:,:,1) = min(wombat%p_detfe_sediment(:,:,1), wombat%detfesedimentmax)
-    wombat%p_caco3_sediment(:,:,1) = min(wombat%p_caco3_sediment(:,:,1), wombat%caco3sedimentmax)
+    if (do_burial) then
+      ! Recalculate burial rate given fraction burial (fbury) plus whatever exceeds the cap in total sediment detritus
+      wombat%det_sed_burial(:,:) = (wombat%det_btm(:,:) * wombat%fbury(:,:) &
+                                 + max(0.0, wombat%p_det_sediment(:,:,1) - wombat%detsedimentmax)) / dt
+      wombat%detfe_sed_burial(:,:) = (wombat%detfe_btm(:,:) * wombat%ffebury(:,:) &
+                                   + max(0.0, wombat%p_detfe_sediment(:,:,1) - wombat%detfesedimentmax)) / dt
+      wombat%caco3_sed_burial(:,:) = (wombat%caco3_btm(:,:) * wombat%fbury(:,:) &
+                                   + max(0.0, wombat%p_caco3_sediment(:,:,1) - wombat%caco3sedimentmax)) / dt
+      ! Cap (i.e., bury permanently) any organic detritus and CaCO3 greater than a threshold concentration.
+      ! This avoids an unrealistic accumulation of material that exchanges with the overlying water column.
+      wombat%p_det_sediment(:,:,1) = min(wombat%p_det_sediment(:,:,1), wombat%detsedimentmax)
+      wombat%p_detfe_sediment(:,:,1) = min(wombat%p_detfe_sediment(:,:,1), wombat%detfesedimentmax)
+      wombat%p_caco3_sediment(:,:,1) = min(wombat%p_caco3_sediment(:,:,1), wombat%caco3sedimentmax)
+    else
+      wombat%det_sed_burial(:,:) = 0.0
+      wombat%detfe_sed_burial(:,:) = wombat%detfe_btm(:,:) * wombat%ffebury(:,:) / dt
+      wombat%caco3_sed_burial(:,:) = 0.0
+    endif
+
 
 
     ! Send diagnostics
@@ -2100,6 +2146,18 @@ module generic_WOMBATlite
 
     if (wombat%id_ffebury > 0) &
       used = g_send_data(wombat%id_ffebury, wombat%ffebury, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
+    if (wombat%id_det_sed_burial > 0) &
+      used = g_send_data(wombat%id_det_sed_burial, wombat%det_sed_burial, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
+    if (wombat%id_detfe_sed_burial > 0) &
+      used = g_send_data(wombat%id_detfe_sed_burial, wombat%detfe_sed_burial, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
+    if (wombat%id_caco3_sed_burial > 0) &
+      used = g_send_data(wombat%id_caco3_sed_burial, wombat%caco3_sed_burial, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
   end subroutine generic_WOMBATlite_update_from_bottom
@@ -2220,7 +2278,7 @@ module generic_WOMBATlite
     real                                    :: biof, biodoc
     real                                    :: phy_Fe2C, zoo_Fe2C, det_Fe2C
     real                                    :: phy_minqfe, phy_maxqfe
-    real                                    :: zoo_slmor, o2lim
+    real                                    :: zoo_slmor, o2lim, no3lim
     real                                    :: hco3, ddic, do2_sink
     real                                    :: dzt_bot, dzt_bot_os
     real, dimension(:,:,:,:), allocatable   :: n_pools, c_pools, fe_pools
@@ -2753,7 +2811,7 @@ module generic_WOMBATlite
       fbc = wombat%bbioh ** (Temp(i,j,k))
 
       ! Variable rates of remineralisation
-      o2lim = max(0.0, min(1.0, 1.0 - exp(-o2_mmolm3)))
+      o2lim = 1.0 - exp(-max(0.0, o2_mmolm3))
       wombat%reminr(i,j,k) = wombat%detlrem * fbc * o2lim
 
 
@@ -3021,7 +3079,7 @@ module generic_WOMBATlite
       Xzoo = (  wombat%zooepsphy * zval1 + wombat%zooepsdet * zval2 )
 
       ! Oxygen limitation term reducing zooplankton grazing pressure in low-oxygen waters
-      o2lim = max(0.0, min(1.0, 1.0 - exp(-o2_mmolm3/wombat%zooo2efold)))
+      o2lim = 1.0 - exp(-max(0.0, o2_mmolm3)/wombat%zooo2efold)
 
       ! Grazing rate of zooplankton
       g_zoo = wombat%zoogmax * fbc * o2lim * Xzoo / (wombat%zoogmax * fbc + Xzoo)
@@ -3587,14 +3645,34 @@ module generic_WOMBATlite
         omega_calc=wombat%sedomega_cal(:,:))
 
     do j = jsc,jec; do i = isc,iec;
+
+      !!!~~~ Determine the maximum potential sedimentary remineralisation rate ~~~!!!
       fbc = wombat%bbioh ** (wombat%sedtemp(i,j))
-      if ((wombat%sedo2(i,j) >= 0.0) .or. (wombat%sedno3(i,j) >= 0.0)) then
-        wombat%det_sed_remin(i,j) = wombat%detlrem_sed * fbc * wombat%p_det_sediment(i,j,1) ! [mol/m2/s]
-        wombat%detfe_sed_remin(i,j) = wombat%detlrem_sed * fbc * wombat%p_detfe_sediment(i,j,1) ! [mol/m2/s]
+      wombat%det_sed_remin(i,j) = wombat%detlrem_sed * fbc * wombat%p_det_sediment(i,j,1) ! [mol/m2/s]
+      wombat%detfe_sed_remin(i,j) = wombat%detfelrem_sed * fbc * wombat%p_detfe_sediment(i,j,1) ! [mol/m2/s]
+
+      !!!~~~ Benthic denitrification ~~~!!!
+      if (do_benthic_denitrification) then
+        ! sedimentary denitrification (Bohlen et al., 2012 Global Biogeochemical Cycles)
+        !   Stoichiometry of 94 mol NO3 used per 122 mol organic carbon oxidised (Paulmier et al, 2009 BG)
+        wombat%fdenit(i,j) = min(0.9, 122.0/94.0 * (0.083 + 0.21 &
+                           * 0.98**((wombat%sedo2(i,j) - wombat%sedno3(i,j))/mmol_m3_to_mol_kg)))
+        no3lim = 1.0 - exp(-max(0.0, wombat%sedno3(i,j))/mmol_m3_to_mol_kg)
+        wombat%det_sed_denit(i,j) = wombat%det_sed_remin(i,j) * wombat%fdenit(i,j) * no3lim
       else
-        wombat%det_sed_remin(i,j) = 0.0
-        wombat%detfe_sed_remin(i,j) = 0.0
+        wombat%det_sed_denit(i,j) = 0.0 ! [mol/m2/s]
+        wombat%fdenit(i,j) = 0.0
       endif
+
+      !!!~~~ Oxic remineralisation ~~~!!!
+      o2lim = 1.0 - exp(-max(0.0, wombat%sedo2(i,j))/mmol_m3_to_mol_kg)
+      wombat%det_sed_aerob(i,j) = wombat%det_sed_remin(i,j) * (1.0 - wombat%fdenit(i,j)) * o2lim
+
+      !!!~~~ Real remineralisation rate and fdenit in sediments ~~~!!!
+      wombat%det_sed_remin(i,j) = wombat%det_sed_denit(i,j) + wombat%det_sed_aerob(i,j)
+      wombat%fdenit(i,j) = wombat%det_sed_denit(i,j) / (wombat%det_sed_remin(i,j) + epsi)
+      !wombat%detfe_sed_remin(i,j) = wombat%det_sed_remin(i,j) &
+      !                            * wombat%p_detfe_sediment(i,j,1)/(wombat%p_det_sediment(i,j,1) + epsi)
 
       !!!~~~ CaCO3 dissolution ~~~!!!
       if (do_caco3_dynamics) then
@@ -3605,23 +3683,11 @@ module generic_WOMBATlite
                                       * (1.0 - 0.2081)**(wombat%caco3rem_sedexp)
       endif
 
-      !!!~~~ Benthic denitrification ~~~!!!
-      if (do_benthic_denitrification) then
-        ! sedimentary denitrification (Bohlen et al., 2012 Global Biogeochemical Cycles)
-        !   Stoichiometry of 94 mol NO3 used per 122 mol organic carbon oxidised (Paulmier et al, 2009 BG)
-        !   Hard limit where denitrification is at maximum 90% responsible for organic matter remin
-        wombat%det_sed_denit(i,j) = wombat%det_sed_remin(i,j) * min(wombat%seddenitmax * 94.0/122.0, &
-                                    (0.083 + 0.21 * 0.98**((wombat%sedo2(i,j) - wombat%sedno3(i,j))/mmol_m3_to_mol_kg)))
-        wombat%fdenit(i,j) = wombat%det_sed_denit(i,j) * 122.0/94.0 / (wombat%det_sed_remin(i,j) + epsi)
-      else
-        wombat%det_sed_denit(i,j) = 0.0 ! [mol/m2/s]
-        wombat%fdenit(i,j) = 0.0
-      endif
-
       ! Remineralisation of sediments to supply nutrient fields.
       ! btf values are positive from the water column into the sediment.
-      wombat%b_no3(i,j) = -16./122. * wombat%det_sed_remin(i,j) + wombat%det_sed_denit(i,j) ! [mol/m2/s]
-      wombat%b_o2(i,j) = 164./122. * wombat%det_sed_remin(i,j) * (1.0 - wombat%fdenit(i,j)) ! [mol/m2/s]
+      wombat%b_no3(i,j) = -16./122. * wombat%det_sed_remin(i,j) &
+                        + 94.0/122.0 * wombat%det_sed_denit(i,j) ! [mol/m2/s]
+      wombat%b_o2(i,j) = 164./122. * wombat%det_sed_aerob(i,j) ! [mol/m2/s]
       wombat%b_dic(i,j) = -1.0 * wombat%det_sed_remin(i,j) - wombat%caco3_sed_remin(i,j) ! [mol/m2/s]
       wombat%b_fe(i,j) = -1.0 * wombat%detfe_sed_remin(i,j) ! [mol/m2/s]
       wombat%b_alk(i,j) = -2.0 * wombat%caco3_sed_remin(i,j) - wombat%b_no3(i,j) ! [mol/m2/s]
@@ -3912,8 +3978,12 @@ module generic_WOMBATlite
       used = g_send_data(wombat%id_det_sed_remin, wombat%det_sed_remin, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
+    if (wombat%id_det_sed_aerob > 0) &
+      used = g_send_data(wombat%id_det_sed_aerob, wombat%det_sed_aerob, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
     if (wombat%id_det_sed_denit > 0) &
-      used = g_send_data(wombat%id_det_sed_denit, wombat%det_sed_denit, model_time, &
+      used = g_send_data(wombat%id_det_sed_denit, wombat%det_sed_denit * 94.0/122.0, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
     if (wombat%id_fdenit > 0) &
@@ -4293,14 +4363,18 @@ module generic_WOMBATlite
     allocate(wombat%aradiss(isd:ied, jsd:jed, 1:nk)); wombat%aradiss(:,:,:)=0.0
     allocate(wombat%pocdiss(isd:ied, jsd:jed, 1:nk)); wombat%pocdiss(:,:,:)=0.0
     allocate(wombat%det_sed_remin(isd:ied, jsd:jed)); wombat%det_sed_remin(:,:)=0.0
+    allocate(wombat%det_sed_aerob(isd:ied, jsd:jed)); wombat%det_sed_aerob(:,:)=0.0
     allocate(wombat%det_sed_denit(isd:ied, jsd:jed)); wombat%det_sed_denit(:,:)=0.0
+    allocate(wombat%det_sed_burial(isd:ied, jsd:jed)); wombat%det_sed_burial(:,:)=0.0
     allocate(wombat%det_btm(isd:ied, jsd:jed)); wombat%det_btm(:,:)=0.0
     allocate(wombat%fbury(isd:ied, jsd:jed)); wombat%fbury(:,:)=0.0
     allocate(wombat%ffebury(isd:ied, jsd:jed)); wombat%ffebury(:,:)=0.0
     allocate(wombat%fdenit(isd:ied, jsd:jed)); wombat%fdenit(:,:)=0.0
     allocate(wombat%detfe_sed_remin(isd:ied, jsd:jed)); wombat%detfe_sed_remin(:,:)=0.0
+    allocate(wombat%detfe_sed_burial(isd:ied, jsd:jed)); wombat%detfe_sed_burial(:,:)=0.0
     allocate(wombat%detfe_btm(isd:ied, jsd:jed)); wombat%detfe_btm(:,:)=0.0
     allocate(wombat%caco3_sed_remin(isd:ied, jsd:jed)); wombat%caco3_sed_remin(:,:)=0.0
+    allocate(wombat%caco3_sed_burial(isd:ied, jsd:jed)); wombat%caco3_sed_burial(:,:)=0.0
     allocate(wombat%caco3_btm(isd:ied, jsd:jed)); wombat%caco3_btm(:,:)=0.0
     allocate(wombat%zw(isd:ied, jsd:jed, 1:nk)); wombat%zw(:,:,:)=0.0
     allocate(wombat%zm(isd:ied, jsd:jed, 1:nk)); wombat%zm(:,:,:)=0.0
@@ -4411,14 +4485,18 @@ module generic_WOMBATlite
         wombat%aradiss, &
         wombat%pocdiss, &
         wombat%det_sed_remin, &
+        wombat%det_sed_aerob, &
         wombat%det_sed_denit, &
+        wombat%det_sed_burial, &
         wombat%det_btm, &
         wombat%fbury, &
         wombat%ffebury, &
         wombat%fdenit, &
         wombat%detfe_sed_remin, &
+        wombat%detfe_sed_burial, &
         wombat%detfe_btm, &
         wombat%caco3_sed_remin, &
+        wombat%caco3_sed_burial, &
         wombat%caco3_btm, &
         wombat%zw, &
         wombat%zm)
