@@ -270,7 +270,7 @@ The model carries tracers in [mol kg<sup>-1</sup>]. That is, moles of solute/tra
 | `zoogmax`          | Zooplankton maximum grazing rate [s⁻¹]                                      | 3.3/86400.0        |
 | `zooepsphy`        | Zooplankton prey capture rate coefficient for phytoplankton [m⁶/mmol²/s]    | 0.30/86400.0       |
 | `zooepsdet`        | Zooplankton prey capture rate coefficient for detritus [m⁶/mmol²/s]         | 1.00/86400.0       |
-| `zoopreyswitch`    | Zooplankton prey switching exponent [dimenionless]                          | 1.8                |
+| `zoopreyswitch`    | Zooplankton prey switching exponent [dimensionless]                         | 1.8                |
 | `zprefphy`         | Zooplankton preference for phytoplankton [dimensionless]                    | 1.0                |
 | `zprefdet`         | Zooplankton preference for detritus [dimensionless]                         | 1.0                |
 | `zoolmor`          | Zooplankton respiration rate [s⁻¹]                                          | 0.001/86400.0      |
@@ -286,7 +286,7 @@ The model carries tracers in [mol kg<sup>-1</sup>]. That is, moles of solute/tra
 | `detfelrem_sed`    | Sediment detrital iron remineralisation [s⁻¹]                               | 0.01/86400.0       |
 | `caco3lrem`        | Base CaCO₃ remineralisation [s⁻¹]                                           | 0.01/86400.0       |
 | `caco3lrem_sed`    | Sediment CaCO₃ remineralisation [s⁻¹]                                       | 0.001/86400.0      |
-| `omegamax_sed`     | Omega ceiling in sediments [dimenionless]                                   | 0.9                |
+| `omegamax_sed`     | Omega ceiling in sediments [dimensionless]                                  | 0.9                |
 | `caco3rem_sedexp`  | Exponent for CaCO3 dissolution due to undersaturation in sediments [dimensionless] | 4.5         |
 | `detsedimentmax`   | Maximum allowable concentration of detrital carbon in active pool [mol/m²]  | 1.0                |
 | `detfesedimentmax` | Maximum allowable concentration of detrital iron in active pool [mol/m²]    | 0.001              |
@@ -312,7 +312,7 @@ The model carries tracers in [mol kg<sup>-1</sup>]. That is, moles of solute/tra
 | `bottom_thickness` | Bottom layer thickness [m]                                                  | 0.1                |
 | `fburymin`         | Minimum fraction of particulate carbon permanently buried [dimensionless]   | 0.05               |
 | `fburyscaler`      | Scaler on fraction of particulate carbon permanently buried [dimensionless] | 0.70               |
-| `fburykflux`       | Half-saturation coefficient for the burial of detrital carbon [mmol/m²/day] | 5.0                |
+| `fburykflux`       | Rain rate scale for the burial of detrital carbon [mmol/m²/day]             | 5.0                |
 
 ---
 
@@ -474,7 +474,7 @@ $$
 
 _where_ <br>
 - $\mu_{phy}^{0ºC}$ is the rate of phytoplankton growth at 0ºC (`abioa`, [s<sup>-1</sup>]) <br>
-- $β_{auto}$ is the base temperature-sensitivity coefficient for autotrophy (`bbioa`, [dimenionless]) <br>
+- $β_{auto}$ is the base temperature-sensitivity coefficient for autotrophy (`bbioa`, [dimensionless]) <br>
 
 In the above, both $\mu_{phy}^{0ºC}$ and $β_{auto}$ are reference values input to the model and control how productive the ocean is and can therefore be modified to reflect known variations in the response of different phytoplankton types to temperature ([Anderson et al., 2021](https://www.nature.com/articles/s41467-021-26651-8)).
 
@@ -490,7 +490,7 @@ $$
 
 _where_  <br>
 - $\mu_{het}^{0ºC}$ is the rate of some heterotrophic metabolism at 0ºC ([s<sup>-1</sup>]) <br>
-- $β_{hete}$ is the base temperature-sensitivity coefficient for heterotrophy (`bbioh`, [dimenionless]) <br>
+- $β_{hete}$ is the base temperature-sensitivity coefficient for heterotrophy (`bbioh`, [dimensionless]) <br>
 
 See sections below for further details on heterotrophic metabolisms of mortality and grazing.
 
@@ -569,18 +569,18 @@ _where_ <br>
 
 This step diagnoses the **rate of chlorophyll synthesis** as a function of mixed-layer light, the phytoplankton growth rate and nutrient availability. The structure is consistent with the [Geider, MacIntyre & Kana (1997)](https://doi.org/10.3354/meps148187) formulation that relaxes the chlorophyll-to-carbon ratio towards an optimal value that supports photosynthetic growth under prevailing light and nutrient conditions.
 
-We first solve for the optimal chlorophyll-to-carbon ratio (`theta_opt`, $Q_{phy}^{*Chl:C}$, [mol C (mol C)<sup>-1</sup>]), which is diagnosed as the ratio required to support maximal photosynthetic carbon fixation under the ambient mean light level in the mixed layer, while accounting for nutrient limitation:
+We first solve for the optimal chlorophyll-to-carbon ratio (`theta_opt`, $Q_{phy}^{*Chl:C}$, [mg Chl (mg C)<sup>-1</sup>]), which is diagnosed as the ratio required to support maximal photosynthetic carbon fixation under the ambient mean light level in the mixed layer, while accounting for nutrient limitation:
 
 $$
 \begin{align}
-Q_{phy}^{*Chl:C} =& \quad \dfrac{Q_{phy}^{+Chl:C}}{1 + \dfrac{\alpha_{phy} PAR_{MLD} Q_{phy}^{+Chl:C}}{2 \mu_{phy}^{max} \cdot 86400 \max\left(0.01, \min \left(L_{phy}^{N}, L_{phy}^{Fe} \right) \right) }}
+Q_{phy}^{*Chl:C} =& \quad \dfrac{Q_{phy}^{+Chl:C}}{1 + \dfrac{\alpha_{phy}^{Chl} PAR_{MLD} Q_{phy}^{+Chl:C}}{2 \mu_{phy}^{max} \cdot 86400 \max\left(0.01, \min \left(L_{phy}^{N}, L_{phy}^{Fe} \right) \right) }}
 \end{align}
 $$
 
 _where_ <br>
 - $Q_{phy}^{+Chl:C}$ is the maximum allowable chlorophyll-to-carbon ratio (`phymaxqc`, [mol C (mol C)<sup>-1</sup>]) <br>
-- $\alpha_{phy}^{Chl}$ is the chlorophyll-specific initial slope of the P–I curve (`alphabio`, [s<sup>-1</sup> (W m<sup>-2</sup>)<sup>-1</sup> (mg/mg)<sup>-1</sup>]) <br>
-- $PAR_{MLD}$ is mean photosynthetically available radiation over the mixed layer (`radmld`, [W m<sup>-2></sup>]) <br>
+- $\alpha_{phy}^{Chl}$ is the chlorophyll-specific initial slope of the P–I curve (`alphabio`, [(W m<sup>-2</sup>)<sup>-1</sup> (mg/mg)<sup>-1</sup>]) <br>
+- $PAR_{MLD}$ is mean photosynthetically available radiation over the mixed layer (`radmld`, [W m<sup>-2</sup>]) <br>
 - $\mu_{phy}^{max} \cdot 86400$ is the temperature-dependent maximum phytoplankton growth rate (`phy_mumax`, [day<sup>-1</sup>]) <br>
 - $L_{phy}^{N}$ and $L_{phy}^{Fe}$ are the nutrient limitation factors for growth on N and Fe (`phy_lnit(i,j,k)`, [dimensionless]) (`phy_lfer(i,j,k)`, [dimensionless]) <br>
 
@@ -715,7 +715,7 @@ $$
 
 _where_ <br>
 - $T_K$ is in situ water temperature (`ztemk`, [ºK]) <br>
-- $I_{S}$ is a salinity coefficient (`zval`, [dimenionless]) <br>
+- $I_{S}$ is a salinity coefficient (`zval`, [dimensionless]) <br>
 - $[H^+]$ is in situ hydrogen ion concentration (`hp`, [mol L<sup>-1</sup>]) <br>
 - $\times10^{9}$ converts [mol Fe kg<sup>-1</sup>] to [nmol Fe kg<sup>-1</sup>] <br>
 - $dFe_{sol}$ is the final estimated solubility of dissolve iron in seawater (`fe3sol`, [nmol Fe kg<sup>-1</sup>]). <br>
@@ -751,7 +751,7 @@ $$
 \begin{align}
 Lig_{s}^{K} =& \quad 10^{-9} \cdot \bigg( 10^{ \left(17.27 - 1565.7 \left(T_K\right)^{-1} \right)} \\
              & \qquad  10^{\left(-0.7 \dfrac{PAR}{PAR + 10}\right)} \\
-             & \qquad 10^{\left(-0.0002 [DOC]^{2} + 0.034 [DOC] - 1.67 \cdot pH + 24.36\right)} \bigg)
+             & \qquad + 10^{\left(-0.0002 [DOC]^{2} + 0.034 [DOC] - 1.67 \cdot pH + 24.36\right)} \bigg)
 \end{align}
 $$
 
@@ -868,7 +868,7 @@ $$
 \begin{align}
 S_{coag} =& \quad H_{mix} \left(12 \cdot F_{coag} [DOC] + 9.05 \cdot B_{det}^{C}\right) \\
           & \quad + 2.49 \cdot B_{det}^{C} + 127.8 \cdot F_{coag} [DOC] + 725.7 \cdot B_{det}^{C} \\
-S_{agg}  =& \quad \dfrac{\left(dFe_{col}\right)^{4}}{\left(dFe_{col}\right)^{4} + \left(K_{dFe}^{agg}\right)^{4}} 
+S_{agg}  =& \quad \dfrac{\left(dFe_{col}\right)^{4}}{\left(dFe_{col}\right)^{4} + \left(K_{dFe}^{agg}\right)^{4}} \\
 F_{coag} =& \quad \max \left( \dfrac{1}{3}, \dfrac{B_{phy}^{C}}{B_{phy}^{C} + 0.03} \right)
 \end{align}
 $$
@@ -913,7 +913,7 @@ _where_ <br>
 - $\gamma_{zoo}^{\rightarrow C}$ is the linear loss rate of zooplankton biomass (`zoomorl`, [mmol C m<sup>-3</sup> s<sup>-1</sup>]) <br>
 - $\gamma_{phy}^{0^{\circ}C}$ is the linear loss rate of phytoplankton biomass at 0ºC (`phylmor`, [s<sup>-1</sup>]) <br>
 - $\gamma_{zoo}^{0^{\circ}C}$ is the linear loss rate of zooplankton biomass at 0ºC (`zoolmor`, [s<sup>-1</sup>]) <br>
-- $β_{hete}$ is the base temperature-sensitivity coefficient for heterotrophy (`bbioh`, [dimenionless]) <br>
+- $β_{hete}$ is the base temperature-sensitivity coefficient for heterotrophy (`bbioh`, [dimensionless]) <br>
 - $T$ is the in situ temperature (`Temp(i,j,k)`, [ºC]) <br>
 - $B_{phy}^{C}$ is the concentration of phytoplankton carbon biomass (`phy_mmolm3`, [mmol C m<sup>-3</sup>]) <br>
 - $B_{zoo}^{C}$ is the concentration of zooplankton carbon biomass (`zoo_mmolm3`, [mmol C m<sup>-3</sup>]) <br>
@@ -950,7 +950,7 @@ $$
 _where_ <br>
 - $\Gamma_{det}^{\rightarrow C}$ is the quadratic (density-dependent) loss rate of particulate organic detritus (`detremi`, [mmol C m<sup>-3</sup> s<sup>-1</sup>]) <br>
 - $\Gamma_{det}^{0^{\circ}C}$ is the quadratic (density-dependent) loss rate of particulate organic detritus at 0ºC (`detlrem`, [(mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>]) <br>
-- $β_{hete}$ is the base temperature-sensitivity coefficient for heterotrophy (`bbioh`, [dimenionless]) <br>
+- $β_{hete}$ is the base temperature-sensitivity coefficient for heterotrophy (`bbioh`, [dimensionless]) <br>
 - $T$ is the in situ temperature (`Temp(i,j,k)`, [ºC]) <br>
 - $L_{det}^{O_2}$ is a limiter of remineralisation in low oxygen conditions (`o2lim`, [dimensionless]) <br>
 - $B_{det}^{C}$ is the concentration of particulate organic detritus (`det_mmolm3`, [mmol C m<sup>-3</sup>]) <br>
@@ -980,11 +980,11 @@ $$
 
 _where_ <br>
 - $\mu_{zoo}^{max}$ is the maximum rate of zooplankton grazing at 0ºC (`zoogmax`, [s<sup>-1</sup>]) <br>
-- $β_{hete}$ is the base temperature-sensitivity coefficient for heterotrophy (`bbioh`, [dimenionless]) <br>
+- $β_{hete}$ is the base temperature-sensitivity coefficient for heterotrophy (`bbioh`, [dimensionless]) <br>
 - $T$ is the in situ temperature (`Temp(i,j,k)`, [ºC]) <br>
 - $L_{zoo}^{O_2}$ is a limiter of grazing in low oxygen conditions (`o2lim`, [dimensionless]) <br>
 - $B_{i}^{C}$ is the concentration of prey type $i$ carbon biomass ([mmol C m<sup>-3</sup>]) <br>
-- $\phi_{zoo}^{i}$ is the relative prey preference of zooplankton for prey type $i$ ([dimenionless]) <br>
+- $\phi_{zoo}^{i}$ is the relative prey preference of zooplankton for prey type $i$ ([dimensionless]) <br>
 - $\varepsilon_{zoo}^{i}$ is the prey capture rate coefficient of zooplankton for prey type $i$ ([(mmol C m<sup>-3</sup>)<sup>-2</sup> s<sup>-1</sup>]) <br>
 
 This formulation suppresses grazing at low prey biomass ($B_{i}^{C}$) due to reduced encounter and clearance rates, accelerates grazing at intermediate prey biomass as zooplankton effectively learn and switch to available prey, and saturates at high prey biomass due to handling-time limitation ([Gentleman and Neuheimer, 2008](https://doi.org/10.1093/plankt/fbn078); Rohr et al., [2022](https://doi.org/10.1016/j.pocean.2022.102878), [2024](https://doi.org/10.1029/2023GL107732)). This choice increases ecosystem stability and prolongs phytoplankton blooms relative to a Type II formulation.
@@ -1190,8 +1190,8 @@ $$
 $$
 
 _where_ <br>
-- $\Omega_{cal}$ is the saturation state of calcite (`omega_cal(i,j,k)`, [dimenionless]) <br>
-- $\Omega_{ara}$ is the saturation state of aragonite (`omega_ara(i,j,k)`, [dimenionless]) <br>
+- $\Omega_{cal}$ is the saturation state of calcite (`omega_cal(i,j,k)`, [dimensionless]) <br>
+- $\Omega_{ara}$ is the saturation state of aragonite (`omega_ara(i,j,k)`, [dimensionless]) <br>
 - $d_{CaCO_3}^{\Omega_{cal}}$ is the reference dissolution rate constant for calcite (`disscal`, [s<sup>-1</sup>])  <br>
 - $d_{CaCO_3}^{\Omega_{ara}}$ is the reference dissolution rate constant for aragonite (`dissara`, [s<sup>-1</sup>])  <br>
 - $d_{CaCO_3}^{\Gamma_{det}}$ is the reference dissolution rate constant per unit of small detrital organic carbon remineralised (`dissdet`, [(mmol C m<sup>-3</sup>)<sup>-1</sup>])  <br>
@@ -1408,7 +1408,7 @@ $$
 
 ### 14. Check for conservation of mass.
 
-When checks for the conservation of mass is enabled (`do_check_n_conserve = .true.` or `do_check_c_conserve = .true.`), the model will calculate the budget of nitrogen or carbon both before and after the ecosystem equations have completed. This checks that the ecosystem equations detailed above have indeed conserved the mass of both nitrogen and carbon within the ocean. In WOMBATlite, both $NO_3$ and $DIC$ should be perfectly conserved during ecosystem cycling. However, the exception to this is for nitrogen, where if either of `do_nitrogen_fixation = .true.` or `do_benthic_denitrification = .true.` then the model does not and should not be expected to conserve nitrogen.
+When checks for the conservation of mass are enabled (`do_check_n_conserve = .true.` or `do_check_c_conserve = .true.`), the model will calculate the budget of nitrogen and/or carbon both before and after the ecosystem equations have completed. This checks that the ecosystem equations detailed above have indeed conserved the mass of both nitrogen and carbon within the ocean. In WOMBATlite, both $NO_3$ and $DIC$ should be perfectly conserved during ecosystem cycling. However, the exception to this is for nitrogen, where if either of `do_nitrogen_fixation = .true.` or `do_benthic_denitrification = .true.` then the model does not and should not be expected to conserve nitrogen.
 
 ---
 
@@ -1439,7 +1439,7 @@ Knowing that
 
 $$
 \begin{align}
-d =& \quad 6 V \pi \dfrac{1}{3}
+d =& \quad \left(\dfrac{6 V}{\pi}\right)^{\dfrac{1}{3}}
 \end{align}
 $$
 
@@ -1531,7 +1531,7 @@ In columns shallower than 200 m, $B_{det,sed}^{Fe}$ is floored at a minimum valu
 
 **Organics**
 
-Sinking particulate organic matter reaching the seafloor is partitioned between permanent burial and accumulation within teh active sedimentary reservoirs. Material wiuthin the active reservoirs remains available for exchange with the overlying water column through organic matter processing and mineral dissolution. Permanetly buried material is removed from the simulated ocean-sediment system. The potential rate of sedimentary organic carbon processing depends on the inventory of organic carbon within the active sedimentary reservoir and the temperature of seawater overlying the sediment. The realised rate depends on the availability of the electron acceptors for aerobic and denitrifying remineralisation (oxygen and nitrate). Organic matter unable to be remineralised due to a lack of electron acceptor remains within the sediment reservoir.
+Sinking particulate organic matter reaching the seafloor is partitioned between permanent burial and accumulation within the active sedimentary reservoirs. Material within the active reservoirs remains available for exchange with the overlying water column through organic matter processing and mineral dissolution. Permanetly buried material is removed from the simulated ocean-sediment system. The potential rate of sedimentary organic carbon processing depends on the inventory of organic carbon within the active sedimentary reservoir and the temperature of seawater overlying the sediment. The realised rate depends on the availability of the electron acceptors for aerobic and denitrifying remineralisation (oxygen and nitrate). Organic matter unable to be remineralised due to a lack of electron acceptor remains within the sediment reservoir.
 
 The common maximum potential processing rate of material in the sediment, $\gamma_{sed}$, is:
 
@@ -1543,7 +1543,7 @@ $$
 
 _where_ <br>
 - $\gamma_{sed}^{0^{\circ}C}$ is the base linear rate of remineralisation of sedimentary detritus (`detlrem_sed`; `detfelrem_sed`, [s<sup>-1</sup>]) <br>
-- $β_{hete}$ is the base temperature-sensitivity coefficient for heterotrophy (`bbioh`, [dimenionless]) <br>
+- $β_{hete}$ is the base temperature-sensitivity coefficient for heterotrophy (`bbioh`, [dimensionless]) <br>
 - $T$ is the in situ temperature at the sediment-water interface (`sedtemp(i,j)`, [ºC]) <br>
 - $B_{sed}$ is the total concentration of organic detrital biomass (`p_det_sediment(i,j,1)`; `p_detfe_sediment(i,j,1)`, [mol m<sup>-2</sup>]) <br>
 
@@ -1559,21 +1559,21 @@ However, for carbon and nitrogen, the availability of dissolved oxygen and nitra
 
 $$
 \begin{align}
-L_{O_2} =& 1 - \exp \left(-\max\left(0, O_{2}\right) \right)
+L_{O_2} =& 1 - \exp \left(-\max\left(0, O_{2}\right) \right) \\
 L_{NO_3} =& 1 - \exp \left(-\max\left(0, NO_{3} \right) \right)
 \end{align}
 $$
 
-When `do_benthic_denitrification = .true.`, the potential contribution of denitrification to sedimentary organic carbon oxidation is estimated using an adaptation of the empirical transfer function of [Bohlen et al. (2012)](https://doi.org/10.1029/2011GB004198). The estimated nitrate consumption per unit organic carbon is converted to a potential fraction of organic carbon oxidised through denitrification using a stoichiometric ratio of 105.6 mol nitrate consumed per 122 mol organic carbon oxidised (4/5ths of oxygen required to remineralise organics ([Paulmier et al., 2009](https://doi.org/10.5194/bg-6-923-2009))).
+When `do_benthic_denitrification = .true.`, the potential contribution of denitrification to sedimentary organic carbon oxidation is estimated using an adaptation of the empirical transfer function of [Bohlen et al. (2012)](https://doi.org/10.1029/2011GB004198). The estimated nitrate consumption per unit organic carbon is converted to a potential fraction of organic carbon oxidised through denitrification using a stoichiometric ratio of 105.6 mol nitrate consumed per 122 mol organic carbon oxidised (4/5ths of oxygen required to ammonify organics ([Paulmier et al., 2009](https://doi.org/10.5194/bg-6-923-2009))).
 
 $$
 \begin{align}
-f_{denit} =& \quad \min\left(0.9, \dfrac{122}{105.6} \left(0.083 + 0.21 \cdot 0.98^{O_2 - NO_3} \right) \right)
+f_{denit}^{pot} =& \quad \min\left(0.9, \dfrac{122}{105.6} \left(0.083 + 0.21 \cdot 0.98^{O_2 - NO_3} \right) \right)
 \end{align}
 $$
 
 _where_ <br>
-- $f_{denit}$ is the potential fraction of organic matter hydrolysation that can be performed anaerobically via denitrification (`fdenit(i,j)`, [molC/molC]) <br>
+- $f_{denit}^{pot}$ is the potential fraction of organic matter hydrolysation that can be performed anaerobically via denitrification (`fdenit(i,j)`, [molC/molC]) <br>
 - $\dfrac{122}{105.6}$ is the stoichiometry of carbon processed per unit NO<sub>3</sub> demand during denitrification ([Paulmier et al., 2009](https://doi.org/10.5194/bg-6-923-2009)) <br>
 - O<sub>2</sub> is the bottom water concentration of dissolved oxygen (mmol m<sup>-3</sup>) <br>
 - NO<sub>3</sub> is the bottom water concentration of nitrate (mmol m<sup>-3</sup>) <br>
@@ -1584,8 +1584,8 @@ Aerobic remineralisation, $\gamma_{sed}^{aer}$, attempts to process the remainin
 
 $$
 \begin{align}
-\gamma_{sed}^{den} =& \quad \gamma_{sed}^{max} f_{denit} L_{NO_3} \\
-\gamma_{sed}^{aer} =& \quad \gamma_{sed}^{max} \left(1 - f_{denit} \right) L_{O_2}
+\gamma_{sed}^{den} =& \quad \gamma_{sed}^{max} f_{denit}^{pot} L_{NO_3} \\
+\gamma_{sed}^{aer} =& \quad \gamma_{sed}^{max} \left(1 - f_{denit}^{pot} \right) L_{O_2}
 \end{align}
 $$
 
@@ -1602,7 +1602,7 @@ which may be less than $\gamma_{sed}^{max}$ when NO<sub>3</sub> and O<sub>2</sub
 
 **Dissolution of $CaCO_3$**
 
-Alk and DIC are in turn affected by dissolution of the sedimenary $CaCO_3$ pool, which is considered as entirely calcite. Sedimentary dissolution is controlled by bottom water temperature and an estimate of the pore-water calcite saturation state ($\Omega_{cal}^{sed}$):
+Alk and DIC are in turn affected by dissolution of the sedimentary $CaCO_3$ pool, which is considered as entirely calcite. Sedimentary dissolution is controlled by bottom water temperature and an estimate of the pore-water calcite saturation state ($\Omega_{cal}^{sed}$):
 
 $$
 \begin{align}
@@ -1638,7 +1638,7 @@ _where_ <br>
 - $\dfrac{\Delta DIC}{\Delta t}$ is the total flux of dissolved inorganic carbon into the water column (`b_dic(i,j)`, [mol C m<sup>-2</sup>/s<sup>-1</sup>]) <br>
 - $\dfrac{\Delta Alk}{\Delta t}$ is the total flux of alkalinity into the water column (`b_alk(i,j)`, [mol Alk m<sup>-2</sup> s<sup>-1</sup>]) <br>
 
-Note that bottom fluxes as represented here are positive into the water column, but in the model the convention is postiive into the sediment (meaning that the sign in the fortran code is reversed). 
+Note that bottom fluxes as represented here are positive into the water column, but in the model the convention is positive into the sediment (meaning that the sign in the fortran code is reversed). 
 
 ---
 
@@ -1675,7 +1675,7 @@ The burial of iron that sinks to the sediment is treated differently to organic 
 
 $$
 \begin{align}
-F_{bury}^{Fe} =& \quad F_{burymin}^{Fe} + \left(F_{burymax}^{Fe} - F_{burymin}^{Fe} \right) \left(1 - \tanh \left( \dfrac{f_{org}^{C}}{\max(0,O_2)} \right) \right)
+F_{bury}^{Fe} =& \quad F_{burymin}^{Fe} + \left(F_{burymax}^{Fe} - F_{burymin}^{Fe} \right) \left(1 - \tanh \left( \dfrac{f_{org}^{C}}{O_2} \right) \right)
 \end{align}
 $$
 
@@ -1702,8 +1702,8 @@ And permanent burial is then computed using the second mechanism (exceedance of 
 
 $$
 \begin{align}
-F_{bury}^{C} =& \quad F_{bury}^{C} f_{org}^{C} + \max \left(0, B_{sed}^{*C} - B_{sed}^{+C} \right) \\
-F_{bury}^{Fe} =& \quad F_{bury}^{Fe} f_{org}^{Fe} + \max \left(0, B_{sed}^{*Fe} - B_{sed}^{+Fe} \right)
+F_{bury}^{C} =& \quad F_{bury}^{C} M_{dep}^{C} + \max \left(0, B_{sed}^{*C} - B_{sed}^{+C} \right) \\
+F_{bury}^{Fe} =& \quad F_{bury}^{Fe} M_{dep}^{Fe} + \max \left(0, B_{sed}^{*Fe} - B_{sed}^{+Fe} \right)
 \end{align}
 $$
 
