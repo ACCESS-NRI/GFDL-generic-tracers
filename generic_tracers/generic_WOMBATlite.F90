@@ -192,6 +192,15 @@ module generic_WOMBATlite
         force_update_fluxes ! Set in generic_tracer_nml
 
     real :: &
+        Rho_0, &
+        a_0, a_1, a_2, a_3, a_4, a_5, &
+        b_0, b_1, b_2, b_3, c_0, &
+        a1_co2, a2_co2, a3_co2, a4_co2, a5_co2, &
+        a1_o2, a2_o2, a3_o2, a4_o2, a5_o2, &
+        htotal_in, &
+        htotal_scale_lo, &
+        htotal_scale_hi, &
+        sio2_surf, &
         alphabio, &
         abioa, &
         bbioa, &
@@ -207,6 +216,7 @@ module generic_WOMBATlite
         phymaxqf, &
         phylmor, &
         phyqmor, &
+        phybiot, &
         alphabio_tri, &
         trikf, &
         trichlc, &
@@ -227,26 +237,13 @@ module generic_WOMBATlite
         zoolmor, &
         zooqmor, &
         detlrem, &
-        bottom_thickness, &
-        fburymin, &
-        fburyscaler, &
-        fburykflux, &
-        detlrem_sed, &
-        detfelrem_sed, &
         wdetbio, &
         wdetmax, &
         wdetphyexp, &
         wdetballast, &
         wdetzscale, &
-        phybiot, &
         wcaco3, &
         caco3lrem, &
-        caco3lrem_sed, &
-        omegamax_sed, &
-        caco3rem_sedexp, &
-        detsedimentmax, &
-        detfesedimentmax, &
-        caco3sedimentmax, &
         f_inorg, &
         pic2pocmax, &
         disscal, &
@@ -255,9 +252,6 @@ module generic_WOMBATlite
         ligW, &
         ligS, &
         dfefloor, &
-        detfesedfloor, &
-        ffeburymin, &
-        ffeburymax, &
         kscav_dfe, &
         kcoag_dfe, &
         kagg_col, &
@@ -265,20 +259,26 @@ module generic_WOMBATlite
         fecolminfrac, &
         biodocbase, &
         biodocscale, &
+        bottom_thickness, &
+        detlrem_sed, &
+        detfelrem_sed, &
+        caco3lrem_sed, &
+        omegamax_sed, &
+        caco3rem_sedexp, &
+        detsedimentmax, &
+        detfesedimentmax, &
+        detfesedfloor, &
+        caco3sedimentmax, &
+        fburymin, &
+        fburyscaler, &
+        fburykflux, &
+        ffeburymin, &
+        ffeburymax, &
         dt_npzd, &
         sal_global, &
         dic_global, &
         alk_global, &
-        no3_global, &
-        sio2_surf, &
-        htotal_scale_lo, &
-        htotal_scale_hi, &
-        htotal_in, &
-        Rho_0, &
-        a_0, a_1, a_2, a_3, a_4, a_5, &
-        b_0, b_1, b_2, b_3, c_0, &
-        a1_co2, a2_co2, a3_co2, a4_co2, a5_co2, &
-        a1_o2, a2_o2, a3_o2, a4_o2, a5_o2
+        no3_global
 
     character(len=fm_string_len) :: ice_restart_file
     character(len=fm_string_len) :: ocean_restart_file
@@ -1347,6 +1347,9 @@ module generic_WOMBATlite
     ! internally to account for the different units carried in this generic
     ! version of WOMBATlite.
 
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~ Phytoplankton ~~~~~~~~~~~~~~~~~~~~~~~!
+
     ! Initial slope of P-I curve [mol C (mol Chl)-1 (W m-2)-1]
     !-----------------------------------------------------------------------
     ! Values of chlorophyll-specific P-I slopes in units of mg C (mg Chl)-1
@@ -1437,6 +1440,9 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------
     call g_tracer_add_param('trin2c', wombat%trin2c, 50.0/300.0)
 
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~ Zooplankton ~~~~~~~~~~~~~~~~~~~~~~~~!
+
     ! Zooplankton ingestion efficiency of prey carbon (the rest is egested) [1]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('zooCingest', wombat%zooCingest, 0.86)
@@ -1504,6 +1510,9 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------
     call g_tracer_add_param('zooqmor', wombat%zooqmor, 0.8/86400.0)
 
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~ Detritus ~~~~~~~~~~~~~~~~~~~~~~~~~!
+
     ! Detritus remineralisation rate constant [(mmol C m-3)-1 s-1]
     !-----------------------------------------------------------------------
     ! Given a quadratic density-dependency of remineralisation of organic
@@ -1536,60 +1545,9 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------
     call g_tracer_add_param('wcaco3', wombat%wcaco3, 12.5/86400.0)
 
-    ! Bottom thickness [m]
-    !-----------------------------------------------------------------------
-    ! Thickness over which tracer values are integrated to define the bottom layer
-    call g_tracer_add_param('bottom_thickness', wombat%bottom_thickness, 0.1)
-
-    ! Set minimum fraction of detrital carbon that is buried in the sediments.
-    ! Recommend between 0.01 and 0.2 to prevent unrealistic accumulation in sediments.
-    call g_tracer_add_param('fburymin', wombat%fburymin, 0.05)
-
-    ! Set scaler on the fraction of detrital carbon that is buried in the sediments.
-    ! Dunne et al., 2007 set this at 0.53, but we set at 0.7 to reduce accumulation.
-    call g_tracer_add_param('fburyscaler', wombat%fburyscaler, 0.70)
-
-    ! Set the half-saturation constant for the burial of detrital carbon.
-    ! This parameter controls the sensitivity of the burial rate to the organic carbon concentration.
-    call g_tracer_add_param('fburykflux', wombat%fburykflux, 5.0)
-
-    ! Detritus remineralisation rate constant in sediments [1/s]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('detlrem_sed', wombat%detlrem_sed, 0.001/86400.0)
-
-    ! Detrital iron remineralisation rate constant in sediments [1/s]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('detfelrem_sed', wombat%detfelrem_sed, 0.01/86400.0)
-
     ! CaCO3 remineralisation rate constant [1/s]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('caco3lrem', wombat%caco3lrem, 0.01/86400.0)
-
-    ! CaCO3 remineralization rate constant in sediments [1/s]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('caco3lrem_sed', wombat%caco3lrem_sed, 0.001/86400.0)
-
-    ! Ceiling of omega in the sediments (controls rate of CaCO3 dissolution) [0-1]
-    ! - if == 1.0, then there may be at minimum no dissolution of CaCO3
-    ! - if < 1.0, then there is always some dissolution of CaCO3
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('omegamax_sed', wombat%omegamax_sed, 0.8)
-
-    ! Exponent for CaCO3 dissolution due to undersaturation in sediments [1]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('caco3rem_sedexp', wombat%caco3rem_sedexp, 4.5)
-
-    ! Maximum fraction of detrital carbon that can be present in the active sediment pool [mol/m2]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('detsedimentmax', wombat%detsedimentmax, 1.0)
-
-    ! Maximum fraction of detrital iron that can be present in the active sediment pool [mol/m2]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('detfesedimentmax', wombat%detfesedimentmax, 1000.0e-6)
-
-    ! Maximum fraction of detrital carbon that can be present in the active sediment pool [mol/m2]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('caco3sedimentmax', wombat%caco3sedimentmax, 1.0)
 
     ! CaCO3 inorganic fraction [1]
     !-----------------------------------------------------------------------
@@ -1612,6 +1570,9 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------
     call g_tracer_add_param('dissdet', wombat%dissdet, 0.200)
 
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Iron ~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+
     ! Background concentration of weak iron-binding ligand [umol/m3]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('ligW', wombat%ligW, 1.7)
@@ -1624,19 +1585,6 @@ module generic_WOMBATlite
     ! Worsford et al., 2014 Mar. Chem. says anywhere between 10 - 50 pM
     !-----------------------------------------------------------------------
     call g_tracer_add_param('dfefloor', wombat%dfefloor, 0.05)
-
-    ! Set floor on the detrital iron sediment reservoir [umol/m2] in shallow (<=200m) columns.
-    ! This replaces the previous approach (taken from WOMBAT legacy) of setting the bottom cell
-    ! dFe concentration to 1 nM, which led to sharp gradients and associated issues.
-    call g_tracer_add_param('detfesedfloor', wombat%detfesedfloor, 30.0)
-
-    ! Set minimum fraction of detrital iron that is buried in the sediments.
-    ! Recommend between 0.40 and 0.60 to prevent unrealistic accumulation or depletion.
-    call g_tracer_add_param('ffeburymin', wombat%ffeburymin, 0.50)
-
-    ! Set maximum fraction of detrital iron that is buried in the sediments.
-    ! Recommend between 0.70 and 0.90 to prevent unrealistic accumulation or depletion.
-    call g_tracer_add_param('ffeburymax', wombat%ffeburymax, 0.90)
 
     ! Scavenging of Fe` onto biogenic particles [(mmol/m3)-1 s-1]
     !-----------------------------------------------------------------------
@@ -1678,6 +1626,76 @@ module generic_WOMBATlite
 
     ! Additional concentration of DOC in the ocean scaled against nitrogen limitation [mmolC/m3]
     call g_tracer_add_param('biodocscale', wombat%biodocscale, 40.0)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~ Sediments ~~~~~~~~~~~~~~~~~~~~~~~~~!
+
+    ! Bottom thickness [m]
+    !-----------------------------------------------------------------------
+    ! Thickness over which tracer values are integrated to define the bottom layer
+    call g_tracer_add_param('bottom_thickness', wombat%bottom_thickness, 0.1)
+
+    ! Detritus remineralisation rate constant in sediments [1/s]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detlrem_sed', wombat%detlrem_sed, 0.001/86400.0)
+
+    ! Detrital iron remineralisation rate constant in sediments [1/s]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detfelrem_sed', wombat%detfelrem_sed, 0.01/86400.0)
+
+    ! CaCO3 remineralization rate constant in sediments [1/s]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('caco3lrem_sed', wombat%caco3lrem_sed, 0.001/86400.0)
+
+    ! Ceiling of omega in the sediments (controls rate of CaCO3 dissolution) [0-1]
+    ! - if == 1.0, then there may be at minimum no dissolution of CaCO3
+    ! - if < 1.0, then there is always some dissolution of CaCO3
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('omegamax_sed', wombat%omegamax_sed, 0.9)
+
+    ! Exponent for CaCO3 dissolution due to undersaturation in sediments [1]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('caco3rem_sedexp', wombat%caco3rem_sedexp, 4.5)
+
+    ! Maximum fraction of detrital carbon that can be present in the active sediment pool [mol/m2]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detsedimentmax', wombat%detsedimentmax, 1.0)
+
+    ! Maximum fraction of detrital iron that can be present in the active sediment pool [mol/m2]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detfesedimentmax', wombat%detfesedimentmax, 1000.0e-6)
+
+    ! Set floor on the detrital iron sediment reservoir [umol/m2] in shallow (<=200m) columns.
+    ! This replaces the previous approach (taken from WOMBAT legacy) of setting the bottom cell
+    ! dFe concentration to 1 nM, which led to sharp gradients and associated issues.
+    call g_tracer_add_param('detfesedfloor', wombat%detfesedfloor, 30.0)
+
+    ! Maximum fraction of detrital carbon that can be present in the active sediment pool [mol/m2]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('caco3sedimentmax', wombat%caco3sedimentmax, 1.0)
+
+    ! Set minimum fraction of detrital carbon that is buried in the sediments.
+    ! Recommend between 0.01 and 0.2 to prevent unrealistic accumulation in sediments.
+    call g_tracer_add_param('fburymin', wombat%fburymin, 0.05)
+
+    ! Set scaler on the fraction of detrital carbon that is buried in the sediments.
+    ! Dunne et al., 2007 set this at 0.53, but we set at 0.7 to reduce accumulation.
+    call g_tracer_add_param('fburyscaler', wombat%fburyscaler, 0.70)
+
+    ! Set the half-saturation constant for the burial of detrital carbon.
+    ! This parameter controls the sensitivity of the burial rate to the organic carbon concentration.
+    call g_tracer_add_param('fburykflux', wombat%fburykflux, 5.0)
+
+    ! Set minimum fraction of detrital iron that is buried in the sediments.
+    ! Recommend between 0.40 and 0.60 to prevent unrealistic accumulation or depletion.
+    call g_tracer_add_param('ffeburymin', wombat%ffeburymin, 0.50)
+
+    ! Set maximum fraction of detrital iron that is buried in the sediments.
+    ! Recommend between 0.70 and 0.90 to prevent unrealistic accumulation or depletion.
+    call g_tracer_add_param('ffeburymax', wombat%ffeburymax, 0.90)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~ Other ~~~~~~~~~~~~~~~~~~~~~~~~~~~!
 
     ! Nested timestep for the ecosystem model [s]
     !-----------------------------------------------------------------------
@@ -3654,8 +3672,8 @@ module generic_WOMBATlite
       !!!~~~ Benthic denitrification ~~~!!!
       if (do_benthic_denitrification) then
         ! sedimentary denitrification (Bohlen et al., 2012 Global Biogeochemical Cycles)
-        !   Stoichiometry of 94 mol NO3 used per 122 mol organic carbon oxidised (Paulmier et al, 2009 BG)
-        wombat%fdenit(i,j) = min(0.9, 122.0/94.0 * (0.083 + 0.21 &
+        !   Stoichiometry of 105.6 mol NO3 used per 122 mol organic carbon oxidised (Paulmier et al, 2009 BG)
+        wombat%fdenit(i,j) = min(0.9, 122.0/105.6 * (0.083 + 0.21 &
                            * 0.98**((wombat%sedo2(i,j) - wombat%sedno3(i,j))/mmol_m3_to_mol_kg)))
         no3lim = 1.0 - exp(-max(0.0, wombat%sedno3(i,j))/mmol_m3_to_mol_kg)
         wombat%det_sed_denit(i,j) = wombat%det_sed_remin(i,j) * wombat%fdenit(i,j) * no3lim
@@ -3686,7 +3704,7 @@ module generic_WOMBATlite
       ! Remineralisation of sediments to supply nutrient fields.
       ! btf values are positive from the water column into the sediment.
       wombat%b_no3(i,j) = -16./122. * wombat%det_sed_remin(i,j) &
-                        + 94.0/122.0 * wombat%det_sed_denit(i,j) ! [mol/m2/s]
+                        + 105.6/122.0 * wombat%det_sed_denit(i,j) ! [mol/m2/s]
       wombat%b_o2(i,j) = 164./122. * wombat%det_sed_aerob(i,j) ! [mol/m2/s]
       wombat%b_dic(i,j) = -1.0 * wombat%det_sed_remin(i,j) - wombat%caco3_sed_remin(i,j) ! [mol/m2/s]
       wombat%b_fe(i,j) = -1.0 * wombat%detfe_sed_remin(i,j) ! [mol/m2/s]
@@ -3983,7 +4001,7 @@ module generic_WOMBATlite
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
     if (wombat%id_det_sed_denit > 0) &
-      used = g_send_data(wombat%id_det_sed_denit, wombat%det_sed_denit * 94.0/122.0, model_time, &
+      used = g_send_data(wombat%id_det_sed_denit, wombat%det_sed_denit * 105.6/122.0, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
     if (wombat%id_fdenit > 0) &
