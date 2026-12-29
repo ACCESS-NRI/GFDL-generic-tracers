@@ -96,7 +96,7 @@ The following are all **2D** diagnostic output variables from WOMBAT-lite.
 | `pco2`            | Surface aqueous partial pressure of CO₂                                                              | µatm                                 |
 | `det_sed_remin`   | Rate of remineralisation of detritus in accumulated sediment                                         | mol C m<sup>-2</sup> s<sup>-1</sup>  |
 | `det_sed_depst`   | Rate of deposition of detritus to sediment at base of water column                                   | mol C m<sup>-2</sup> s<sup>-1</sup>  |
-| `det_sed_denit`   | Rate of remineralisation by denitrification in accumulated sediment                                  | mol C m<sup>-2</sup> s<sup>-1</sup>  |
+| `det_sed_denit`   | Rate of remineralisation via denitrification (NO<sub>3</sub> loss) in accumulated sediment           | mol N m<sup>-2</sup> s<sup>-1</sup>  |
 | `det_sed_burial`  | Rate of permanent burial of organic carbon in sediment                                               | mol C m<sup>-2</sup> s<sup>-1</sup>  |
 | `fbury`           | Fraction of deposited detritus permanently buried within sediment                                    | dimensionless                        |
 | `ffebury`         | Fraction of deposited iron permanently buried within sediment                                        | dimensionless                        |
@@ -171,7 +171,6 @@ The following are all **3D** diagnostic output variables from WOMBAT-lite.
 | `felig`       | Ligand-bound dissolved iron                                            | mol kg<sup>-1</sup>                              |
 | `fecol`       | Colloidal dissolved iron                                               | mol kg<sup>-1</sup>                              |
 | `fescaven`    | Scavenging of free Fe onto detritus (organic + inorganic)              | mol kg<sup>-1</sup> s<sup>-1</sup>               |
-| `fescadet`    | Scavenging of free Fe onto organic detritus                            | mol kg<sup>-1</sup> s<sup>-1</sup>               |
 | `fecoag2det`  | Coagulation of colloidal dFe onto detritus                             | mol kg<sup>-1</sup> s<sup>-1</sup>               |
 | `fesources`   | Total source of dFe in water column                                    | mol kg<sup>-1</sup> s<sup>-1</sup>               |
 | `fesinks`     | Total sink of dFe in water column                                      | mol kg<sup>-1</sup> s<sup>-1</sup>               |
@@ -287,7 +286,7 @@ The model carries tracers in [mol kg<sup>-1</sup>]. That is, moles of solute/tra
 | `detfelrem_sed`    | Sediment detrital iron remineralisation [s⁻¹]                               | 0.01/86400.0       |
 | `caco3lrem`        | Base CaCO₃ remineralisation [s⁻¹]                                           | 0.01/86400.0       |
 | `caco3lrem_sed`    | Sediment CaCO₃ remineralisation [s⁻¹]                                       | 0.001/86400.0      |
-| `omegamax_sed`     | Omega ceiling in sediments [dimenionless]                                   | 0.8                |
+| `omegamax_sed`     | Omega ceiling in sediments [dimenionless]                                   | 0.9                |
 | `caco3rem_sedexp`  | Exponent for CaCO3 dissolution due to undersaturation in sediments [dimensionless] | 4.5         |
 | `detsedimentmax`   | Maximum allowable concentration of detrital carbon in active pool [mol/m²]  | 1.0                |
 | `detfesedimentmax` | Maximum allowable concentration of detrital iron in active pool [mol/m²]    | 0.001              |
@@ -313,7 +312,7 @@ The model carries tracers in [mol kg<sup>-1</sup>]. That is, moles of solute/tra
 | `bottom_thickness` | Bottom layer thickness [m]                                                  | 0.1                |
 | `fburymin`         | Minimum fraction of particulate carbon permanently buried [dimensionless]   | 0.05               |
 | `fburyscaler`      | Scaler on fraction of particulate carbon permanently buried [dimensionless] | 0.70               |
-| `fburykflux`       | Half-saturation coefficient for the burial of detrital carbon [mmol/m²/day] | 7.0                |
+| `fburykflux`       | Half-saturation coefficient for the burial of detrital carbon [mmol/m²/day] | 5.0                |
 
 ---
 
@@ -574,7 +573,7 @@ We first solve for the optimal chlorophyll-to-carbon ratio (`theta_opt`, $Q_{phy
 
 $$
 \begin{align}
-Q_{phy}^{*Chl:C} =& \quad \dfrac{Q_{phy}^{+Chl:C}}{1 + \dfrac{\alpha_{phy} PAR_{MLD} Q_{phy}^{+Chl:C}}{2 \mu_{phy}^{max} \min \left(L_{phy}^{N}\ , \ L_{phy}^{Fe} \right) }}
+Q_{phy}^{*Chl:C} =& \quad \dfrac{Q_{phy}^{+Chl:C}}{1 + \dfrac{\alpha_{phy} PAR_{MLD} Q_{phy}^{+Chl:C}}{2 \mu_{phy}^{max} \cdot 86400 \max\left(0.01, \min \left(L_{phy}^{N}, L_{phy}^{Fe} \right) \right) }}
 \end{align}
 $$
 
@@ -582,7 +581,7 @@ _where_ <br>
 - $Q_{phy}^{+Chl:C}$ is the maximum allowable chlorophyll-to-carbon ratio (`phymaxqc`, [mol C (mol C)<sup>-1</sup>]) <br>
 - $\alpha_{phy}^{Chl}$ is the chlorophyll-specific initial slope of the P–I curve (`alphabio`, [s<sup>-1</sup> (W m<sup>-2</sup>)<sup>-1</sup> (mg/mg)<sup>-1</sup>]) <br>
 - $PAR_{MLD}$ is mean photosynthetically available radiation over the mixed layer (`radmld`, [W m<sup>-2></sup>]) <br>
-- $\mu_{phy}^{max}$ is the temperature-dependent maximum phytoplankton growth rate (`phy_mumax`, [s<sup>-1</sup>]) <br>
+- $\mu_{phy}^{max} \cdot 86400$ is the temperature-dependent maximum phytoplankton growth rate (`phy_mumax`, [day<sup>-1</sup>]) <br>
 - $L_{phy}^{N}$ and $L_{phy}^{Fe}$ are the nutrient limitation factors for growth on N and Fe (`phy_lnit(i,j,k)`, [dimensionless]) (`phy_lfer(i,j,k)`, [dimensionless]) <br>
 
 We set a floor for the minimum chlorophyll-to-carbon ratio of phytoplankton via:
@@ -608,7 +607,7 @@ _where_ <br>
 - $Q_{phy}^{Chl:C}$ is the in-situ chlorophyll-to-carbon ratio (`phy_chlc`, [mol C (mol C)<sup>-1</sup>]) <br>
 - $B_{phy}^{Chl}$ is the in-situ concentation of phytoplankton chlorophyll (`p_pchl(i,j,k,tau)`, [mol C kg<sup>-1</sup>]) <br>
 - $\mu_{phy}$ is the realized growth rate of phytoplankton (`phy_mu(i,j,k)`, [s<sup>-1</sup>]) <br>
-- $\tau^{Chl}$ is the timescale over which chlorophyll synthesis occurs within the cell (`chltau`, [s]) <br>
+- $\tau^{Chl}$ is the timescale over which chlorophyll synthesis occurs within the cell (`phytauqc`, [s]) <br>
 - $B_{phy}^{C}$ is the in-situ concentation of phytoplankton carbon (`p_phy(i,j,k,tau)`, [mol C kg<sup>-1</sup>]) <br>
 
 This formulation elevates chlorophyll-to-carbon ratios in low light and supresses synthesis when nutrients are low. $\tau_{phy}^{Chl}$ is an input parameter at run time and should ideally be less than the doubling time of phytplankton given that phytoplankton can internally regulate their chlorophyll stores at rates greater than their overall growth.
@@ -821,12 +820,12 @@ Scavenging of dissolved iron specifically affects free iron, is accelerated by t
 
 $$
 \begin{align}
-Sc_{dFe}^{\rightarrow} =& \quad dFe_{free} \left(10^{-7} + \gamma_{dFe}^{scav} \cdot B_{particles}^{M} \right)
+Sc_{dFe}^{\rightarrow B_{det}^{Fe}} =& \quad dFe_{free} \left(\dfrac{10^{-7}}{86400} + \gamma_{dFe}^{scav} \cdot B_{particles}^{M} \right)
 \end{align}
 $$
 
 _where_ <br>
-- $Sc_{dFe}^{\rightarrow}$ is the rate of loss of dFe via scavenging onto all particulates (`fescaven(i,j,k)`, [nmol Fe kg<sup>-1</sup> s<sup>-1</sup>]) <br>
+- $Sc_{dFe}^{\rightarrow B_{det}^{Fe}}$ is the rate of loss of dFe via scavenging onto particulates (`fescaven(i,j,k)`, [nmol Fe kg<sup>-1</sup> s<sup>-1</sup>]) <br>
 - $dFe_{free}$ is the concentration of free dissolved iron (`feIII(i,j,k)`, [nmol Fe kg<sup>-1</sup>]) <br>
 - $\gamma_{Fe}^{scav}$ is the rate constant of scavenging (`kscav_dfe`, [(mmol m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>]) <br>
 - $B_{particles}^{M}$ is the in situ mass concentration of detrital particles in the water column (`partic`, [mmol m<sup>-3</sup>]) <br>
@@ -843,13 +842,7 @@ _where_ <br>
 - $B_{det}^{C}$ is the concentration of particulate organic carbon (`det_mmolm3`, [mmol C m<sup>-3</sup>]) <br>
 - $B_{CaCO_3}^{C}$ is the concentration of particulate calcium carbonate in units of carbon (`caco3_mmolm3`, [mmol C m<sup>-3</sup>]) <br>
 
-Total scavenging ($Sc_{dFe}^{\rightarrow}$) of free iron is broken into the part that attaches to organic detritus (`fescadet(i,j,k)`, $Sc_{dFe}^{\rightarrow B_{det}^{Fe}}$, [nmol Fe kg<sup>-1</sup> s<sup>-1</sup>]):
-
-$$
-\begin{align}
-Sc_{dFe}^{\rightarrow B_{det}^{Fe}} =& \quad Sc_{dFe}^{\rightarrow} \cdot \dfrac{ 2 \cdot B_{det}^{C} }{ B_{particles}^{M} } \\
-\end{align}
-$$
+Total scavenging of free iron, while calculated using both organic and CaCO<sub>3</sub> particles, is entirely directly to the detrital iron pool.
 
 
 **Coagulation:**
@@ -931,7 +924,7 @@ _where_ <br>
 
 $$
 \begin{align}
-\Gamma_{phy}^{\rightarrow C} =& \quad \Gamma_{phy}^{0^{\circ}C} \left(β_{hete}\right)^{T} \left(B_{phy}^{C}\right)^{2} \\
+\Gamma_{phy}^{\rightarrow C} =& \quad \Gamma_{phy}^{0^{\circ}C} \left(B_{phy}^{C}\right)^{2} \\
 \Gamma_{zoo}^{\rightarrow C} =& \quad \Gamma_{zoo}^{0^{\circ}C} \left(B_{zoo}^{C}\right)^{2}
 \end{align}
 $$
@@ -941,11 +934,10 @@ _where_ <br>
 - $\Gamma_{zoo}^{\rightarrow C}$ is the quadratic (density-dependent) loss rate of zooplankton biomass (`zoomorq`, [mmol C m<sup>-3</sup> s<sup>-1</sup>]) <br>
 - $\Gamma_{phy}^{0^{\circ}C}$ is the quadratic (density-dependent) loss rate of phytoplankton biomass at 0ºC (`phyqmor`, [(mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>]) <br>
 - $\Gamma_{zoo}^{0^{\circ}C}$ is the quadratic (density-dependent) loss rate of zooplankton biomass at 0ºC (`zooqmor`, [(mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>]) <br>
-- $β_{hete}$ is the base temperature-sensitivity coefficient for heterotrophy (`bbioh`, [dimenionless]) <br>
-- $T$ is the in situ temperature (`Temp(i,j,k)`, [ºC]) <br>
 - $B_{phy}^{C}$ is the concentration of phytoplankton carbon biomass (`phy_mmolm3`, [mmol C m<sup>-3</sup>]) <br>
 - $B_{zoo}^{C}$ is the concentration of zooplankton carbon biomass (`zoo_mmolm3`, [mmol C m<sup>-3</sup>]) <br>
 
+Note that we do not consider quadratic (i.e., density-dependent) mortality to be temperature-dependent.
 
 **Remineralisation** of detritus is affected by a quadratic, density-dependent loss term:
 
@@ -1296,7 +1288,7 @@ $$
 $$
 \begin{align}
 \dfrac{\Delta O_2}{\Delta t} =& \quad \bigg( \mu_{phy}^{\leftarrow C} \\
-                              & \quad - \left( \Gamma_{det}^{\rightarrow C} + \gamma_{zoo}^{\rightarrow C} + \gamma_{phy}^{\rightarrow C} + X_{zoo}^{\leftarrow C}\right) \bigg) \cdot \dfrac{172}{122}
+                              & \quad - \left( \Gamma_{det}^{\rightarrow C} + \gamma_{zoo}^{\rightarrow C} + \gamma_{phy}^{\rightarrow C} + X_{zoo}^{\leftarrow C}\right) \bigg) \cdot \dfrac{164}{122}
 \end{align}
 $$
 
@@ -1308,7 +1300,7 @@ $$
                                     + \gamma_{phy}^{\rightarrow C} Q_{phy}^{Fe:C}
                                     + \gamma_{zoo}^{\rightarrow C} Q_{zoo}^{Fe:C} \\
                               & \quad + X_{zoo}^{\leftarrow Fe} - \mu_{phy}^{\leftarrow dFe} \\
-                              & \quad - \left( Pr_{dFe}^{\rightarrow} + Sc_{dFe}^{\rightarrow} + Co_{dFe}^{\rightarrow B_{det}^{Fe}} \right)
+                              & \quad - \left( Sc_{dFe}^{\rightarrow} + Co_{dFe}^{\rightarrow B_{det}^{Fe}} \right)
 \end{align}
 $$
 
@@ -1533,7 +1525,7 @@ WOMBAT-lite sinks organic detrital iron at the same rate as organic detrital car
 
 ### 17. Sedimentary processes.
 
-WOMBAT-lite tracks the accumulation of organic detrital carbon (`p_det_sediment(i,j)`, $B_{det,sed}^{C}$, [mol m<sup>-2</sup>]), organic detrital iron (`p_detfe_sediment(i,j)`, $B_{det,sed}^{Fe}$, [mol m<sup>-2</sup>]) and $CaCO_3$ (`p_caco3_sediment(i,j)`, $B_{CaCO_3,sed}^{C}$, [mol m<sup>-2</sup>]) within sedimentary pools. The organic pools contribute to bottom fluxes of dissolved inorganic carbon (DIC), nitrate ($NO_3$), dissolved iron (dFe), oxygen ($O_2$) and alkalinity (Alk). Remineralisation of organic carbon ($\gamma_{det,sed}^{C}$) produces DIC and $NO_3$, but removes $O_2$ and Alk. Ratios of nitrogen to carbon and oxygen to carbon are static at 16:122 and -172:122. Remineralisation of organic iron produces dFe.
+WOMBAT-lite tracks the accumulation of organic detrital carbon (`p_det_sediment(i,j)`, $B_{det,sed}^{C}$, [mol m<sup>-2</sup>]), organic detrital iron (`p_detfe_sediment(i,j)`, $B_{det,sed}^{Fe}$, [mol m<sup>-2</sup>]) and $CaCO_3$ (`p_caco3_sediment(i,j)`, $B_{CaCO_3,sed}^{C}$, [mol m<sup>-2</sup>]) within sedimentary pools. The organic pools contribute to bottom fluxes of dissolved inorganic carbon (DIC), nitrate ($NO_3$), dissolved iron (dFe), oxygen ($O_2$) and alkalinity (Alk). Remineralisation of organic carbon ($\gamma_{det,sed}^{C}$) produces DIC and $NO_3$, but removes $O_2$ and Alk. Ratios of nitrogen to carbon and oxygen to carbon are static at 16:122 and -164:122. Remineralisation of organic iron produces dFe.
 
 In columns shallower than 200 m, $B_{det,sed}^{Fe}$ is floored at a minimum value (`detfesedfloor`, $[B_{det,sed}^{Fe}]^{min}$, [µmol m<sup>-2</sup>]) to promote iron release. WOMBAT-lite is not considered to be a model of the coastal ocean, but rather a model of the global pelagic ocean. Given that coastal waters are not limited in dissolved iron due to substantial interactions with sediments and exchange with the land, this floor ensures such shelf regions receive an adequate supply of dissolved iron. $[B_{det,sed}^{Fe}]^{min}$ is set in the parameter list and is configurable at run time.
 
@@ -1567,16 +1559,16 @@ However, for carbon and nitrogen, the availability of dissolved oxygen and nitra
 
 $$
 \begin{align}
-L_{O_2} =& 1 - \exp \left(O_{2}} \right)
-L_{NO_3} =& 1 - \exp \left(NO_{3}} \right)
+L_{O_2} =& 1 - \exp \left(-\max\left(0, O_{2}\right) \right)
+L_{NO_3} =& 1 - \exp \left(-\max\left(0, NO_{3} \right) \right)
 \end{align}
 $$
 
-When `do_benthic_denitrification = .true.`, the potential contribution of denitrification to sedimentary organic carbon oxidation is estimated using an adaptation of the empirical transfer function of [Bohlen et al. (2012)](https://doi.org/10.1029/2011GB004198). The estimated nitrate consumption per unit organic carbon is converted to a potential fraction of organic carbon oxidised through denitrification using a stoichiometric ratio of 106.5 mol nitrate consumed per 122 mol organic carbon oxidised (4/5ths of oxygen required to remineralise organics ([Paulmier et al., 2009](https://doi.org/10.5194/bg-6-923-2009))).
+When `do_benthic_denitrification = .true.`, the potential contribution of denitrification to sedimentary organic carbon oxidation is estimated using an adaptation of the empirical transfer function of [Bohlen et al. (2012)](https://doi.org/10.1029/2011GB004198). The estimated nitrate consumption per unit organic carbon is converted to a potential fraction of organic carbon oxidised through denitrification using a stoichiometric ratio of 105.6 mol nitrate consumed per 122 mol organic carbon oxidised (4/5ths of oxygen required to remineralise organics ([Paulmier et al., 2009](https://doi.org/10.5194/bg-6-923-2009))).
 
 $$
 \begin{align}
-f_{denit} =& \quad \dfrac{122}{105.6} \left(0.083 + 0.21 \cdot 0.98^{O_2 - NO_3} \right) L_{NO_3}
+f_{denit} =& \quad \min\left(0.9, \dfrac{122}{105.6} \left(0.083 + 0.21 \cdot 0.98^{O_2 - NO_3} \right) \right)
 \end{align}
 $$
 
@@ -1586,11 +1578,13 @@ _where_ <br>
 - O<sub>2</sub> is the bottom water concentration of dissolved oxygen (mmol m<sup>-3</sup>) <br>
 - NO<sub>3</sub> is the bottom water concentration of nitrate (mmol m<sup>-3</sup>) <br>
 
+When `do_benthic_denitrification = .false.`, the potential denitrifying fraction of remineralised sedimentary detritus is set to zero. Otherwise, the potential contributions of aerobic and denitrifying respiration are independently constrained by the availability of their respective electron acceptors. Organic material that cannot be remineralised through either pathway remains within the active sedimentary reservoir.
+
 Aerobic remineralisation, $\gamma_{sed}^{aer}$, attempts to process the remaining organic matter not subject to denitrification, $\gamma_{sed}^{den}$.
 
 $$
 \begin{align}
-\gamma_{sed}^{den} =& \quad \gamma_{sed}^{max} f_{denit} \\
+\gamma_{sed}^{den} =& \quad \gamma_{sed}^{max} f_{denit} L_{NO_3} \\
 \gamma_{sed}^{aer} =& \quad \gamma_{sed}^{max} \left(1 - f_{denit} \right) L_{O_2}
 \end{align}
 $$
@@ -1612,16 +1606,17 @@ Alk and DIC are in turn affected by dissolution of the sedimenary $CaCO_3$ pool,
 
 $$
 \begin{align}
-D_{cal,sed} =& \quad d_{cal,sed} (β_{hete})^{T} \max\left(1 - \Omega_{cal,+sed},  1 - \Omega_{cal,sed}\right)^{\Omega_{cal,sedscaler}}
+D_{cal,sed} =& \quad d_{cal,sed} (β_{hete})^{T} B_{sed}^{CaCO_3} \max\left(1 - \Omega_{cal,+sed},  1 - \Omega_{cal,sed}\right)^{\Omega_{cal,sedscaler}}
 \end{align}
 $$
 
 _where_ <br>
 - $d_{cal,sed}$ is a base rate of dissolution (`caco3lrem_sed`, [s<sup>-1</sup>]) <br>
 - $\Omega_{cal,+sed}$ is the maximum possible saturation state within sediment pore water (`omegamax_sed`, [dimensionless]) <br>
-- $\Omega_{cal,sedscaler}$ is the exponent for CaCO3 dissolution due to undersaturation in sediments (`caco3rem_sedexp`, [dimensionless]) <br>
+- $\Omega_{cal,sedscaler}$ is the exponent for CaCO<sub>3</sub> dissolution due to undersaturation in sediments (`caco3rem_sedexp`, [dimensionless]) <br>
+- $B_{sed}^{CaCO_3}$ is the concentration of sedimentary CaCO<sub>3</sub> (`p_caco3_sediment(i,j,1)`, [mol C m<sup>-2</sup>])
 
-The $\Omega_{cal,sed}$ is calculated using the [`mocsy`](https://github.com/ACCESS-NRI/mocsy) package for solving carbonate chemistry of seawater ([Orr & Epitalon, 2015](https://doi.org/10.5194/gmd-8-485-2015)). These routines require Alk and DIC as inputs, along with nutrient concentrations and temperature and salinity of bottom waters. For DIC, we chose to sum the water column concentration of DIC and the organic carbon content of the sediment to approximate the interstitial (i.e., porewater) DIC concentration. We assume that the organic carbon content of the sediment (`p_det_sediment` [mol m<sup>-2</sup>]) is relevant over one meter, and therefore can be automatically converted to [mol m<sup>-3</sup>]. With this assumption these arrays can be added together and approximates the reducing conditions of organic-rich sediments, which have lower $\Omega_{cal,sed}$. This ensures a greater rate of $CaCO_3$ dissolution within the sediment as organic matter accumulates.
+The $\Omega_{cal,sed}$ is calculated using the [`mocsy`](https://github.com/ACCESS-NRI/mocsy) package for solving carbonate chemistry of seawater ([Orr & Epitalon, 2015](https://doi.org/10.5194/gmd-8-485-2015)). These routines require Alk and DIC as inputs, along with nutrient concentrations and temperature and salinity of bottom waters. For DIC, we chose to sum the water column concentration of DIC and the organic carbon content of the sediment to approximate the interstitial (i.e., porewater) DIC concentration. We assume that the organic carbon content of the sediment (`p_det_sediment` [mol m<sup>-2</sup>]) is relevant over 10 cm (`bottom_thickness = 0.1`), and therefore can be converted to [mol m<sup>-3</sup>] by dividing by 0.1. With this assumption these arrays can be added together and approximates the reducing conditions of organic-rich sediments, which have lower $\Omega_{cal,sed}$. This ensures a greater rate of $CaCO_3$ dissolution within the sediment as organic matter accumulates.
 
 
 **Overall bottom fluxes**
@@ -1629,7 +1624,7 @@ The $\Omega_{cal,sed}$ is calculated using the [`mocsy`](https://github.com/ACCE
 $$
 \begin{align}
 \dfrac{\Delta NO_3}{\Delta t} =& \quad \gamma_{sed}^{C} \dfrac{16}{122} - \gamma_{sed}^{den} \dfrac{105.6}{122} \\
-\dfrac{\Delta O_2}{\Delta t} =& \quad \gamma_{sed}^{aer} \dfrac{164}{122} \\
+\dfrac{\Delta O_2}{\Delta t} =& \quad \gamma_{sed}^{aer} \dfrac{-164}{122} \\
 \dfrac{\Delta dFe}{\Delta t} =& \quad \gamma_{sed}^{Fe} \\
 \dfrac{\Delta DIC}{\Delta t} =& \quad \gamma_{sed}^{C} + D_{cal,sed} \\
 \dfrac{\Delta Alk}{\Delta t} =& \quad 2 \cdot D_{cal,sed} - \left(\gamma_{sed}^{C} \dfrac{16}{122} - \gamma_{sed}^{den} \dfrac{105.6}{122}\right)
@@ -1642,6 +1637,8 @@ _where_ <br>
 - $\dfrac{\Delta dFe}{\Delta t}$ is the total flux of dissolved iron into the water column (`b_fe(i,j)`, [mol Fe m<sup>-2</sup> s<sup>-1</sup>]) <br>
 - $\dfrac{\Delta DIC}{\Delta t}$ is the total flux of dissolved inorganic carbon into the water column (`b_dic(i,j)`, [mol C m<sup>-2</sup>/s<sup>-1</sup>]) <br>
 - $\dfrac{\Delta Alk}{\Delta t}$ is the total flux of alkalinity into the water column (`b_alk(i,j)`, [mol Alk m<sup>-2</sup> s<sup>-1</sup>]) <br>
+
+Note that bottom fluxes as represented here are positive into the water column, but in the model the convention is postiive into the sediment (meaning that the sign in the fortran code is reversed). 
 
 ---
 
@@ -1662,15 +1659,15 @@ The first mechanism of burial computes the fraction of organic matter buried (`f
 
 $$
 \begin{align}
-F_{bury}^{C} =& \quad F_{bury}^{C,min} + F_{bury}^{C,scaler} \dfrac{\left(f_{org}^{C}\right)^{2}}{\left(F_{bury}^{C,K} + f_{org}\right)^{2}}
+F_{bury}^{C} =& \quad F_{bury}^{C,min} + F_{bury}^{C,scaler} \dfrac{\left(f_{org}^{C}\right)^{2}}{\left(F_{bury}^{C,K} + f_{org}^{C}\right)^{2}}
 \end{align}
 $$
 
 _where_ <br>
-- $f_{org}^{C}$ is the rain rate of organic carbon detritus on the seafloor in [mmol C m<sup>-2</sup> s<sup>-1</sup>].  <br>
+- $f_{org}^{C}$ is the rain rate of organic carbon detritus on the seafloor in [mmol C m<sup>-2</sup> day<sup>-1</sup>].  <br>
 - $F_{bury}^{C,min}$ is the minimum fraction of organic carbon buried on contact with the sea floor (`fburymin`, [mol C (mol C)<sup>-1</sup>]). <br>
 - $F_{bury}^{C,scaler}$ is the scaler increasing organic carbon burial with rain rate (`fburyscaler`, [mol C (mol C)<sup>-1</sup>]). <br>
-- $F_{bury}^{C,K}$ is the half-saturation constant for the burial of detrital carbon (`fburykflux`, [mol C m<sup>-2</sup> day<sup>-1</sup>]).
+- $F_{bury}^{C,K}$ is the half-saturation constant for the burial of detrital carbon (`fburykflux`, [mmol C m<sup>-2</sup> day<sup>-1</sup>]).
 
 As organic matter rains down at a more rapid rate, the fraction of incident organic carbon, organic iron and $CaCO_3$ that is buried increases.
 
@@ -1678,7 +1675,7 @@ The burial of iron that sinks to the sediment is treated differently to organic 
 
 $$
 \begin{align}
-F_{bury}^{Fe} =& \quad F_{burymin}^{Fe} + \left(F_{burymax}^{Fe} - F_{burymin}^{Fe} \right) \left(1 - \tanh \left( \dfrac{f_{org}^{C}}{O_2} \right) \right)
+F_{bury}^{Fe} =& \quad F_{burymin}^{Fe} + \left(F_{burymax}^{Fe} - F_{burymin}^{Fe} \right) \left(1 - \tanh \left( \dfrac{f_{org}^{C}}{\max(0,O_2)} \right) \right)
 \end{align}
 $$
 
@@ -1692,23 +1689,27 @@ The provisional active sedimentary reservoirs following deposition are:
 
 $$
 \begin{align}
-B_{sed}^{*C} =& \quad B_{sed}^{C} + f_{org}^{C} \left(1 - F_{bury}^{C} \right) \\
-B_{sed}^{*Fe} =& \quad B_{sed}^{Fe} + f_{org}^{Fe} \left(1 - F_{bury}^{Fe} \right)
+B_{sed}^{*C} =& \quad B_{sed}^{C} + M_{dep}^{C} \left(1 - F_{bury}^{C} \right) \\
+B_{sed}^{*Fe} =& \quad B_{sed}^{Fe} + M_{dep}^{Fe} \left(1 - F_{bury}^{Fe} \right)
 \end{align}
 $$
+
+_where_ <br>
+- $M_{dep}^{C}$ and $M_{dep}^{Fe}$ are the total deposited carbon and iron to the sediments within one timestep ([mol m<sup>-2</sup>]). <br>
+
 
 And permanent burial is then computed using the second mechanism (exceedance of a maximum specified limit) in addition to the first:
 
 $$
 \begin{align}
 F_{bury}^{C} =& \quad F_{bury}^{C} f_{org}^{C} + \max \left(0, B_{sed}^{*C} - B_{sed}^{+C} \right) \\
-F_{bury}^{C} =& \quad F_{bury}^{Fe} f_{org}^{Fe} + \max \left(0, B_{sed}^{*Fe} - B_{sed}^{+Fe} \right)
+F_{bury}^{Fe} =& \quad F_{bury}^{Fe} f_{org}^{Fe} + \max \left(0, B_{sed}^{*Fe} - B_{sed}^{+Fe} \right)
 \end{align}
 $$
 
 _where_ <br>
-- $B_{sed}^{*C}$ and $B_{sed}^{*Fe}$ are the sedimentary reservoirs of carbon and iron after accounting for burial due to deposition magnitude ([mmol m<sup>-3</sup>]). <br>
-- $B_{sed}^{+C}$ and $B_{sed}^{+Fe}$ are the specified maximum reservoir contents (`detsedimentmax`, `detfesedimentmax`, [mmol m<sup>-3</sup>]).
+- $B_{sed}^{*C}$ and $B_{sed}^{*Fe}$ are the sedimentary reservoirs of carbon and iron after accounting for burial due to deposition magnitude ([mol m<sup>-2</sup>]). <br>
+- $B_{sed}^{+C}$ and $B_{sed}^{+Fe}$ are the specified maximum reservoir contents (`detsedimentmax`, `detfesedimentmax`, [mol m<sup>-2</sup>]).
 
 The resulting active inventories are:
 
@@ -1719,6 +1720,6 @@ B_{sed}^{Fe} =& \quad \min \left( B_{sed}^{*Fe}, B_{sed}^{+Fe} \right) \\
 \end{align}
 $$
 
-If `do_burial = .false.`, immediate organic carbon, organic nitrogen, biogenic silica and calcium carbonate burial are disabled, together with the maximum active sediment inventory constraints. Detrital iron retains the prescribed maximum immediate burial fraction to prevent excessive accumulation. Benthic denitrification is controlled separately by `do_benthic_denitrification`.
+If `do_burial = .false.`, immediate organic carbon, organic nitrogen and calcium carbonate burial are disabled, together with the maximum active sediment inventory constraints. Detrital iron retains the prescribed maximum immediate burial fraction to prevent excessive accumulation. Benthic denitrification is controlled separately by `do_benthic_denitrification`.
 
 ---
