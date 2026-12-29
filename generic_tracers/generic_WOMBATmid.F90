@@ -5864,7 +5864,7 @@ module generic_WOMBATmid
         zval = max(273.15, wombat%sedtemp(i,j) + 273.15)  ! temperature in Kelvin
         sdet_mmolm3 = max(epsi, wombat%p_sdet(i,j,k,tau) ) / mmol_m3_to_mol_kg  ![mmol/m3] ! pjb - ideally this would be particle associated
         ldet_mmolm3 = max(epsi, wombat%p_ldet(i,j,k,tau) ) / mmol_m3_to_mol_kg  ![mmol/m3] ! pjb - ideally this would be particle associated
-        disssi_temp = exp(wombat%bsi_alpha + 0.0833*Temp(i,j,k)) / 3600.0 ! [1/s]
+        disssi_temp = exp(wombat%bsi_alpha + 0.0833*wombat%sedtemp(i,j)) / 3600.0 ! [1/s]
         disssi_usat = 1 - min(1.0, wombat%p_sil(i,j,k,tau) / max(wombat%sileqc(i,j,k), 1e-3))
         disssi_bact = 1.0 + wombat%bsi_fbac * ((sdet_mmolm3 + ldet_mmolm3) / ( sdet_mmolm3 + ldet_mmolm3 + wombat%bsi_kbac ))
         wombat%detsi_sed_remin(i,j) = wombat%p_detsi_sediment(i,j,1) * disssi_temp * disssi_usat * disssi_bact! [mol/m2/s]
@@ -6498,24 +6498,12 @@ module generic_WOMBATmid
       used = g_send_data(wombat%id_det_sed_remin, wombat%det_sed_remin, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
-    if (wombat%id_det_sed_burial > 0) &
-      used = g_send_data(wombat%id_det_sed_burial, wombat%det_sed_burial, model_time, &
-          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
-
     if (wombat%id_detfe_sed_remin > 0) &
       used = g_send_data(wombat%id_detfe_sed_remin, wombat%detfe_sed_remin, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
-    if (wombat%id_detfe_sed_burial > 0) &
-      used = g_send_data(wombat%id_detfe_sed_burial, wombat%detfe_sed_burial, model_time, &
-          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
-
     if (wombat%id_detsi_sed_remin > 0) &
       used = g_send_data(wombat%id_detsi_sed_remin, wombat%detsi_sed_remin, model_time, &
-          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
-
-    if (wombat%id_detsi_sed_burial > 0) &
-      used = g_send_data(wombat%id_detsi_sed_burial, wombat%detsi_sed_burial, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
     if (wombat%id_det_sed_hydrol > 0) &
@@ -6532,10 +6520,6 @@ module generic_WOMBATmid
 
     if (wombat%id_caco3_sed_remin > 0) &
       used = g_send_data(wombat%id_caco3_sed_remin, wombat%caco3_sed_remin, model_time, &
-          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
-
-    if (wombat%id_caco3_sed_burial > 0) &
-      used = g_send_data(wombat%id_caco3_sed_burial, wombat%caco3_sed_burial, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
     if (wombat%id_zeuphot > 0) &

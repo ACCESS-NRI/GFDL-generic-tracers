@@ -7706,7 +7706,7 @@ module generic_WOMBATfull
         !!!~~~ Benthic denitrification ~~~!!!
         if (do_benthic_denitrification) then
             ! sedimentary denitrification (Bohlen et al., 2012 Global Biogeochemical Cycles)
-            !   Stoichiometry of 94 mol NO3 used per 122 mol organic carbon oxidised (Paulmier et al, 2009 BG)
+            !   Stoichiometry of 105.6 mol NO3 used per 122 mol organic carbon oxidised (Paulmier et al, 2009 BG)
             wombat%fdenit(i,j) = min(0.9, 122.0/105.6 * (0.083 + 0.21 &
                                * 0.98**((wombat%sedo2(i,j) - wombat%sedno3(i,j))/mmol_m3_to_mol_kg)))
             no3lim = 1.0 - exp(-max(0.0, wombat%sedno3(i,j))/mmol_m3_to_mol_kg)
@@ -7725,12 +7725,10 @@ module generic_WOMBATfull
         wombat%fdenit(i,j) = wombat%det_sed_denit(i,j) / (wombat%det_sed_remin(i,j) + epsi)
 
         !!!~~~ Biogenic silica ~~~!!!
-        zval = max(273.15, wombat%sedtemp(i,j) + 273.15)  ! temperature in Kelvin
-        sdet_mmolm3 = max(epsi, wombat%p_sdet(i,j,k,tau) ) / mmol_m3_to_mol_kg  ![mmol/m3] ! pjb - ideally this would be particle associated
-        ldet_mmolm3 = max(epsi, wombat%p_ldet(i,j,k,tau) ) / mmol_m3_to_mol_kg  ![mmol/m3] ! pjb - ideally this would be particle associated
-        disssi_temp = exp(wombat%bsi_alpha + 0.0833*Temp(i,j,k)) / 3600.0 ! [1/s]
+        lbac_mmolm3 = max(epsi, wombat%p_lbac(i,j,k,tau) ) / mmol_m3_to_mol_kg  ![mmol/m3] ! pjb - ideally this would be particle associated
+        disssi_temp = exp(wombat%bsi_alpha + 0.0833*wombat%sedtemp(i,j)) / 3600.0 ! [1/s]
         disssi_usat = 1 - min(1.0, wombat%p_sil(i,j,k,tau) / max(wombat%sileqc(i,j,k), 1e-3))
-        disssi_bact = 1.0 + wombat%bsi_fbac * ((sdet_mmolm3 + ldet_mmolm3) / ( sdet_mmolm3 + ldet_mmolm3 + wombat%bsi_kbac ))
+        disssi_bact = 1.0 + wombat%bsi_fbac * (lbac_mmolm3 / ( lbac_mmolm3 + wombat%bsi_kbac ))
         wombat%detsi_sed_remin(i,j) = wombat%p_detsi_sediment(i,j,1) * disssi_temp * disssi_usat * disssi_bact! [mol/m2/s]
 
         !!!~~~ CaCO3 dissolution ~~~!!!
@@ -8704,32 +8702,16 @@ module generic_WOMBATfull
       used = g_send_data(wombat%id_det_sed_hydrol, wombat%det_sed_hydrol, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
-    if (wombat%id_det_sed_burial > 0) &
-      used = g_send_data(wombat%id_det_sed_burial, wombat%det_sed_burial, model_time, &
-          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
-
     if (wombat%id_detfe_sed_remin > 0) &
       used = g_send_data(wombat%id_detfe_sed_remin, wombat%detfe_sed_remin, model_time, &
-          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
-
-    if (wombat%id_detfe_sed_burial > 0) &
-      used = g_send_data(wombat%id_detfe_sed_burial, wombat%detfe_sed_burial, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
     if (wombat%id_detsi_sed_remin > 0) &
       used = g_send_data(wombat%id_detsi_sed_remin, wombat%detsi_sed_remin, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
-    if (wombat%id_detsi_sed_burial > 0) &
-      used = g_send_data(wombat%id_detsi_sed_burial, wombat%detsi_sed_burial, model_time, &
-          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
-
     if (wombat%id_caco3_sed_remin > 0) &
       used = g_send_data(wombat%id_caco3_sed_remin, wombat%caco3_sed_remin, model_time, &
-          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
-
-    if (wombat%id_caco3_sed_burial > 0) &
-      used = g_send_data(wombat%id_caco3_sed_burial, wombat%caco3_sed_burial, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
     if (wombat%id_fdenit > 0) &
