@@ -425,7 +425,6 @@ The model carries tracers in [mol kg-1]. That is, moles of solute/tracer per kil
 | `mespreyswitch`    | Meso-zooplankton prey switching exponent                                    | 2.0           | dimensionless                                                        |
 | `detqrem`          | Detritus hydrolysation rate                                                 | 1.0/86400.0   | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>                  |
 | `docqrem`          | Dissolved organic matter remineralisation rate                              | 0.01/86400.0   | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>                  |
-| `detlrem_sed`      | Sediment detritus hydrolysation rate                                        | 0.005/86400.0 | s<sup>-1</sup>                                                       |
 | `sdetphi`          | Porosity (small detritus)                                                   | 0.10          | dimensionless                                                        |
 | `ldetphi`          | Porosity (large detritus)                                                   | 0.95          | dimensionless                                                        |
 | `detrho`           | Detritus density                                                            | 1250          | kg m<sup>-3</sup>                                                    |
@@ -435,8 +434,6 @@ The model carries tracers in [mol kg-1]. That is, moles of solute/tracer per kil
 | `diarad0`          | Micro-phytoplankton mean radius                                             | 100            | µm                                                                   |
 | `zoorad0`          | Micro-zooplankton mean radius                                               | 32            | µm                                                                   |
 | `mesrad0`          | Meso-zooplankton mean radius                                                | 650          | µm                                                                   |
-| `caco3lrem`        | CaCO<sub>3</sub> dissolution rate                                           | 0.01/86400.0  | s<sup>-1</sup>                                                       |
-| `caco3lrem_sed`    | Sediment CaCO<sub>3</sub> dissolution rate                                  | 0.01/86400.0  | s<sup>-1</sup>                                                       |
 | `f_inorg`          | Base inorganic fraction (PIC:POC ratio)                                     | 0.04          | mol CaCO3 (mol C)<sup>-1</sup>                                       |
 | `disscal`          | Calcite dissolution rate                                                    | 0.35/86400.0  | s<sup>-1</sup>                                                       |
 | `dissara`          | Aragonite dissolution rate                                                  | 0.02/86400.0  | s<sup>-1</sup>                                                       |
@@ -445,6 +442,16 @@ The model carries tracers in [mol kg-1]. That is, moles of solute/tracer per kil
 | `ligW`             | Weak ligand concentration                                                   | 2.0           | µmol m<sup>-3</sup>                                                  |
 | `ligS`             | Strong ligand concentration                                                 | 0.7           | µmol m<sup>-3</sup>                                                  |
 | `dfefloor`         | Minimum open water concentration of dissolved iron (detection limit)        | 0.040         | µmol Fe m<sup>-3</sup>                                               |
+| `detlrem_sed`      | Sediment detritus remineralisation                                          | 0.001/86400.0 | s<sup>-1</sup>                                                       |
+| `detfelrem_sed`    | Sediment detrital iron remineralisation                                     | 0.01/86400.0  | s<sup>-1</sup>                                                       |
+| `caco3lrem`        | Base CaCO₃ remineralisation                                                 | 0.01/86400.0  | s<sup>-1</sup>                                                       |
+| `caco3lrem_sed`    | Sediment CaCO₃ remineralisation                                             | 0.001/86400.0 | s<sup>-1</sup>                                                       |
+| `omegamax_sed`     | Omega ceiling in sediments                                                  | 0.9           | dimensionless                                                        |
+| `caco3rem_sedexp`  | Exponent for CaCO3 dissolution due to undersaturation in sediments          | 4.5           | dimensionless                                                        |
+| `detsedimentmax`   | Maximum allowable concentration of detrital carbon in active pool           | 1.0           | mmol m<sup>-2</sup>                                                  |
+| `detfesedimentmax` | Maximum allowable concentration of detrital iron in active pool             | 0.001         | mmol m<sup>-2</sup>                                                  |
+| `detsisedimentmax` | Maximum allowable concentration of detrital silica in active pool           | 1.0           | mmol m<sup>-2</sup>                                                  |
+| `caco3sedimentmax` | Maximum allowable concentration of CaCO3 carbon in active pool              | 1.0           | mmol m<sup>-2</sup>                                                  |
 | `detfesedfloor`    | Minimum detrital iron sediment reservoir in shallow (≤200m) columns         | 30.0          | µmol Fe m<sup>-2</sup>                                               |
 | `ffeburymax`       | Maximum fraction of particulate iron permanently buried                     | 0.90          | dimensionless                                                        |
 | `ffeburymin`       | Minimum fraction of particulate iron permanently buried                     | 0.50          | dimensionless                                                        |

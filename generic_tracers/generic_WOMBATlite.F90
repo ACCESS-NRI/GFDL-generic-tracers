@@ -3029,9 +3029,9 @@ module generic_WOMBATlite
 
       ! Semi-implicit handling of each part of fecol = max(0.1*fe, fe-fe3sol), which is
       ! piecewise-linear in fe
-      else if (0.9 * fe_umolm3 <= fe3sol) then
+      else if ((1.0 - wombat%fecolminfrac) * fe_umolm3 <= fe3sol) then
         ! fecol = 0.1*fe (floor regime): purely proportional to fe, no offset
-        k_fecoag2det = 0.1 * zval
+        k_fecoag2det = wombat%fecolminfrac * zval
         fecoag2det_offset = 0.0
       else
         ! fecol = fe - fe3sol (excess-over-solubility regime)
@@ -3385,6 +3385,9 @@ module generic_WOMBATlite
                               wombat%zoograzphy(i,j,k) * (1.0-wombat%fgutdiss) * wombat%pic2poc(i,j,k) - &
                               wombat%phymorq(i,j,k) * wombat%pic2poc(i,j,k) - &
                               wombat%zoomorq(i,j,k) * wombat%pic2poc(i,j,k) )
+      if (do_nitrogen_fixation) &
+        wombat%p_alk(i,j,k,tau) = wombat%p_alk(i,j,k,tau) - dtsb * wombat%nitrfix(i,j,k)
+
 
       ! Collect dFe sources and sinks for diagnostic output
       wombat%fesources(i,j,k) = wombat%fesources(i,j,k) + dtsb * ( &
