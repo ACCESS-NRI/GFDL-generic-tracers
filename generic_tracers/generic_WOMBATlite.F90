@@ -1147,7 +1147,7 @@ module generic_WOMBATlite
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'reminr', 'Rate of remineralisation', 'h', 'L', 's', '/s', 'f')
+        'reminr', 'Rate of remineralisation', 'h', 'L', 's', '(mmolC/m3)-1/s', 'f')
     wombat%id_reminr = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
@@ -3333,9 +3333,9 @@ module generic_WOMBATlite
                                 - now_zoomorq * zoo_Fe2C )
 
       ! Estimate secondary productivity from zooplankton growth ! [molC/kg/s]
-      wombat%zsp3d(i,j,k) = wombat%zsp3d(i,j,k) + dtsb * &
+      wombat%zsp3d(i,j,k) = wombat%zsp3d(i,j,k) + dtsb * ( &
                             now_zooassiphy &
-                          + now_zooassidet
+                          + now_zooassidet )
 
       ! Detritus equation (semi-implicit) ! [molC/kg]
       !-----------------------------------------------------------------------
@@ -3423,8 +3423,8 @@ module generic_WOMBATlite
 
       ! Equation for CaCO3 (semi-implicit) ! [molCaCO3/kg]
       !-----------------------------------------------------------------------
-      P_expl = now_phymorq * now_pic2poc + &
-             + now_zoomorq * now_pic2poc + &
+      P_expl = now_phymorq * now_pic2poc &
+             + now_zoomorq * now_pic2poc &
              + now_zoograzphy * (1. - wombat%fgutdiss) * now_pic2poc
       ! zoodiss, caldiss, aradiss and pocdiss are linear in caco3.
       k_loss = now_dissratcal &
