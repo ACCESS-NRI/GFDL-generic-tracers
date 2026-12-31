@@ -236,7 +236,7 @@ module generic_WOMBATlite
         zprefdet, &
         zoolmor, &
         zooqmor, &
-        detlrem, &
+        detqrem, &
         wdetbio, &
         wdetmax, &
         wdetphyexp, &
@@ -1516,10 +1516,10 @@ module generic_WOMBATlite
     ! Detritus remineralisation rate constant [(mmol C m-3)-1 s-1]
     !-----------------------------------------------------------------------
     ! Given a quadratic density-dependency of remineralisation of organic
-    ! matter concentration, with a detlrem equal to 10-5 per second,
+    ! matter concentration, with a detqrem equal to 10-5 per second,
     ! a 50% fraction (f) would be remineralised in 11 days.
     ! -ln(f) / k, where k = reminr*[det]**2
-    call g_tracer_add_param('detlrem', wombat%detlrem, 0.3/86400.0)
+    call g_tracer_add_param('detqrem', wombat%detqrem, 0.3/86400.0)
 
     ! Base detritus sinking rate coefficient [m/s]
     !-----------------------------------------------------------------------
@@ -1658,8 +1658,10 @@ module generic_WOMBATlite
     call g_tracer_add_param('caco3rem_sedexp', wombat%caco3rem_sedexp, 4.5)
 
     ! Maximum fraction of detrital carbon that can be present in the active sediment pool [mol/m2]
+    ! - This parameter is extremely important for controlling long-term behaviour of deep ocean
+    !   carbon, oxygen, nitrate, etc.
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('detsedimentmax', wombat%detsedimentmax, 1.0)
+    call g_tracer_add_param('detsedimentmax', wombat%detsedimentmax, 0.5)
 
     ! Maximum fraction of detrital iron that can be present in the active sediment pool [mol/m2]
     !-----------------------------------------------------------------------
@@ -2830,7 +2832,7 @@ module generic_WOMBATlite
 
       ! Variable rates of remineralisation
       o2lim = 1.0 - exp(-max(0.0, o2_mmolm3))
-      wombat%reminr(i,j,k) = wombat%detlrem * fbc * o2lim
+      wombat%reminr(i,j,k) = wombat%detqrem * fbc * o2lim
 
 
       !-----------------------------------------------------------------------!
@@ -3107,7 +3109,7 @@ module generic_WOMBATlite
       !  - the idea is to enrich fecal pellets in iron compared to carbon
       !  1. zooplankton ingest C and Fe (the rest is egested)
       !  2. zooplankton assimilate the ingested C and Fe (the rest is excreted)
-      if (Xzoo > 1e-10) then
+      if (Xzoo > epsi) then
         I_Xzoo = 1.0 / Xzoo
         ! find "apparent" community epsilon (prey capture rate coefficient)
         wombat%zooeps(i,j,k) = Xzoo / ( zval1 + zval2 )

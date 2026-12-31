@@ -94,8 +94,9 @@ The following are all **2D** diagnostic output variables from WOMBAT-lite.
 | Diagnostic        | Description                                                                                          | Units                                |
 | ----------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | `pco2`            | Surface aqueous partial pressure of CO₂                                                              | µatm                                 |
-| `det_sed_remin`   | Rate of remineralisation of detritus in accumulated sediment                                         | mol C m<sup>-2</sup> s<sup>-1</sup>  |
+| `det_sed_remin`   | Rate of total remineralisation of detritus in accumulated sediment                                   | mol C m<sup>-2</sup> s<sup>-1</sup>  |
 | `det_sed_depst`   | Rate of deposition of detritus to sediment at base of water column                                   | mol C m<sup>-2</sup> s<sup>-1</sup>  |
+| `det_sed_aerob`   | Rate of remineralisation via aerobes in accumulated sediment                                         | mol C m<sup>-2</sup> s<sup>-1</sup>  |
 | `det_sed_denit`   | Rate of remineralisation via denitrification (NO<sub>3</sub> loss) in accumulated sediment           | mol N m<sup>-2</sup> s<sup>-1</sup>  |
 | `det_sed_burial`  | Rate of permanent burial of organic carbon in sediment                                               | mol C m<sup>-2</sup> s<sup>-1</sup>  |
 | `fbury`           | Fraction of deposited detritus permanently buried within sediment                                    | dimensionless                        |
@@ -247,19 +248,19 @@ The model carries tracers in [mol kg<sup>-1</sup>]. That is, moles of solute/tra
 | `phykn`            | Phytoplankton half saturation constant for nitrogen uptake [mmolN/m³]       | 2.0                |
 | `phykf`            | Phytoplankton half saturation constant for iron uptake [µmolFe/m³]          | 1.0                |
 | `phykminscale`     | Phytoplankton half saturation minimum scaler [dimensionless]                | 0.1                |
-| `phyallomexp`      | Phytoplankton allometric exponent for half-saturation coefficient [dimensionless] | 0.37         |
+| `phyallomexp`      | Phytoplankton allometric exponent for half-saturation coefficient [dimensionless] | 0.37          |
 | `phyminqc`         | Phytoplankton minimum chlorophyll:C quota [mg/mg]                           | 0.004              |
 | `phymaxqc`         | Phytoplankton maximum chlorophyll:C quota [mg/mg]                           | 0.030              |
 | `phytauqc`         | Phytoplankton timescale for chlorophyll:C adjustment [s]                    | 86400.0            |
 | `phyoptqf`         | Phytoplankton optimal Fe:C quota [mol/mol]                                  | 10e-6              |
 | `phymaxqf`         | Phytoplankton maximum Fe:C quota [mol/mol]                                  | 50e-6              |
-| `phylmor`          | Phytoplankton linear mortality rate constant [s⁻¹]                          | 0.0035/86400.0      |
+| `phylmor`          | Phytoplankton linear mortality rate constant [s⁻¹]                          | 0.0035/86400.0     |
 | `phyqmor`          | Phytoplankton quadratic mortality rate constant [(mmolC/m³)⁻¹ s⁻¹]          | 0.05/86400.0       |
 | `phybiot`          | Phytoplankton biomass threshold [mmolC/m³]                                  | 0.6                |
 | `alphabio_tri`     | Trichodesmium initial slope of P–I curve [(W/m²)⁻¹ (mg/mg)⁻¹]               | 1.8                |
 | `trikf`            | Trichodesmium half saturation constant for iron uptake [µmolFe/m³]          | 0.125              |
-| `trichlc`          | Trichodesmium chlorophyll to carbon ratio [mol Chl (mol C)<sup>-1</sup>]    | 0.01               |
-| `trin2c`           | Trichodesmium nitrogen to carbon ratio [molN (mol C)<sup>-1</sup>]          | 50/300             |
+| `trichlc`          | Trichodesmium chlorophyll to carbon ratio [mol Chl (mol C)<sup>-1</sup>]   | 0.01               |
+| `trin2c`           | Trichodesmium nitrogen to carbon ratio [molN (mol C)<sup>-1</sup>]         | 50/300             |
 | `zooCingest`       | Zooplankton ingestion efficiency of carbon [molC/molC]                      | 0.86               |
 | `zooCassim`        | Zooplankton assimilation efficiency of carbon [molC/molC]                   | 0.40               |
 | `zooFeingest`      | Zooplankton ingestion efficiency of iron [molFe/molFe]                      | 0.20               |
@@ -282,15 +283,7 @@ The model carries tracers in [mol kg<sup>-1</sup>]. That is, moles of solute/tra
 | `wdetballast`      | Detritus sinking rate acceleration due to ballasting of CaCO3 [m/s]         | 10.0/86400.0       |
 | `wdetzscale`       | Depth at which detrital sinking rate reaches its maximum [m]                | 5000.0             |
 | `wcaco3`           | CaCO₃ sinking rate [m/s]                                                    | 12.5/86400.0       |
-| `detlrem_sed`      | Sediment detritus remineralisation [s⁻¹]                                    | 0.001/86400.0      |
-| `detfelrem_sed`    | Sediment detrital iron remineralisation [s⁻¹]                               | 0.01/86400.0       |
 | `caco3lrem`        | Base CaCO₃ remineralisation [s⁻¹]                                           | 0.01/86400.0       |
-| `caco3lrem_sed`    | Sediment CaCO₃ remineralisation [s⁻¹]                                       | 0.001/86400.0      |
-| `omegamax_sed`     | Omega ceiling in sediments [dimensionless]                                  | 0.9                |
-| `caco3rem_sedexp`  | Exponent for CaCO3 dissolution due to undersaturation in sediments [dimensionless] | 4.5         |
-| `detsedimentmax`   | Maximum allowable concentration of detrital carbon in active pool [mol/m²]  | 1.0                |
-| `detfesedimentmax` | Maximum allowable concentration of detrital iron in active pool [mol/m²]    | 0.001              |
-| `caco3sedimentmax` | Maximum allowable concentration of CaCO3 carbon in active pool [mol/m²]     | 1.0                |
 | `f_inorg`          | Base inorganic fraction of CaCO₃ within detritus [molC/molC]                | 0.045              |
 | `pic2pocmax`       | Maximum fraction of PIC to POC during production of CaCO3 [molC/molC]       | 0.30               |
 | `disscal`          | Calcite dissolution factor [s⁻¹]                                            | 0.10/86400.0       |
@@ -299,9 +292,6 @@ The model carries tracers in [mol kg<sup>-1</sup>]. That is, moles of solute/tra
 | `ligW`             | Weak ligand background concentration [µmol/m³]                              | 1.7                |
 | `ligS`             | Strong ligand background concentration [µmol/m³]                            | 0.4                |
 | `dfefloor`         | Minimum dissolved Fe concentration [µmol/m³]                                | 0.05               |
-| `detfesedfloor`    | Minimum detrital Fe sediment reservoir in shallow (≤200m) columns [µmol/m²] | 30.0               |
-| `ffeburymax`       | Maximum fraction of particulate iron permanently buried [dimensionless]     | 0.90               |
-| `ffeburymin`       | Minimum fraction of particulate iron permanently buried [dimensionless]     | 0.50               |
 | `kscav_dfe`        | Fe scavenging rate [(mmol/m³)⁻¹ s⁻¹]                                        | 0.01/86400         |
 | `kcoag_dfe`        | Fe coagulation rate [(mmolC/m³)⁻¹ s⁻¹]                                      | 1e-7/86400         |
 | `kagg_col`         | Colloidal Fe aggregation rate [s⁻¹]                                         | 0.1/86400.0        |
@@ -310,9 +300,20 @@ The model carries tracers in [mol kg<sup>-1</sup>]. That is, moles of solute/tra
 | `biodocbase`       | Base concentration of DOC in the ocean [mmol/m³]                            | 40.0               |
 | `biodocscale`      | DOC in the ocean scaled against nitrogen limitation [mmol/m³]               | 40.0               |
 | `bottom_thickness` | Bottom layer thickness [m]                                                  | 0.1                |
+| `detlrem_sed`      | Sediment detritus remineralisation [s⁻¹]                                    | 0.001/86400.0      |
+| `detfelrem_sed`    | Sediment detrital iron remineralisation [s⁻¹]                               | 0.01/86400.0       |
+| `caco3lrem_sed`    | Sediment CaCO₃ remineralisation [s⁻¹]                                       | 0.001/86400.0      |
+| `omegamax_sed`     | Omega ceiling in sediments [dimensionless]                                  | 0.9                |
+| `caco3rem_sedexp`  | Exponent for CaCO3 dissolution due to undersaturation in sediments [dimensionless] | 4.5          |
+| `detsedimentmax`   | Maximum allowable concentration of detrital carbon in active pool [mol/m²]  | 0.5                |
+| `detfesedimentmax` | Maximum allowable concentration of detrital iron in active pool [mol/m²]    | 0.001              |
+| `detfesedfloor`    | Minimum detrital Fe sediment reservoir in shallow (≤200m) columns [µmol/m²] | 30.0               |
+| `caco3sedimentmax` | Maximum allowable concentration of CaCO3 carbon in active pool [mol/m²]     | 1.0                |
 | `fburymin`         | Minimum fraction of particulate carbon permanently buried [dimensionless]   | 0.05               |
 | `fburyscaler`      | Scaler on fraction of particulate carbon permanently buried [dimensionless] | 0.70               |
 | `fburykflux`       | Rain rate scale for the burial of detrital carbon [mmol/m²/day]             | 5.0                |
+| `ffeburymin`       | Minimum fraction of particulate iron permanently buried [dimensionless]     | 0.50               |
+| `ffeburymax`       | Maximum fraction of particulate iron permanently buried [dimensionless]     | 0.90               |
 
 ---
 

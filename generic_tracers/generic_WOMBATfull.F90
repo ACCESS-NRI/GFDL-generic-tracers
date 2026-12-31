@@ -3576,8 +3576,10 @@ module generic_WOMBATfull
     call g_tracer_add_param('caco3rem_sedexp', wombat%caco3rem_sedexp, 4.5)
 
     ! Maximum fraction of detrital carbon that can be present in the active sediment pool [mol/m2]
+    ! - This parameter is extremely important for controlling long-term behaviour of deep ocean
+    !   carbon, oxygen, nitrate, etc.
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('detsedimentmax', wombat%detsedimentmax, 1.0)
+    call g_tracer_add_param('detsedimentmax', wombat%detsedimentmax, 0.5)
 
     ! Maximum fraction of detrital iron that can be present in the active sediment pool [mol/m2]
     !-----------------------------------------------------------------------
