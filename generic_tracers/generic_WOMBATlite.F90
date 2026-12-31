@@ -2292,53 +2292,23 @@ module generic_WOMBATlite
     integer                                 :: ts_npzd ! number of time steps within NPZD model
     real                                    :: dtsb ! number of seconds per NPZD timestep
     real                                    :: rdtts ! 1 / dt
-    real :: now_phy_mu
-    real :: now_pchl_mu
-    real :: now_phy_kni
-    real :: now_phy_kfe
-    real :: now_phy_lpar
-    real :: now_phy_lnit
-    real :: now_phy_lfer
-    real :: now_phy_dfeupt
-    real :: now_tri_mumax
-    real :: now_tri_lpar
-    real :: now_tri_lfer
-    real :: now_nitrfix
-    real :: now_feIII
-    real :: now_felig
-    real :: now_ligK
-    real :: now_fecol
-    real :: now_fescaven
-    real :: now_fecoag2det
-    real :: now_phy_feupreg
-    real :: now_phy_fedoreg
-    real :: now_phygrow
-    real :: now_phymorl
-    real :: now_phymorq
-    real :: now_zooeps
-    real :: now_zooprefphy
-    real :: now_zooprefdet
-    real :: now_zoograzphy
-    real :: now_zoograzdet
-    real :: now_zoomorl
-    real :: now_zoomorq
-    real :: now_zooexcrphy
-    real :: now_zooexcrdet
-    real :: now_zooassiphy
-    real :: now_zooassidet
-    real :: now_zooegesphy
-    real :: now_zooegesdet
-    real :: now_reminr
-    real :: now_detremi
-    real :: now_detferemi
-    real :: now_pic2poc
-    real :: now_dissratcal
-    real :: now_dissratara
-    real :: now_dissratpoc
-    real :: now_zoodiss
-    real :: now_caldiss
-    real :: now_aradiss
-    real :: now_pocdiss
+    real                                    :: now_phy_mu, now_pchl_mu, now_phy_dfeupt
+    real                                    :: now_phy_kni, now_phy_kfe
+    real                                    :: now_phy_lpar, now_phy_lnit, now_phy_lfer
+    real                                    :: now_tri_mumax, now_tri_lpar, now_tri_lfer, now_nitrfix
+    real                                    :: now_feIII, now_felig, now_ligK, now_fecol
+    real                                    :: now_fescaven, now_fecoag2det
+    real                                    :: now_phy_feupreg, now_phy_fedoreg
+    real                                    :: now_phygrow, now_phymorl, now_phymorq
+    real                                    :: now_zooeps, now_zooprefphy, now_zooprefdet
+    real                                    :: now_zoograzphy, now_zoograzdet
+    real                                    :: now_zoomorl, now_zoomorq
+    real                                    :: now_zooexcrphy, now_zooexcrdet
+    real                                    :: now_zooassiphy, now_zooassidet
+    real                                    :: now_zooegesphy, now_zooegesdet
+    real                                    :: now_reminr, now_detremi, now_detferemi
+    real                                    :: now_pic2poc, now_dissratcal, now_dissratara, now_dissratpoc
+    real                                    :: now_zoodiss, now_caldiss, now_aradiss, now_pocdiss
     real, dimension(nbands)                 :: sw_pen
     real                                    :: swpar
     real                                    :: g_zoo, wzphy, wzdet, Xzoo, I_Xzoo
