@@ -914,7 +914,8 @@ module generic_WOMBATmid
 
     if (do_nitrogen_fixation .or. do_anammox .or. do_benthic_denitrification) then
       write (stdoutunit,*) trim(note_header), &
-          'Nitrogen cycle has one or more of the following: nitrogen fixation, anammox, water column denitrification, benthic denitrification'
+          'Nitrogen cycle has one or more of the following: &
+           nitrogen fixation, anammox, water column denitrification, benthic denitrification'
       if (do_check_n_conserve) then
         call mpp_error(FATAL, "do_check_n_conserve = .true. is going to fail because the N cycle is open")
       endif
@@ -1177,13 +1178,13 @@ module generic_WOMBATmid
 
     vardesc_temp = vardesc( &
         'det_sed_remin', 'Rate of remineralisation of detritus in accumulated sediment', &
-        'h', '1', 's', 'mol/m^2/s', 'f')
+        'h', '1', 's', 'molC/m^2/s', 'f')
     wombat%id_det_sed_remin = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
         'det_sed_depst', 'Rate of deposition of detritus to sediment at base of water column', &
-        'h', '1', 's', 'mol/m^2/s', 'f')
+        'h', '1', 's', 'molC/m^2/s', 'f')
     wombat%id_det_sed_depst = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
@@ -1195,7 +1196,7 @@ module generic_WOMBATmid
 
     vardesc_temp = vardesc( &
         'det_sed_denit', 'Rate of denitrification (consuming NO3) in accumulated sediment', &
-        'h', '1', 's', 'molNO3/m^2/s', 'f')
+        'h', '1', 's', 'molN/m^2/s', 'f')
     wombat%id_det_sed_denit = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
@@ -1605,17 +1606,17 @@ module generic_WOMBATmid
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'zooprefphy', 'Grazing dietary fraction of zooplankton on phytoplankton', 'h', 'L', 's', 'dimensionless', 'f')
+        'zooprefphy', 'Grazing dietary fraction of zooplankton on phytoplankton', 'h', 'L', 's', '[0-1]', 'f')
     wombat%id_zooprefphy = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'zooprefdia', 'Grazing dietary fraction of zooplankton on microphytoplankton', 'h', 'L', 's', 'dimensionless', 'f')
+        'zooprefdia', 'Grazing dietary fraction of zooplankton on microphytoplankton', 'h', 'L', 's', '[0-1]', 'f')
     wombat%id_zooprefdia = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'zooprefsdet', 'Grazing dietary fraction of zooplankton on small detritus', 'h', 'L', 's', 'dimensionless', 'f')
+        'zooprefsdet', 'Grazing dietary fraction of zooplankton on small detritus', 'h', 'L', 's', '[0-1]', 'f')
     wombat%id_zooprefsdet = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
@@ -1698,27 +1699,27 @@ module generic_WOMBATmid
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'mesprefphy', 'Grazing dietary fraction of mesozooplankton on phytoplankton', 'h', 'L', 's', 'dimensionless', 'f')
+        'mesprefphy', 'Grazing dietary fraction of mesozooplankton on phytoplankton', 'h', 'L', 's', '[0-1]', 'f')
     wombat%id_mesprefphy = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'mesprefdia', 'Grazing dietary fraction of mesozooplankton on microphytoplankton', 'h', 'L', 's', 'dimensionless', 'f')
+        'mesprefdia', 'Grazing dietary fraction of mesozooplankton on microphytoplankton', 'h', 'L', 's', '[0-1]', 'f')
     wombat%id_mesprefdia = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'mesprefsdet', 'Grazing dietary fraction of mesozooplankton on small detritus', 'h', 'L', 's', 'dimensionless', 'f')
+        'mesprefsdet', 'Grazing dietary fraction of mesozooplankton on small detritus', 'h', 'L', 's', '[0-1]', 'f')
     wombat%id_mesprefsdet = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'mesprefldet', 'Grazing dietary fraction of mesozooplankton on large detritus', 'h', 'L', 's', 'dimensionless', 'f')
+        'mesprefldet', 'Grazing dietary fraction of mesozooplankton on large detritus', 'h', 'L', 's', '[0-1]', 'f')
     wombat%id_mesprefldet = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'mesprefzoo', 'Grazing dietary fraction of mesozooplankton on zooplankton', 'h', 'L', 's', 'dimensionless', 'f')
+        'mesprefzoo', 'Grazing dietary fraction of mesozooplankton on zooplankton', 'h', 'L', 's', '[0-1]', 'f')
     wombat%id_mesprefzoo = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
@@ -1933,17 +1934,17 @@ module generic_WOMBATmid
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'nitrfix', 'Nitrogen fixation rate (NH4 production)', 'h', 'L', 's', '[mol/kg/s]', 'f')
+        'nitrfix', 'Nitrogen fixation rate (NH4 production)', 'h', 'L', 's', '[molN/kg/s]', 'f')
     wombat%id_nitrfix = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
         vardesc_temp = vardesc( &
-        'ammox', 'Ammonia Oxidation rate (NH4 consumption)', 'h', 'L', 's', '[mol/kg/s]', 'f')
+        'ammox', 'Ammonia Oxidation rate (NH4 consumption)', 'h', 'L', 's', '[molN/kg/s]', 'f')
     wombat%id_ammox = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'anammox', 'Anammox rate (NH4 consumption)', 'h', 'L', 's', '[mol/kg/s]', 'f')
+        'anammox', 'Anammox rate (NH4 consumption)', 'h', 'L', 's', '[molN/kg/s]', 'f')
     wombat%id_anammox = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
@@ -3346,7 +3347,8 @@ module generic_WOMBATmid
     endif
 
     call g_tracer_get_pointer(tracer_list, 'det_sediment', 'field', wombat%p_det_sediment)
-    wombat%p_det_sediment(:,:,1) = wombat%p_det_sediment(:,:,1) + (wombat%sdet_btm(:,:) + wombat%ldet_btm(:,:)) * (1.0-wombat%fbury(:,:)) ! [mol/m2]
+    wombat%p_det_sediment(:,:,1) = wombat%p_det_sediment(:,:,1) &
+                                 + (wombat%sdet_btm(:,:) + wombat%ldet_btm(:,:)) * (1.0-wombat%fbury(:,:)) ! [mol/m2]
     call g_tracer_set_values(tracer_list, 'sdet', 'btm_reservoir', 0.0)
     call g_tracer_set_values(tracer_list, 'ldet', 'btm_reservoir', 0.0)
 
@@ -4797,19 +4799,19 @@ module generic_WOMBATmid
         wombat%zooprefphy(i,j,k) = wombat%zprefphy * I_denom
         wombat%zooprefdia(i,j,k) = wombat%zprefdia * I_denom
         wombat%zooprefsdet(i,j,k) = wombat%zprefsdet * I_denom
-        ! Gentleman et al. (2003) DSRII
-        !   - add a switching component designed to weight the diet towards abundant prey
-        !   - see their Eq. 19
-        ! Emulates empirical basis of selective feeding on more abundant prey (Kiorboe et al., 2017; L&O)
-        !   ... if denominator is zero, then set all preferences to 1/3 (this is a failsafe, but it should not happen)
-        wzphy = (wombat%zooprefphy(i,j,k) * phy_mmolm3)**wombat%zoopreyswitch
-        wzdia = (wombat%zooprefdia(i,j,k) * dia_mmolm3)**wombat%zoopreyswitch
-        wzsdet = (wombat%zooprefsdet(i,j,k) * sdet_mmolm3)**wombat%zoopreyswitch
-        I_wzsum = 1.0 / (wzphy + wzdia + wzsdet + epsi)
-        wombat%zooprefphy(i,j,k) = wzphy * I_wzsum
-        wombat%zooprefdia(i,j,k) = wzdia * I_wzsum
-        wombat%zooprefsdet(i,j,k) = wzsdet * I_wzsum
       endif
+      ! Gentleman et al. (2003) DSRII
+      !   - add a switching component designed to weight the diet towards abundant prey
+      !   - see their Eq. 19
+      ! Emulates empirical basis of selective feeding on more abundant prey (Kiorboe et al., 2017; L&O)
+      !   ... if denominator is zero, then set all preferences to 1/3 (this is a failsafe, but it should not happen)
+      wzphy = (wombat%zooprefphy(i,j,k) * phy_mmolm3)**wombat%zoopreyswitch
+      wzdia = (wombat%zooprefdia(i,j,k) * dia_mmolm3)**wombat%zoopreyswitch
+      wzsdet = (wombat%zooprefsdet(i,j,k) * sdet_mmolm3)**wombat%zoopreyswitch
+      I_wzsum = 1.0 / (wzphy + wzdia + wzsdet + epsi)
+      wombat%zooprefphy(i,j,k) = wzphy * I_wzsum
+      wombat%zooprefdia(i,j,k) = wzdia * I_wzsum
+      wombat%zooprefsdet(i,j,k) = wzsdet * I_wzsum
       ! Compute sum of prey-specific Type-III terms to obtain grazing rate [1/s]
       !  - this avoids "perfect substitution" of prey types and aligns with reccommendations of Gentleman et al. (2003)
       Xzoo = (  wombat%zooepsphy * (wombat%zooprefphy(i,j,k) * phy_mmolm3)**2 &
@@ -4874,23 +4876,23 @@ module generic_WOMBATmid
         wombat%mesprefsdet(i,j,k) = wombat%mprefsdet * I_denom
         wombat%mesprefldet(i,j,k) = wombat%mprefldet * I_denom
         wombat%mesprefzoo(i,j,k) = wombat%mprefzoo * I_denom
-        ! Gentleman et al. (2003) DSRII
-        !   - add a switching component designed to weight the diet towards abundant prey
-        !   - see their Eq. 19
-        ! Emulates empirical basis of selective feeding on more abundant prey (Kiorboe et al., 2017; L&O)
-        !   ... if denominator is zero, then set all preferences to 1/3 (this is a failsafe, but it should not happen)
-        wzphy = (wombat%mesprefphy(i,j,k) * phy_mmolm3)**wombat%mespreyswitch
-        wzdia = (wombat%mesprefdia(i,j,k) * dia_mmolm3)**wombat%mespreyswitch
-        wzsdet= (wombat%mesprefsdet(i,j,k) * sdet_mmolm3)**wombat%mespreyswitch
-        wzldet= (wombat%mesprefldet(i,j,k) * ldet_mmolm3)**wombat%mespreyswitch
-        wzzoo = (wombat%mesprefzoo(i,j,k) * zoo_mmolm3)**wombat%mespreyswitch
-        I_wzsum = 1.0 / (wzphy + wzdia + wzsdet + wzldet + wzzoo + epsi)
-        wombat%mesprefphy(i,j,k) = wzphy * I_wzsum
-        wombat%mesprefdia(i,j,k) = wzdia * I_wzsum
-        wombat%mesprefsdet(i,j,k) = wzsdet * I_wzsum
-        wombat%mesprefldet(i,j,k) = wzldet * I_wzsum
-        wombat%mesprefzoo(i,j,k) = wzzoo * I_wzsum
       endif
+      ! Gentleman et al. (2003) DSRII
+      !   - add a switching component designed to weight the diet towards abundant prey
+      !   - see their Eq. 19
+      ! Emulates empirical basis of selective feeding on more abundant prey (Kiorboe et al., 2017; L&O)
+      !   ... if denominator is zero, then set all preferences to 1/3 (this is a failsafe, but it should not happen)
+      wzphy = (wombat%mesprefphy(i,j,k) * phy_mmolm3)**wombat%mespreyswitch
+      wzdia = (wombat%mesprefdia(i,j,k) * dia_mmolm3)**wombat%mespreyswitch
+      wzsdet= (wombat%mesprefsdet(i,j,k) * sdet_mmolm3)**wombat%mespreyswitch
+      wzldet= (wombat%mesprefldet(i,j,k) * ldet_mmolm3)**wombat%mespreyswitch
+      wzzoo = (wombat%mesprefzoo(i,j,k) * zoo_mmolm3)**wombat%mespreyswitch
+      I_wzsum = 1.0 / (wzphy + wzdia + wzsdet + wzldet + wzzoo + epsi)
+      wombat%mesprefphy(i,j,k) = wzphy * I_wzsum
+      wombat%mesprefdia(i,j,k) = wzdia * I_wzsum
+      wombat%mesprefsdet(i,j,k) = wzsdet * I_wzsum
+      wombat%mesprefldet(i,j,k) = wzldet * I_wzsum
+      wombat%mesprefzoo(i,j,k) = wzzoo * I_wzsum
       ! Compute sum of prey-specific Type-III terms to obtain grazing rate [1/s]
       !  - this avoids "perfect substitution" of prey types and aligns with reccommendations of Gentleman et al. (2003)
       Xmes = (  wombat%mesepsphy * (wombat%mesprefphy(i,j,k) * phy_mmolm3)**2 &
@@ -4974,7 +4976,9 @@ module generic_WOMBATmid
         endif
         ! Nutrient and light limitation terms
         wombat%tri_lfer(i,j,k) = max(0.0, min(1.0, fe_umolm3 / (fe_umolm3 + wombat%trikf)))
-        wombat%tri_lpar(i,j,k) = 1. - exp(-wombat%alphabio_tri * wombat%trichlc * wombat%radbio(i,j,k))
+        wombat%tri_lpar(i,j,k) = max(0.0, min(1.0, &
+                                 1.0 - exp(-wombat%alphabio_tri * wombat%trichlc * wombat%radbio(i,j,k)) &
+                                 ))
         ! Nitrogen fixation rate of Trichodesmium
         wombat%nitrfix(i,j,k) = wombat%tri_mumax(i,j,k) * (1.0 - wombat%phy_lnit(i,j,k)) &
                                 * min(wombat%tri_lfer(i,j,k), wombat%tri_lpar(i,j,k)) &
@@ -5193,14 +5197,14 @@ module generic_WOMBATmid
 
       ! Estimate secondary productivity from zooplankton growth ! [molC/kg/s]
       wombat%zsp3d(i,j,k) = wombat%zsp3d(i,j,k) + dtsb * ( &
-                            ( wombat%zoograzphy(i,j,k) &
-                            + wombat%zoograzdia(i,j,k) &
-                            + wombat%zoograzsdet(i,j,k) ) * wombat%zooCingest*wombat%zooCassim &
-                          + ( wombat%mesgrazphy(i,j,k) &
-                            + wombat%mesgrazdia(i,j,k) &
-                            + wombat%mesgrazsdet(i,j,k) &
-                            + wombat%mesgrazldet(i,j,k) &
-                            + wombat%mesgrazzoo(i,j,k) ) * wombat%mesCingest*wombat%mesCassim )
+                            wombat%zooassiphy(i,j,k) &
+                          + wombat%zooassidia(i,j,k) &
+                          + wombat%zooassisdet(i,j,k) &
+                          + wombat%mesassiphy(i,j,k) &
+                          + wombat%mesassidia(i,j,k) &
+                          + wombat%mesassisdet(i,j,k) &
+                          + wombat%mesassildet(i,j,k) &
+                          + wombat%mesassizoo(i,j,k) )
 
       ! Small detritus equation (semi-implicit) ! [molC/kg]
       !-----------------------------------------------------------------------
@@ -5449,6 +5453,9 @@ module generic_WOMBATmid
                                 + wombat%mesexcrzoo(i,j,k) ) ) &
                               - dtsb * ( 2.0 * wombat%ammox(i,j,k) + wombat%anammox(i,j,k) ) &
                               - dtsb * 2.0 * ( dcaco3 )
+      if (do_nitrogen_fixation) &
+        wombat%p_alk(i,j,k,tau) = wombat%p_alk(i,j,k,tau) + dtsb * wombat%nitrfix(i,j,k)
+
 
       ! Equation for dissolved iron (semi-implicit) ! [molFe/kg]
       !----------------------------------------------------------------------
