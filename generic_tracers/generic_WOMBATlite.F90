@@ -2323,7 +2323,7 @@ module generic_WOMBATlite
     real                                    :: zoo_slmor, o2lim, no3lim
     real                                    :: hco3, ddic, do2_sink
     real                                    :: dzt_bot, dzt_bot_os
-    real, dimension(:,:,:,:), allocatable   :: n_pools, c_pools, fe_pools
+    real, dimension(2)                      :: n_pools, c_pools, fe_pools
     logical                                 :: used
 
     character(len=fm_string_len), parameter :: sub_name = 'generic_WOMBATlite_update_from_source'
@@ -2583,9 +2583,6 @@ module generic_WOMBATlite
     allocate(ek_bgr(nk,3)); ek_bgr(:,:)=0.0
     allocate(par_bgr_mid(nk,3)); par_bgr_mid(:,:)=0.0
     allocate(par_bgr_top(nk,3)); par_bgr_top(:,:)=0.0
-    allocate(n_pools(isc:iec,jsc:jec,nk,2)); n_pools(:,:,:,:)=0.0
-    allocate(c_pools(isc:iec,jsc:jec,nk,2)); c_pools(:,:,:,:)=0.0
-    allocate(fe_pools(isc:iec,jsc:jec,nk,2)); fe_pools(:,:,:,:)=0.0
 
     ! Set the maximum index for euphotic depth
     ! dts: in WOMBAT v3, kmeuph and k100 are integers but here they are arrays since zw
@@ -2771,18 +2768,25 @@ module generic_WOMBATlite
 
     enddo; enddo
 
-    ! Arrays for assessing conservation of mass within ecosystem component
-    n_pools(:,:,:,:) = 0.0
-    c_pools(:,:,:,:) = 0.0
-    fe_pools(:,:,:,:) = 0.0
-
     do tn = 1,ts_npzd  !{
 
-      n_pools(:,:,:,1) = n_pools(:,:,:,2)
-      c_pools(:,:,:,1) = c_pools(:,:,:,2)
-      fe_pools(:,:,:,1) = fe_pools(:,:,:,2)
-
       do k = 1,nk; do j = jsc,jec; do i = isc,iec;
+
+      ! Save unfloored inventories before each biological substep.
+      if (do_check_n_conserve) then
+        n_pools(1) = wombat%p_no3(i,j,k,tau) + ( wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
+                     + wombat%p_zoo(i,j,k,tau)) * 16/122.0
+      endif
+
+      if (do_check_c_conserve) then
+        c_pools(1) = wombat%p_dic(i,j,k,tau) + wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
+                   + wombat%p_zoo(i,j,k,tau) + wombat%p_caco3(i,j,k,tau)
+      endif
+
+      if (do_check_fe_conserve) then
+        fe_pools(1) = wombat%p_fe(i,j,k,tau) + wombat%p_phyfe(i,j,k,tau) + wombat%p_detfe(i,j,k,tau) &
+                    + wombat%p_zoofe(i,j,k,tau)
+      endif
 
       ! Initialise some floored values and ratios (put into nicer units than mol/kg)
       ! Loss/source coefficients are calculated using the floored values but are applied to the
@@ -3441,82 +3445,80 @@ module generic_WOMBATlite
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
 
-      n_pools(i,j,k,2) = wombat%p_no3(i,j,k,tau) + (wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
-                       + wombat%p_zoo(i,j,k,tau)) * 16/122.0
-      c_pools(i,j,k,2) = wombat%p_dic(i,j,k,tau) + wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
-                       + wombat%p_zoo(i,j,k,tau) + wombat%p_caco3(i,j,k,tau)
-      fe_pools(i,j,k,2) = wombat%p_fe(i,j,k,tau) + wombat%p_phyfe(i,j,k,tau) + wombat%p_detfe(i,j,k,tau) &
-                        + wombat%p_zoofe(i,j,k,tau)
+      n_pools(2) = wombat%p_no3(i,j,k,tau) + ( wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
+                   + wombat%p_zoo(i,j,k,tau) ) * 16/122.0
+      c_pools(2) = wombat%p_dic(i,j,k,tau) + wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
+                 + wombat%p_zoo(i,j,k,tau) + wombat%p_caco3(i,j,k,tau)
+      fe_pools(2) = wombat%p_fe(i,j,k,tau) + wombat%p_phyfe(i,j,k,tau) + wombat%p_detfe(i,j,k,tau) &
+                  + wombat%p_zoofe(i,j,k,tau)
 
-      if (tn>1) then
-        if (do_check_n_conserve) then
-          if (abs(n_pools(i,j,k,2) - n_pools(i,j,k,1))>1e-16) then
-            print *, "--------------------------------------------"
-            print *, trim(error_header) // " Ecosystem model is not conserving nitrogen"
-            print *, "       Longitude index =", i
-            print *, "       Latitude index =", j
-            print *, "       Depth index and value =", k, wombat%zm(i,j,k)
-            print *, "       Nested timestep number =", tn
-            print *, " "
-            print *, "       Biological N budget (molN/kg) at two timesteps =", n_pools(i,j,k,1), n_pools(i,j,k,2)
-            print *, "       Difference in budget between timesteps =", n_pools(i,j,k,2) - n_pools(i,j,k,1)
-            print *, " "
-            print *, "       NO3 (molNO3/kg) =", wombat%p_no3(i,j,k,tau)
-            print *, "       PHY (molN/kg) =", wombat%p_phy(i,j,k,tau) * 16.0 / 122.0
-            print *, "       ZOO (molN/kg) =", wombat%p_zoo(i,j,k,tau) * 16.0 / 122.0
-            print *, "       DET (molN/kg) =", wombat%p_det(i,j,k,tau) * 16.0 / 122.0
-            print *, " "
-            print *, "--------------------------------------------"
-            call mpp_error(FATAL, trim(error_header) // " Terminating run due to non-conservation of tracer")
-          endif
+      if (do_check_n_conserve) then
+        if (abs(n_pools(2) - n_pools(1))>1e-16) then
+          print *, "--------------------------------------------"
+          print *, trim(error_header) // " Ecosystem model is not conserving nitrogen"
+          print *, "       Longitude index =", i
+          print *, "       Latitude index =", j
+          print *, "       Depth index and value =", k, wombat%zm(i,j,k)
+          print *, "       Nested timestep number =", tn
+          print *, " "
+          print *, "       Biological N budget (molN/kg) at two timesteps =", n_pools(1), n_pools(2)
+          print *, "       Difference in budget between timesteps =", n_pools(2) - n_pools(1)
+          print *, " "
+          print *, "       NO3 (molNO3/kg) =", wombat%p_no3(i,j,k,tau)
+          print *, "       PHY (molN/kg) =", wombat%p_phy(i,j,k,tau) * 16.0 / 122.0
+          print *, "       ZOO (molN/kg) =", wombat%p_zoo(i,j,k,tau) * 16.0 / 122.0
+          print *, "       DET (molN/kg) =", wombat%p_det(i,j,k,tau) * 16.0 / 122.0
+          print *, " "
+          print *, "--------------------------------------------"
+          call mpp_error(FATAL, trim(error_header) // " Terminating run due to non-conservation of tracer")
         endif
-        if (do_check_c_conserve) then
-          if (abs(c_pools(i,j,k,2) - c_pools(i,j,k,1))>1e-16) then
-            print *, "--------------------------------------------"
-            print *, trim(error_header) // " Ecosystem model is not conserving carbon"
-            print *, "       Longitude index =", i
-            print *, "       Latitude index =", j
-            print *, "       Depth index and value =", k, wombat%zm(i,j,k)
-            print *, "       Nested timestep number =", tn
-            print *, " "
-            print *, "       Biological C budget (molC/kg) at two timesteps =", c_pools(i,j,k,1), c_pools(i,j,k,2)
-            print *, "       Difference in budget between timesteps =", c_pools(i,j,k,2) - c_pools(i,j,k,1)
-            print *, " "
-            print *, "       DIC (molC/kg) =", wombat%p_dic(i,j,k,tau)
-            print *, "       ALK (molC/kg) =", wombat%p_alk(i,j,k,tau)
-            print *, "       PHY (molC/kg) =", wombat%p_phy(i,j,k,tau)
-            print *, "       ZOO (molC/kg) =", wombat%p_zoo(i,j,k,tau)
-            print *, "       DET (molC/kg) =", wombat%p_det(i,j,k,tau)
-            print *, "       CaCO3 (molC/kg) =", wombat%p_caco3(i,j,k,tau)
-            print *, "       Temp =", Temp(i,j,k)
-            print *, "       Salt =", Salt(i,j,k)
-            print *, "       surface pCO2 =", wombat%pco2_csurf(i,j)
-            print *, "       htotal =", wombat%htotal(i,j,k)
-            print *, " "
-            print *, "--------------------------------------------"
-            call mpp_error(FATAL, trim(error_header) // " Terminating run due to non-conservation of tracer")
-          endif
+      endif
+      if (do_check_c_conserve) then
+        if (abs(c_pools(2) - c_pools(1))>1e-16) then
+          print *, "--------------------------------------------"
+          print *, trim(error_header) // " Ecosystem model is not conserving carbon"
+          print *, "       Longitude index =", i
+          print *, "       Latitude index =", j
+          print *, "       Depth index and value =", k, wombat%zm(i,j,k)
+          print *, "       Nested timestep number =", tn
+          print *, " "
+          print *, "       Biological C budget (molC/kg) at two timesteps =", c_pools(1), c_pools(2)
+          print *, "       Difference in budget between timesteps =", c_pools(2) - c_pools(1)
+          print *, " "
+          print *, "       DIC (molC/kg) =", wombat%p_dic(i,j,k,tau)
+          print *, "       ALK (molC/kg) =", wombat%p_alk(i,j,k,tau)
+          print *, "       PHY (molC/kg) =", wombat%p_phy(i,j,k,tau)
+          print *, "       ZOO (molC/kg) =", wombat%p_zoo(i,j,k,tau)
+          print *, "       DET (molC/kg) =", wombat%p_det(i,j,k,tau)
+          print *, "       CaCO3 (molC/kg) =", wombat%p_caco3(i,j,k,tau)
+          print *, "       Temp =", Temp(i,j,k)
+          print *, "       Salt =", Salt(i,j,k)
+          print *, "       surface pCO2 =", wombat%pco2_csurf(i,j)
+          print *, "       htotal =", wombat%htotal(i,j,k)
+          print *, " "
+          print *, "--------------------------------------------"
+          call mpp_error(FATAL, trim(error_header) // " Terminating run due to non-conservation of tracer")
         endif
-        if (do_check_fe_conserve) then
-          if (abs(fe_pools(i,j,k,2) - fe_pools(i,j,k,1))>1e-16) then
-            print *, "--------------------------------------------"
-            print *, trim(error_header) // " Ecosystem model is not conserving iron"
-            print *, "       Longitude index =", i
-            print *, "       Latitude index =", j
-            print *, "       Depth index and value =", k, wombat%zm(i,j,k)
-            print *, "       Nested timestep number =", tn
-            print *, " "
-            print *, "       Biological Fe budget (molFe/kg) at two timesteps =", fe_pools(i,j,k,1), fe_pools(i,j,k,2)
-            print *, "       Difference in budget between timesteps =", fe_pools(i,j,k,2) - fe_pools(i,j,k,1)
-            print *, " "
-            print *, "       dFe (molFe/kg) =", wombat%p_fe(i,j,k,tau)
-            print *, "       PHYFe (molFe/kg) =", wombat%p_phyfe(i,j,k,tau)
-            print *, "       ZOOFe (molFe/kg) =", wombat%p_zoofe(i,j,k,tau)
-            print *, "       DETFe (molFe/kg) =", wombat%p_detfe(i,j,k,tau)
-            print *, " "
-            print *, "--------------------------------------------"
-            call mpp_error(FATAL, trim(error_header) // " Terminating run due to non-conservation of tracer")
-          endif
+      endif
+      if (do_check_fe_conserve) then
+        if (abs(fe_pools(2) - fe_pools(1))>1e-16) then
+          print *, "--------------------------------------------"
+          print *, trim(error_header) // " Ecosystem model is not conserving iron"
+          print *, "       Longitude index =", i
+          print *, "       Latitude index =", j
+          print *, "       Depth index and value =", k, wombat%zm(i,j,k)
+          print *, "       Nested timestep number =", tn
+          print *, " "
+          print *, "       Biological Fe budget (molFe/kg) at two timesteps =", fe_pools(1), fe_pools(2)
+          print *, "       Difference in budget between timesteps =", fe_pools(2) - fe_pools(1)
+          print *, " "
+          print *, "       dFe (molFe/kg) =", wombat%p_fe(i,j,k,tau)
+          print *, "       PHYFe (molFe/kg) =", wombat%p_phyfe(i,j,k,tau)
+          print *, "       ZOOFe (molFe/kg) =", wombat%p_zoofe(i,j,k,tau)
+          print *, "       DETFe (molFe/kg) =", wombat%p_detfe(i,j,k,tau)
+          print *, " "
+          print *, "--------------------------------------------"
+          call mpp_error(FATAL, trim(error_header) // " Terminating run due to non-conservation of tracer")
         endif
       endif
 
