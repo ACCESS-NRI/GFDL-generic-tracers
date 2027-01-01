@@ -2674,11 +2674,12 @@ module generic_WOMBATlite
     !    10. Zooplankton grazing, egestion, excretion and assimilation      !
     !    11. CaCO3 calculations                                             !
     !    12. Implicit nitrogen fixation                                     !
-    !    13. Tracer tendencies                                              !
-    !    14. Check for conservation by ecosystem component                  !
-    !    15. Additional operations on tracers                               !
-    !    16. Sinking rate of particulates                                   !
-    !    17. Sedimentary processes                                          !
+    !    13. Reference sinking rates for new detritus                       !
+    !    14. Tracer tendencies                                              !
+    !    15. Check for conservation by ecosystem component                  !
+    !    16. Additional operations on tracers                               !
+    !    17. Ballasting and pressure effects on sinking                     !
+    !    18. Sedimentary processes                                          !
     !                                                                       !
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
@@ -3262,19 +3263,19 @@ module generic_WOMBATlite
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
-      !  [Step 13] New sinking rates for new detritus                         !
+      !  [Step 13] Reference sinking rates for new detritus                   !
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
 
-      ! Threshold biomass of phytoplankton below which sinking rates are decelerated
+      ! Threshold surface biomass of phytoplankton below which sinking rates are decelerated
       zval1 = max(0.001, wombat%phybiot / (1.0 - wombat%wdetphyexp * 0.5))
       ! Phytoplankton biomass at the surface as proxy for community mean particle size
       zval2 = max(0.0, wombat%p_phy(i,j,1,tau) / mmol_m3_to_mol_kg)
-      ! Use broken function for smooth deceleration of sinking rates at low phytoplankton concentrations
+      ! Use broken function for smooth deceleration of sinking rates at low biomass
       if (zval2 < zval1) then
-      wdet_new = max(0.0, wombat%wdetbio * (zval1 - wombat%phybiot)**(wombat%wdetphyexp) &
-                          * (zval2 / zval1)**2)
+        wdet_new = max(0.0, wombat%wdetbio * (zval1 - wombat%phybiot)**(wombat%wdetphyexp) &
+                            * (zval2 / zval1)**2)
       else
         wdet_new = max(0.0, wombat%wdetbio * max(0.0, zval2 - wombat%phybiot)**(wombat%wdetphyexp))
       endif
@@ -3550,7 +3551,7 @@ module generic_WOMBATlite
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
-      !  [Step 14] Check for conservation of mass by ecosystem component      !
+      !  [Step 15] Check for conservation of mass by ecosystem component      !
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
@@ -3697,12 +3698,12 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
-    !  [Step 15] Additional operations on tracers                           !
+    !  [Step 16] Additional operations on tracers                           !
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
     ! Note: shallow (<=200m) columns no longer get a bottom-cell dFe overwrite here. Instead
-    ! detfesedfloor is applied to the sediment reservoir (see Step 17).
+    ! detfesedfloor is applied to the sediment reservoir (see Step 18).
     do j = jsc,jec; do i = isc,iec;
       if (grid_kmt(i,j) > 0) then
         k = grid_kmt(i,j)
@@ -3724,7 +3725,7 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
-    !  [Step 16] Sinking of particulates                                    !
+    !  [Step 17] Ballasting and pressure effects on sinking                 !
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
@@ -3769,7 +3770,7 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
-    !  [Step 17] Sedimentary processes                                      !
+    !  [Step 18] Sedimentary processes                                      !
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
