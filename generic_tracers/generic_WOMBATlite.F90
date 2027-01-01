@@ -2490,7 +2490,7 @@ module generic_WOMBATlite
            wombat%htotallo(:,:), wombat%htotalhi(:,:), &
            wombat%htotal(:,:,k), &
            co2_calc=trim(co2_calc), &
-           zt=wombat%zm(:,:,k), &
+           zt=wombat%zw(:,:,k), &
            co2star=wombat%co2_csurf(:,:), alpha=wombat%co2_alpha(:,:), co3_ion=wombat%co3(:,:,k), &
            pCO2surf=wombat%pco2_csurf(:,:), omega_arag=wombat%omega_ara(:,:,k), omega_calc=wombat%omega_cal(:,:,k))
 
@@ -2509,7 +2509,7 @@ module generic_WOMBATlite
            max(0.0, wombat%p_alk(:,:,k,tau)), &
            wombat%htotallo(:,:), wombat%htotalhi(:,:), &
            wombat%htotal(:,:,k), &
-           co2_calc=trim(co2_calc), zt=wombat%zm(:,:,k), &
+           co2_calc=trim(co2_calc), zt=wombat%zw(:,:,k), &
            co2star=wombat%co2_star(:,:,k), co3_ion=wombat%co3(:,:,k), &
            omega_arag=wombat%omega_ara(:,:,k), omega_calc=wombat%omega_cal(:,:,k))
 
@@ -3195,8 +3195,8 @@ module generic_WOMBATlite
         ! Note the min(2.0, ...) in the exponent is just to prevent potential overflow. It does
         ! not affect answers as pic2poc is capped at 0.3
         now_pic2poc = min(wombat%pic2pocmax, (wombat%f_inorg + 10.0**(min(2.0, -3.0 + 4.31e-6 * &
-                                                         hco3 / wombat%htotal(i,j,k)))) * &
-                                                        (0.55 + 0.45 * tanh(Temp(i,j,k) - 4.0)) )
+                                                hco3 / max(1.0E-09, wombat%htotal(i,j,k))))) * &
+                                             (0.55 + 0.45 * tanh(Temp(i,j,k) - 4.0)) )
         ! The dissolution rate is a function of omegas for calcite and aragonite, as well the
         !  concentration of POC, following Kwon et al., 2024, Science Advances; Table S1, and
         !  we account for the dissolution due to zooplankton grazing on particulates
