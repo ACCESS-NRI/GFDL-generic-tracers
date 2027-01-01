@@ -2790,20 +2790,12 @@ module generic_WOMBATlite
       do k = 1,nk; do j = jsc,jec; do i = isc,iec;
 
       ! Save unfloored inventories before each biological substep.
-      if (do_check_n_conserve) then
-        n_pools(1) = wombat%p_no3(i,j,k,tau) + ( wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
-                     + wombat%p_zoo(i,j,k,tau)) * 16/122.0
-      endif
-
-      if (do_check_c_conserve) then
-        c_pools(1) = wombat%p_dic(i,j,k,tau) + wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
-                   + wombat%p_zoo(i,j,k,tau) + wombat%p_caco3(i,j,k,tau)
-      endif
-
-      if (do_check_fe_conserve) then
-        fe_pools(1) = wombat%p_fe(i,j,k,tau) + wombat%p_phyfe(i,j,k,tau) + wombat%p_detfe(i,j,k,tau) &
-                    + wombat%p_zoofe(i,j,k,tau)
-      endif
+      n_pools(1) = wombat%p_no3(i,j,k,tau) + ( wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
+                 + wombat%p_zoo(i,j,k,tau)) * 16/122.0
+      c_pools(1) = wombat%p_dic(i,j,k,tau) + wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
+                 + wombat%p_zoo(i,j,k,tau) + wombat%p_caco3(i,j,k,tau)
+      fe_pools(1) = wombat%p_fe(i,j,k,tau) + wombat%p_phyfe(i,j,k,tau) + wombat%p_detfe(i,j,k,tau) &
+                  + wombat%p_zoofe(i,j,k,tau)
 
       ! Initialise some floored values and ratios (put into nicer units than mol/kg)
       ! Loss/source coefficients are calculated using the floored values but are applied to the
