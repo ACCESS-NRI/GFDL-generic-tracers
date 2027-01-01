@@ -313,6 +313,7 @@ module generic_WOMBATlite
         b_fe, &
         det_btm, &
         detfe_btm, &
+        detw_btm, &
         caco3_btm, &
         det_sed_remin, &
         det_sed_aerob, &
@@ -410,6 +411,7 @@ module generic_WOMBATlite
         p_zoofe, &
         p_det, &
         p_detfe, &
+        p_detw, &
         p_o2, &
         p_caco3, &
         p_fe
@@ -422,6 +424,7 @@ module generic_WOMBATlite
     real, dimension(:,:,:), pointer :: &
         p_wdet, &
         p_wdetfe, &
+        p_wdetw, &
         p_wcaco3
 
     real, dimension(:,:), pointer :: &
@@ -1891,6 +1894,16 @@ module generic_WOMBATlite
         move_vertical = .true., &
         btm_reservoir = .true.)
 
+    ! Detrital reference sinking velocity
+    !-----------------------------------------------------------------------
+    call g_tracer_add(tracer_list, package_name, &
+        name = 'detw', &
+        longname = 'Detrital reference sinking velocity', &
+        units = 'mol/kg m/s', &
+        prog = .true., &
+        move_vertical = .true., &
+        btm_reservoir = .true.)
+
     ! CaCO3
     !-----------------------------------------------------------------------
     call g_tracer_add(tracer_list, package_name, &
@@ -2115,6 +2128,7 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------
     call g_tracer_get_values(tracer_list, 'det', 'btm_reservoir', wombat%det_btm, isd, jsd)
     call g_tracer_get_values(tracer_list, 'detfe', 'btm_reservoir', wombat%detfe_btm, isd, jsd)
+    call g_tracer_get_values(tracer_list, 'detw', 'btm_reservoir', wombat%detw_btm, isd, jsd)
     call g_tracer_get_values(tracer_list, 'caco3', 'btm_reservoir', wombat%caco3_btm, isd, jsd)
 
     ! Calculate burial of deposited detritus (Dunne et al., 2007) and deposited iron (Dale et al., 2015)
@@ -2146,6 +2160,9 @@ module generic_WOMBATlite
     call g_tracer_get_pointer(tracer_list, 'caco3_sediment', 'field', wombat%p_caco3_sediment)
     wombat%p_caco3_sediment(:,:,1) =  wombat%p_caco3_sediment(:,:,1) + wombat%caco3_btm(:,:) * (1.0-wombat%fbury(:,:)) ! [mol/m2]
     call g_tracer_set_values(tracer_list, 'caco3', 'btm_reservoir', 0.0)
+
+    ! Set the detrital reference sinking velocity to zero after deposition.
+    call g_tracer_set_values(tracer_list, 'detw', 'btm_reservoir', 0.0)
 
     if (do_burial) then
       ! Recalculate burial rate given fraction burial (fbury) plus whatever exceeds the cap in total sediment detritus
@@ -2335,7 +2352,7 @@ module generic_WOMBATlite
     real                                    :: fesol1, fesol2, fesol3, fesol4, fesol5, hp, fe3sol
     real                                    :: inv1, inv2, fe3, FeL1_mid, FeL2_mid, ligW_K
     real                                    :: biof, biodoc
-    real                                    :: phy_Fe2C, zoo_Fe2C, det_Fe2C
+    real                                    :: phy_Fe2C, zoo_Fe2C, det_Fe2C, wdet_ref, wdet_new
     real                                    :: phy_minqfe, phy_maxqfe
     real                                    :: zoo_slmor, o2lim, no3lim
     real                                    :: hco3, ddic, do2_sink
@@ -2627,6 +2644,7 @@ module generic_WOMBATlite
     call g_tracer_get_pointer(tracer_list, 'zoofe', 'field', wombat%p_zoofe) ! [mol/kg]
     call g_tracer_get_pointer(tracer_list, 'det', 'field', wombat%p_det) ! [mol/kg]
     call g_tracer_get_pointer(tracer_list, 'detfe', 'field', wombat%p_detfe) ! [mol/kg]
+    call g_tracer_get_pointer(tracer_list, 'detw', 'field', wombat%p_detw) ! [mol/kg m/s]
     call g_tracer_get_pointer(tracer_list, 'o2', 'field', wombat%p_o2) ! [mol/kg]
     call g_tracer_get_pointer(tracer_list, 'caco3', 'field', wombat%p_caco3) ! [mol/kg]
     call g_tracer_get_pointer(tracer_list, 'fe', 'field', wombat%p_fe) ! [mol/kg]
@@ -2828,8 +2846,10 @@ module generic_WOMBATlite
       endif
       if (det_p > 0.0) then
         det_Fe2C = max(0.0, wombat%p_detfe(i,j,k,tau)) / det_p
+        wdet_ref = max(0.0, wombat%p_detw(i,j,k,tau)) / det_p
       else
         det_Fe2C = 0.0
+        wdet_ref = 0.0
       endif
 
 
@@ -3242,7 +3262,28 @@ module generic_WOMBATlite
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
-      !  [Step 13] Tracer tendencies                                          !
+      !  [Step 13] New sinking rates for new detritus                         !
+      !-----------------------------------------------------------------------!
+      !-----------------------------------------------------------------------!
+      !-----------------------------------------------------------------------!
+
+      ! Threshold biomass of phytoplankton below which sinking rates are decelerated
+      zval1 = max(0.001, wombat%phybiot / (1.0 - wombat%wdetphyexp * 0.5))
+      ! Phytoplankton biomass at the surface as proxy for community mean particle size
+      zval2 = max(0.0, wombat%p_phy(i,j,1,tau) / mmol_m3_to_mol_kg)
+      ! Use broken function for smooth deceleration of sinking rates at low phytoplankton concentrations
+      if (zval2 < zval1) then
+      wdet_new = max(0.0, wombat%wdetbio * (zval1 - wombat%phybiot)**(wombat%wdetphyexp) &
+                          * (zval2 / zval1)**2)
+      else
+        wdet_new = max(0.0, wombat%wdetbio * max(0.0, zval2 - wombat%phybiot)**(wombat%wdetphyexp))
+      endif
+
+
+      !-----------------------------------------------------------------------!
+      !-----------------------------------------------------------------------!
+      !-----------------------------------------------------------------------!
+      !  [Step 14] Tracer tendencies                                          !
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
@@ -3352,6 +3393,16 @@ module generic_WOMBATlite
       wombat%p_detfe(i,j,k,tau) = wombat%p_detfe(i,j,k,tau) + dtsb * ( &
                                   now_fescaven &
                                 + now_fecoag2det )
+
+      ! Reference sinking rate equation ! [molC//kg m/s]
+      !-----------------------------------------------------------------------
+      wombat%p_detw(i,j,k,tau) = wombat%p_detw(i,j,k,tau) + dtsb * ( &
+                                 ( now_zooegesphy &
+                                 + now_zooegesdet &
+                                 + now_phymorq &
+                                 + now_zoomorq ) * wdet_new &
+                               - ( now_zoograzdet &
+                                 + now_detremi ) * wdet_ref)
 
       ! Phytoplankton iron equation ! [molFe/kg]
       !-----------------------------------------------------------------------
@@ -3670,7 +3721,6 @@ module generic_WOMBATlite
       endif
     enddo; enddo
 
-
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
     !-----------------------------------------------------------------------!
@@ -3681,6 +3731,7 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------
     call g_tracer_get_pointer(tracer_list, 'det', 'vmove', wombat%p_wdet) ! [m/s]
     call g_tracer_get_pointer(tracer_list, 'detfe', 'vmove', wombat%p_wdetfe) ! [m/s]
+    call g_tracer_get_pointer(tracer_list, 'detw', 'vmove', wombat%p_wdetw) ! [m/s]
     call g_tracer_get_pointer(tracer_list, 'caco3', 'vmove', wombat%p_wcaco3) ! [m/s]
 
     ! Variable sinking rates of organic detritus (positive for sinking when GOLDtridiag == .true.)
@@ -3689,30 +3740,27 @@ module generic_WOMBATlite
     ! crossing within a timestep
     do j = jsc,jec; do i = isc,iec;
       if (grid_kmt(i,j)>0) then
-        phy_mmolm3  = max(0.0, wombat%p_phy(i,j,1,tau) / mmol_m3_to_mol_kg) ! [mmol/m3]
-        zval1 = max(0.001, wombat%phybiot / (1.0 - wombat%wdetphyexp * 0.5))
-        ! Use broken function for smooth deceleration of sinking rates at low phytoplankton concentrations
-        if (phy_mmolm3 < zval1) then
-          wsink(:) = max(0.0, wombat%wdetbio * (zval1 - wombat%phybiot)**(wombat%wdetphyexp) &
-                            * (phy_mmolm3 / zval1)**2)
-        else
-          wsink(:) = max(0.0, wombat%wdetbio * max(0.0, phy_mmolm3 - wombat%phybiot)**(wombat%wdetphyexp))
-        endif
         do k=1,nk
-          wsink(k) = wsink(k) + wombat%wdetballast * min(1.0, &
+          ! Recover the local reference sinking velocity
+          wdet_ref = 0.0
+          if (wombat%p_det(i,j,k,tau) > 0.0) wdet_ref = max(0.0, wombat%p_detw(i,j,k,tau) / wombat%p_det(i,j,k,tau))
+          ! Add ballasting if there is CaCO3 present.
+          wsink(k) = wdet_ref + wombat%wdetballast * min(1.0, &
                      (max(0.0, wombat%p_caco3(i,j,k,tau)) / &
                      (max(0.0, wombat%p_det(i,j,k,tau)) + max(0.0, wombat%p_caco3(i,j,k,tau)) + epsi)))
-          ! Increase sinking rate with depth to achieve power law behaviour
+          ! Increase sinking rate with depth to achieve power law behaviour (compression)
           wsink(k) = wsink(k) + max(0.0, min(1.0, wombat%zw(i,j,k)/wombat%wdetzscale) * (wombat%wdetmax - wsink(k)))
-          ! CaCO3 sinks slower than general detritus because it tends to be smaller
+          ! CaCO3 sinks slower than general detritus because it tends to be smaller despite high density
           wsinkcal(k) = wsink(k) * wombat%wcaco3/wombat%wdetbio
         enddo
         wombat%p_wdet(i,j,:) = wsink(:)
         wombat%p_wdetfe(i,j,:) = wsink(:)
+        wombat%p_wdetw(i,j,:) = wsink(:)
         wombat%p_wcaco3(i,j,:) = wsinkcal(:)
       else
         wombat%p_wdet(i,j,:) = 0.0
         wombat%p_wdetfe(i,j,:) = 0.0
+        wombat%p_wdetw(i,j,:) = 0.0
         wombat%p_wcaco3(i,j,:) = 0.0
       endif
     enddo; enddo
@@ -4551,6 +4599,7 @@ module generic_WOMBATlite
     allocate(wombat%detfe_sed_remin(isd:ied, jsd:jed)); wombat%detfe_sed_remin(:,:)=0.0
     allocate(wombat%detfe_sed_burial(isd:ied, jsd:jed)); wombat%detfe_sed_burial(:,:)=0.0
     allocate(wombat%detfe_btm(isd:ied, jsd:jed)); wombat%detfe_btm(:,:)=0.0
+    allocate(wombat%detw_btm(isd:ied, jsd:jed)); wombat%detw_btm(:,:)=0.0
     allocate(wombat%caco3_sed_remin(isd:ied, jsd:jed)); wombat%caco3_sed_remin(:,:)=0.0
     allocate(wombat%caco3_sed_burial(isd:ied, jsd:jed)); wombat%caco3_sed_burial(:,:)=0.0
     allocate(wombat%caco3_btm(isd:ied, jsd:jed)); wombat%caco3_btm(:,:)=0.0
@@ -4675,6 +4724,7 @@ module generic_WOMBATlite
         wombat%detfe_sed_remin, &
         wombat%detfe_sed_burial, &
         wombat%detfe_btm, &
+        wombat%detw_btm, &
         wombat%caco3_sed_remin, &
         wombat%caco3_sed_burial, &
         wombat%caco3_btm, &
