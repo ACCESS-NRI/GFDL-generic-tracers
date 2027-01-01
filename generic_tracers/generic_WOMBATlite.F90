@@ -2847,7 +2847,7 @@ module generic_WOMBATlite
       endif
       if (det_p > 0.0) then
         det_Fe2C = max(0.0, wombat%p_detfe(i,j,k,tau)) / det_p
-        wdet_ref = max(0.0, wombat%p_detw(i,j,k,tau)) / det_p
+        wdet_ref = min(wombat%wdetmax, max(0.0, wombat%p_detw(i,j,k,tau)) / det_p)
       else
         det_Fe2C = 0.0
         wdet_ref = 0.0
@@ -3357,6 +3357,17 @@ module generic_WOMBATlite
       ! Back-calculate detremi for use below and diagnostic output
       now_detremi = k_loss * wombat%p_det(i,j,k,tau) ! [molC/kg/s]
 
+      ! Reference sinking rate equation ! [molC//kg m/s]
+      !-----------------------------------------------------------------------
+      P_expl = ( now_zooegesphy &
+               + now_zooegesdet &
+               + now_phymorq &
+               + now_zoomorq ) * wdet_new &
+             -  now_zoograzdet * wdet_ref
+      zval1 = max(0.0, wombat%p_detw(i,j,k,tau) + dtsb * P_expl)
+      zval2 = min(0.0, wombat%p_detw(i,j,k,tau) + dtsb * P_expl)
+      wombat%p_detw(i,j,k,tau) = zval2 + zval1 / (1.0 + dtsb * k_loss)
+
       ! Detital iron equation ! [molFe/kg] FIRST TREATMENT
       !-----------------------------------------------------------------------
       P_expl = zooegesphyfe &
@@ -3394,16 +3405,6 @@ module generic_WOMBATlite
       wombat%p_detfe(i,j,k,tau) = wombat%p_detfe(i,j,k,tau) + dtsb * ( &
                                   now_fescaven &
                                 + now_fecoag2det )
-
-      ! Reference sinking rate equation ! [molC//kg m/s]
-      !-----------------------------------------------------------------------
-      wombat%p_detw(i,j,k,tau) = wombat%p_detw(i,j,k,tau) + dtsb * ( &
-                                 ( now_zooegesphy &
-                                 + now_zooegesdet &
-                                 + now_phymorq &
-                                 + now_zoomorq ) * wdet_new &
-                               - ( now_zoograzdet &
-                                 + now_detremi ) * wdet_ref)
 
       ! Phytoplankton iron equation ! [molFe/kg]
       !-----------------------------------------------------------------------
@@ -3743,8 +3744,11 @@ module generic_WOMBATlite
       if (grid_kmt(i,j)>0) then
         do k=1,nk
           ! Recover the local reference sinking velocity
-          wdet_ref = 0.0
-          if (wombat%p_det(i,j,k,tau) > 0.0) wdet_ref = max(0.0, wombat%p_detw(i,j,k,tau) / wombat%p_det(i,j,k,tau))
+          if (wombat%p_det(i,j,k,tau) > 0.0) then
+            wdet_ref = min(wombat%wdetmax, max(0.0, wombat%p_detw(i,j,k,tau) / wombat%p_det(i,j,k,tau)))
+          else
+            wdet_ref = 0.0
+          endif
           ! Add ballasting if there is CaCO3 present.
           wsink(k) = wdet_ref + wombat%wdetballast * min(1.0, &
                      (max(0.0, wombat%p_caco3(i,j,k,tau)) / &
