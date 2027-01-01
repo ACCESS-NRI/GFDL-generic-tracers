@@ -1649,21 +1649,21 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------
     ! Thickness over which tracer values are integrated to define the bottom layer
     ! - this parameter controls the degree of DIC enrichment within sediment porewaters
-    ! - Lower numbers enrich porewaters. We chose 1 m combined with 0.5 detsedimentmax to
-    !   achieve a maximum enrichment of 500 mmol/m3 over bottom DIC concentrations.
+    ! - Lower numbers enrich porewaters. We chose 1 m combined with 1.0 detsedimentmax to
+    !   achieve a maximum enrichment of 1000 mmol/m3 over bottom DIC concentrations.
     call g_tracer_add_param('bottom_thickness', wombat%bottom_thickness, 1.0)
 
     ! Detritus remineralisation rate constant in sediments [1/s]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('detlrem_sed', wombat%detlrem_sed, 0.001/86400.0)
+    call g_tracer_add_param('detlrem_sed', wombat%detlrem_sed, 0.00025/86400.0)
 
     ! Detrital iron remineralisation rate constant in sediments [1/s]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('detfelrem_sed', wombat%detfelrem_sed, 0.01/86400.0)
+    call g_tracer_add_param('detfelrem_sed', wombat%detfelrem_sed, 0.005/86400.0)
 
     ! CaCO3 remineralization rate constant in sediments [1/s]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('caco3lrem_sed', wombat%caco3lrem_sed, 0.001/86400.0)
+    call g_tracer_add_param('caco3lrem_sed', wombat%caco3lrem_sed, 0.00025/86400.0)
 
     ! Ceiling of omega in the sediments (controls rate of CaCO3 dissolution) [0-1]
     ! - if == 1.0, then there may be at minimum no dissolution of CaCO3
@@ -1683,20 +1683,20 @@ module generic_WOMBATlite
     ! - This parameter is extremely important for controlling long-term behaviour of deep ocean
     !   carbon, oxygen, nitrate, etc.
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('detsedimentmax', wombat%detsedimentmax, 0.5)
+    call g_tracer_add_param('detsedimentmax', wombat%detsedimentmax, 1.0)
 
     ! Maximum fraction of detrital iron that can be present in the active sediment pool [mol/m2]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('detfesedimentmax', wombat%detfesedimentmax, 1000.0e-6)
+    call g_tracer_add_param('detfesedimentmax', wombat%detfesedimentmax, 100.0e-6)
 
     ! Set floor on the detrital iron sediment reservoir [umol/m2] in shallow (<=200m) columns.
     ! This replaces the previous approach (taken from WOMBAT legacy) of setting the bottom cell
     ! dFe concentration to 1 nM, which led to sharp gradients and associated issues.
-    call g_tracer_add_param('detfesedfloor', wombat%detfesedfloor, 30.0)
+    call g_tracer_add_param('detfesedfloor', wombat%detfesedfloor, 60.0)
 
     ! Maximum fraction of detrital carbon that can be present in the active sediment pool [mol/m2]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('caco3sedimentmax', wombat%caco3sedimentmax, 1.0)
+    call g_tracer_add_param('caco3sedimentmax', wombat%caco3sedimentmax, 2.0)
 
     ! Set minimum fraction of detrital carbon that is buried in the sediments.
     ! Recommend between 0.01 and 0.2 to prevent unrealistic accumulation in sediments.
@@ -3740,7 +3740,7 @@ module generic_WOMBATlite
     call g_tracer_get_pointer(tracer_list, 'caco3_sediment', 'field', wombat%p_caco3_sediment) ! [mol/m2]
 
     ! Ensure adequate detrital Fe supply in shallow waters. This replaces the previous approach
-    ! (taken from WOMBAT legace) of setting the bottom cell dFe concentration to 1 nM.
+    ! (taken from WOMBAT legacy) of setting the bottom cell dFe concentration to 1 nM.
     do j = jsc,jec; do i = isc,iec;
       if (grid_kmt(i,j) > 0) then
         k = grid_kmt(i,j)
