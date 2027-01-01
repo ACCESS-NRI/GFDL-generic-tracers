@@ -292,7 +292,7 @@ The model carries tracers in [mol kg<sup>-1</sup>]. That is, moles of solute/tra
 | `pic2pocmax`       | Maximum fraction of PIC to POC during production of CaCO3 [molC/molC]       | 0.30               |
 | `disscal`          | Calcite dissolution factor [s⁻¹]                                            | 0.10/86400.0       |
 | `dissara`          | Aragonite dissolution factor [s⁻¹]                                          | 0.10/86400.0       |
-| `dissdet`          | Dissolution factor from detritus remineralisation [molC/molC]               | 0.200              |
+| `dissdet`          | Dissolution factor from detritus remineralisation [(mmolC/m³)⁻¹]            | 0.200              |
 | `ligW`             | Weak ligand background concentration [µmol/m³]                              | 1.7                |
 | `ligS`             | Strong ligand background concentration [µmol/m³]                            | 0.4                |
 | `dfefloor`         | Minimum dissolved Fe concentration [µmol/m³]                                | 0.05               |
@@ -783,7 +783,13 @@ $$
 
 _where_ <br>
 - $[Ligand]$ is the in situ concentration of bulk ligands and in this case, where `do_two_ligands == .false.`, is equal to the sum of weak and strong ligand concentrations (`ligW` + `ligS`, [nmol kg<sup>-1</sup>]) <br>
-- $Lig_{bulk}^{K}$ is the conditional stability constant of bulk ligands and in this case, where `do_two_ligands == .false.`, is equal to $Lig_{s}^{K} \cdot 10^{-0.5}$ <br>
+- $Lig_{bulk}^{K}$ is the conditional stability constant of bulk ligands and in this case, where `do_two_ligands == .false.`, is equal to:
+
+$$
+\begin{align}
+Lig_{bulk}^{K} =& \quad \dfrac{Lig_{s}^{K} [Lig_{s}] +  Lig_{s}^{K} 10^{-1.5}[Lig_{w}]}{[Lig_{s}] + [Lig_{w}]}
+\end{align}
+$$
 
 In the case of `do_two_ligands == .true.`, we solve for (`feIII`, $dFe_{free}$, [nmol Fe kg<sup>-1</sup>]) via the iterative method. For this approach, we know that:
 
@@ -1166,7 +1172,7 @@ _where_ <br>
 - $f_{PIC:POC}^{max}$ is the maximum PIC:POC ratio (`pic2pocmax`, [mol C (mol C)<sup>-1</sup>]) <br>
 - $f_{inorg}$ is the background PIC:POC ratio (`f_inorg`, [mol C (mol C)<sup>-1</sup>]) <br>
 - $[HCO_{3}^{-}]$ is the concentration of bicarbonate ions (`hco3`, [mol kg<sup>-1</sup>]) <br>
-- $[H^{+}]$ is concentration of free hydrogen ions (`htotal(i,j,k)`, [µmol kg<sup>-1</sup>]) <br>
+- $[H^{+}]$ is concentration of free hydrogen ions (`htotal(i,j,k)`, [mol kg<sup>-1</sup>]) <br>
 - $F_{T}$ is a temperature-dependent suppression term and if defined by $F_T = 0.55 + 0.45 \cdot \tanh \left(T - 4\right)$ <br>
 
 This formulation of $PIC:POC$ is therefore a function of the substrate–inhibitor ratio between bicarbonate and free hydrogen ions (`hco3 / htotal(i,j,k)`, $\dfrac{[HCO_3^-]}{[H^+]}$, [mol µmol<sup>-1</sup>]), following [Lehmann & Bach (2025)](https://www.nature.com/articles/s41561-025-01644-0). This reflects the sensitivity of calcification to carbonate system speciation, which is nonlinearly enhanced with increasing $[HCO_3^-]/[H^+]$. Moreover, the $F_{T}$ term strongly reduces $CaCO_3$ production in cold waters, enforcing near-zero calcification below approximately 3 °C consistent with observations of _Emiliania huxleyi_ growth limits in polar environments [(Fielding, 2013)](https://doi.org/10.4319/lo.2013.58.2.0663). Finally, we also cap the $PIC:POC$ ratio at an upper bound of 0.3 to prevent unrealistically high inorganic carbon production and accord with the highest measured ratios in the ocean.
@@ -1477,12 +1483,15 @@ $$
 However, to ensure a smooth deceleration of sinking rates as phytoplankton approach $B_{phy}^{thresh}$, we define a transition biomass $B_{phy}^{trans}$ as:
 
 $$
+\begin{align}
 B_{phy}^{trans} =& \quad \max \left(0.001, \dfrac{B_{phy}^{thresh}}{1-\omega_{det}^{phyexp}/2} \right)
+\end{align}
 $$
 
 and compute sinking rates as:
 
 $$
+\begin{align}
 \omega_{det} =& \quad \begin{cases} 
 \omega_{det}^{0} 
 \left(B_{phy}^{trans}-B_{phy}^{thresh}\right)^{\omega_{det}^{phyexp}}
@@ -1493,6 +1502,7 @@ $$
 \max\left(0,B_{phy}^{C,k=1}-B_{phy}^{thresh}\right)^{\omega_{det}^{phyexp}},
 & \text{otherwise}
 \end{cases}
+\end{align}
 $$
 
 Sinking speeds are then accelerated depending on the fraction of $CaCO_3$ within the particulate mass by
