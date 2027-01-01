@@ -192,7 +192,7 @@ module generic_WOMBATfull
   logical :: do_caco3_dynamics          = .true.  ! do dynamic CaCO3 precipitation, dissolution and ballasting?
   logical :: do_colloidal_shunt         = .true.  ! do colloidal shunt and coagulation to authigenic pools?
   logical :: do_two_ligands             = .false. ! do two ligands (one strong, one weak) for iron complexation?
-  logical :: do_burial                  = .false. ! permanently bury organics and CaCO3 in sediments?
+  logical :: do_burial                  = .true. ! permanently bury organics and CaCO3 in sediments?
   logical :: do_nitrogen_fixation       = .true.  ! N cycle has nitrogen fixation?
   logical :: do_anammox                 = .true.  ! N cycle has anammox?
   logical :: do_wc_denitrification      = .true.  ! N cycle has water column denitrification?
@@ -223,13 +223,21 @@ module generic_WOMBATfull
         force_update_fluxes ! Set in generic_tracer_nml
 
     real :: &
+        Rho_0, &
+        a_0, a_1, a_2, a_3, a_4, a_5, &
+        b_0, b_1, b_2, b_3, c_0, &
+        a1_co2, a2_co2, a3_co2, a4_co2, a5_co2, &
+        a1_o2, a2_o2, a3_o2, a4_o2, a5_o2, &
+        htotal_in, &
+        htotal_scale_lo, &
+        htotal_scale_hi, &
         alphabio_phy, &
         abioa_phy, &
         bbioa_phy, &
         alphabio_dia, &
+        alphabio_tri, &
         abioa_dia, &
         bbioa_dia, &
-        alphabio_tri, &
         bbioh, &
         phykn, &
         phykf, &
@@ -259,6 +267,8 @@ module generic_WOMBATfull
         trikf, &
         trichlc, &
         trin2c, &
+        phybiot, &
+        diabiot, &
         zooCingest, &
         zooCassim, &
         zooFeingest, &
@@ -311,8 +321,6 @@ module generic_WOMBATfull
         zoopreyswitch, &
         mespreyswitch, &
         detqrem, &
-        bottom_thickness, &
-        detlrem_sed, &
         sdetphi, &
         ldetphi, &
         phyrad0, &
@@ -322,10 +330,7 @@ module generic_WOMBATfull
         detrho, &
         caco3rho, &
         bsirho, &
-        phybiot, &
-        diabiot, &
         caco3lrem, &
-        caco3lrem_sed, &
         f_inorg, &
         disscal, &
         dissara, &
@@ -333,9 +338,6 @@ module generic_WOMBATfull
         ligW, &
         ligS, &
         dfefloor, &
-        detfesedfloor, &
-        ffeburymax, &
-        ffeburymin, &
         kscav_dfe, &
         kcoag_dfe, &
         kagg_col, &
@@ -356,11 +358,13 @@ module generic_WOMBATfull
         aoa_C2Fe, &
         aoalmor, &
         aoaqmor, &
+        aox_knh4, &
+        aox_mumax, &
         pbac_alpha, &
         lbac_Vmax_doc, &
+        lbac_Vmax_no3, &
         lbac_Vmax_dfe, &
         lbac_Vmax_nh4, &
-        lbac_Vmax_no3, &
         lbac_poxy, &
         lbac_kno3, &
         lbac_kdoc, &
@@ -370,9 +374,9 @@ module generic_WOMBATfull
         lbac_beta, &
         lbac_fele, &
         obac_Vmax_doc, &
+        obac_Vmax_no3, &
         obac_Vmax_dfe, &
         obac_Vmax_nh4, &
-        obac_Vmax_no3, &
         obac_poxy, &
         obac_kno3, &
         obac_kdoc, &
@@ -380,9 +384,9 @@ module generic_WOMBATfull
         obac_knh4, &
         obac_fele, &
         sbac_Vmax_doc, &
+        sbac_Vmax_no3, &
         sbac_Vmax_dfe, &
         sbac_Vmax_nh4, &
-        sbac_Vmax_no3, &
         sbac_poxy, &
         sbac_kno3, &
         sbac_kdoc, &
@@ -394,22 +398,28 @@ module generic_WOMBATfull
         bac_C2Fe, &
         baclmor, &
         bacqmor, &
-        aox_knh4, &
-        aox_mumax, &
+        bottom_thickness, &
+        detlrem_sed, &
+        detfelrem_sed, &
+        caco3lrem_sed, &
+        omegamax_sed, &
+        caco3rem_sedexp, &
+        detsedimentmax, &
+        detfesedimentmax, &
+        detsisedimentmax, &
+        detfesedfloor, &
+        caco3sedimentmax, &
+        fburymin, &
+        fburyscaler, &
+        fburykflux, &
+        ffeburymin, &
+        ffeburymax, &
         dt_npzd, &
         sal_global, &
         dic_global, &
         alk_global, &
         no3_global, &
-        nh4_global, &
-        htotal_scale_lo, &
-        htotal_scale_hi, &
-        htotal_in, &
-        Rho_0, &
-        a_0, a_1, a_2, a_3, a_4, a_5, &
-        b_0, b_1, b_2, b_3, c_0, &
-        a1_co2, a2_co2, a3_co2, a4_co2, a5_co2, &
-        a1_o2, a2_o2, a3_o2, a4_o2, a5_o2
+        nh4_global
 
     character(len=fm_string_len) :: ice_restart_file
     character(len=fm_string_len) :: ocean_restart_file
@@ -458,10 +468,15 @@ module generic_WOMBATfull
         safe_btm, &
         lafe_btm, &
         det_sed_remin, &
-        detfe_sed_remin, &
-        detsi_sed_remin, &
-        caco3_sed_remin, &
+        det_sed_hydrol, &
         det_sed_denit, &
+        det_sed_burial, &
+        detfe_sed_remin, &
+        detfe_sed_burial, &
+        detsi_sed_remin, &
+        detsi_sed_burial, &
+        caco3_sed_remin, &
+        caco3_sed_burial, &
         fbury, &
         ffebury, &
         fdenit, &
@@ -984,15 +999,20 @@ module generic_WOMBATfull
         id_det_sed_remin = -1, &
         id_det_sed_depst = -1, &
         id_det_sed_denit = -1, &
+        id_det_sed_hydrol = -1, &
+        id_det_sed_burial = -1, &
         id_fbury = -1, &
         id_ffebury = -1, &
         id_fdenit = -1, &
         id_detfe_sed_remin = -1, &
         id_detfe_sed_depst = -1, &
+        id_detfe_sed_burial = -1, &
         id_detsi_sed_remin = -1, &
         id_detsi_sed_depst = -1, &
+        id_detsi_sed_burial = -1, &
         id_caco3_sed_remin = -1, &
         id_caco3_sed_depst = -1, &
+        id_caco3_sed_burial = -1, &
         id_zeuphot = -1, &
         id_sdet_radius = -1, &
         id_ldet_radius = -1, &
@@ -1393,6 +1413,18 @@ module generic_WOMBATfull
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
+        'det_sed_hydrol', 'Rate of hydrolysis producing DOC in accumulated sediment', &
+        'h', '1', 's', 'molC/m^2/s', 'f')
+    wombat%id_det_sed_hydrol = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
+        'det_sed_burial', 'Rate of permanent burial of detritus in sediment', &
+        'h', '1', 's', 'mol/m^2/s', 'f')
+    wombat%id_det_sed_burial = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
         'fbury', 'Fraction of deposited detritus permanently buried beneath sediment', &
         'h', '1', 's', '[0-1]', 'f')
     wombat%id_fbury = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
@@ -1423,6 +1455,12 @@ module generic_WOMBATfull
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
+        'detfe_sed_burial', 'Rate of permanent burial of detrital iron in sediment', &
+        'h', '1', 's', 'molFe/m^2/s', 'f')
+    wombat%id_detfe_sed_burial = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
         'detsi_sed_remin', 'Rate of remineralisation of detrital silicon in accumulated sediment', &
         'h', '1', 's', 'molSi/m^2/s', 'f')
     wombat%id_detsi_sed_remin = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
@@ -1435,6 +1473,12 @@ module generic_WOMBATfull
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
+        'detsi_sed_burial', 'Rate of permanent burial of detrital silicon in sediment', &
+        'h', '1', 's', 'molSi/m^2/s', 'f')
+    wombat%id_detsi_sed_burial = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
         'caco3_sed_remin', 'Rate of remineralisation of CaCO3 in accumulated sediment', &
         'h', '1', 's', 'mol/m^2/s', 'f')
     wombat%id_caco3_sed_remin = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
@@ -1444,6 +1488,12 @@ module generic_WOMBATfull
         'caco3_sed_depst', 'Rate of deposition of CaCO3 to sediment at base of water column', &
         'h', '1', 's', 'mol/m^2/s', 'f')
     wombat%id_caco3_sed_depst = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
+        'caco3_sed_burial', 'Rate of permanent burial of CaCO3 in sediment', &
+        'h', '1', 's', 'mol/m^2/s', 'f')
+    wombat%id_caco3_sed_burial = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
@@ -2690,18 +2740,21 @@ module generic_WOMBATfull
     ! internally to account for the different units carried in this generic
     ! version of WOMBATfull.
 
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~ Phytoplankton ~~~~~~~~~~~~~~~~~~~~~~~!
+
     ! Initial slope of P-I curve for phytoplankton [mol Chl (mol C)-1 (W m-2)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('alphabio_phy', wombat%alphabio_phy, 1.5)
+    call g_tracer_add_param('alphabio_phy', wombat%alphabio_phy, 3.5)
 
     ! Autotrophy maximum growth rate parameter a for phytoplankton [s-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('abioa_phy', wombat%abioa_phy, 0.7/86400.0)
+    call g_tracer_add_param('abioa_phy', wombat%abioa_phy, 1.25/86400.0)
 
     ! Autotrophy maximum growth rate parameter b for phytoplankton [dimensionless]
     ! Q10 = b^(10)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('bbioa_phy', wombat%bbioa_phy, 1.055)
+    call g_tracer_add_param('bbioa_phy', wombat%bbioa_phy, 1.050)
 
     ! Initial slope of P-I curve for microphytoplankton [mol Chl (mol C)-1 (W m-2)-1]
     ! "When diatoms are compared to other groups of phytoplankton, they tend to differ
@@ -2709,21 +2762,21 @@ module generic_WOMBATfull
     !  [quote from Litchman (2022): Trait-based diatom ecology, in "The Molecular Life of Diatoms"]
     !  [Edwards et al. 2015 Limnol Oceanogr 60:540–552]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('alphabio_dia', wombat%alphabio_dia, 2.5)
+    call g_tracer_add_param('alphabio_dia', wombat%alphabio_dia, 3.0)
 
     ! Initial slope of P-I curve for trichodesmium [mol Chl (mol C)-1 (W m-2)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('alphabio_tri', wombat%alphabio_tri, 1.8)
+    call g_tracer_add_param('alphabio_tri', wombat%alphabio_tri, 1.0)
 
     ! Autotrophy maximum growth rate parameter a for microphytoplankton [s-1]
     ! [Anderson et al., 2021 Nat Communications]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('abioa_dia', wombat%abioa_dia, 1.0/86400.0)
+    call g_tracer_add_param('abioa_dia', wombat%abioa_dia, 1.40/86400.0)
 
     ! Autotrophy maximum growth rate parameter b for microphytoplankton [dimensionless]
     ! Q10 = b^(10)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('bbioa_dia', wombat%bbioa_dia, 1.070)
+    call g_tracer_add_param('bbioa_dia', wombat%bbioa_dia, 1.060)
 
     ! Heterotrophy maximum growth rate parameter b [dimensionless]
     ! Q10 = b^(10)
@@ -2732,11 +2785,11 @@ module generic_WOMBATfull
 
     ! Phytoplankton half saturation constant for nitrogen uptake [mmolN/m3]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('phykn', wombat%phykn, 1.0)
+    call g_tracer_add_param('phykn', wombat%phykn, 1.5)
 
     ! Phytoplankton half saturation constant for iron uptake [umolFe/m3]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('phykf', wombat%phykf, 1.0)
+    call g_tracer_add_param('phykf', wombat%phykf, 0.7)
 
     ! Nano-phytoplankton preference for ammonium over nitrate [dimensionless]
     !-----------------------------------------------------------------------
@@ -2744,11 +2797,11 @@ module generic_WOMBATfull
 
     ! Phytoplankton minimum quota of chlorophyll to carbon [mol Chl (mol C)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('phyminqc', wombat%phyminqc, 0.008)
+    call g_tracer_add_param('phyminqc', wombat%phyminqc, 0.004)
 
     ! Phytoplankton maximum quota of chlorophyll to carbon [mol Chl (mol C)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('phymaxqc', wombat%phymaxqc, 0.065)
+    call g_tracer_add_param('phymaxqc', wombat%phymaxqc, 0.025)
 
     ! Phytoplankton optimal quota of iron to carbon [mol Fe (mol C)-1]
     !-----------------------------------------------------------------------
@@ -2760,7 +2813,7 @@ module generic_WOMBATfull
 
     ! Phytoplankton linear mortality rate constant [s-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('phylmor', wombat%phylmor, 0.001/86400.0)
+    call g_tracer_add_param('phylmor', wombat%phylmor, 0.0025/86400.0)
 
     ! Phytoplankton quadratic mortality rate constant [(mmol C m-3)-1 s-1]
     !-----------------------------------------------------------------------
@@ -2768,18 +2821,18 @@ module generic_WOMBATfull
 
     ! microphytoplankton half saturation constant for nitrogen uptake [mmolN/m3]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('diakn', wombat%diakn, 2.4)
+    call g_tracer_add_param('diakn', wombat%diakn, 2.7)
 
     ! microphytoplankton half saturation constant for iron uptake [umolFe/m3]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('diakf', wombat%diakf, 2.7)
+    call g_tracer_add_param('diakf', wombat%diakf, 1.0)
 
     ! microphytoplankton half saturation constant for silicic acid uptake [mmolSi/m3]
     !-----------------------------------------------------------------------
     !  - minimal Ks in natural assemblages of 0.5 - 0.9 mmolSi/m3
     !    [Nelson & Brzezinski, 1990, Marine Ecology Progress Series, 62, 283-292]
     !  - We set 5.0 here as default due to recalculation of variable Ksi below
-    call g_tracer_add_param('diaks', wombat%diaks, 6.7)
+    call g_tracer_add_param('diaks', wombat%diaks, 6.6)
 
     ! Micro-phytoplankton preference for ammonium over nitrate [dimensionless]
     !-----------------------------------------------------------------------
@@ -2791,7 +2844,7 @@ module generic_WOMBATfull
 
     ! microphytoplankton maximum quota of chlorophyll to carbon [mol Chl (mol C)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('diamaxqc', wombat%diamaxqc, 0.060)
+    call g_tracer_add_param('diamaxqc', wombat%diamaxqc, 0.045)
 
     ! microphytoplankton optimal quota of iron to carbon [mol Fe (mol C)-1]
     !-----------------------------------------------------------------------
@@ -2799,7 +2852,7 @@ module generic_WOMBATfull
 
     ! microphytoplankton maximum quota of iron to carbon [mol Fe (mol C)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('diamaxqf', wombat%diamaxqf, 65e-6)
+    call g_tracer_add_param('diamaxqf', wombat%diamaxqf, 50e-6)
 
     ! microphytoplankton minimal quota of silicon to carbon to build a valve [mol Si (mol C)-1]
     !   Brzezinksi (1985) J. Phycology, 21, 347-357
@@ -2814,7 +2867,7 @@ module generic_WOMBATfull
     ! microphytoplankton maximum quota of silicon to carbon [mol Si (mol C)-1]
     !  Brzezinski et al., (2003) Deep-Sea Research II, 50, 619-633
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('diamaxqs', wombat%diamaxqs, 0.60)
+    call g_tracer_add_param('diamaxqs', wombat%diamaxqs, 0.42)
 
     ! microphytoplankton maximum uptake rate of silicon to carbon [mol Si (mol C)-1 s-1]
     !  1.2 - 950 fmol Si cell h-1 [Kolbe & Brunner 2022, in "Molecular Life of Diatoms"]
@@ -2822,11 +2875,11 @@ module generic_WOMBATfull
     !  for a 100 pg C cell (8.3 pmol), this maps to roughly 0.0012 - 0.012 mol Si/mol C h-1
     !  which is roughly 0.03 to 0.3 mol Si/mol C day-1
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('diaVmaxs', wombat%diaVmaxs, 0.1/86400.0)
+    call g_tracer_add_param('diaVmaxs', wombat%diaVmaxs, 0.14/86400.0)
 
     ! microphytoplankton linear mortality rate constant [s-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('dialmor', wombat%dialmor, 0.001/86400.0)
+    call g_tracer_add_param('dialmor', wombat%dialmor, 0.0025/86400.0)
 
     ! microphytoplankton quadratic mortality rate constant [(mmol C m-3)-1 s-1]
     !-----------------------------------------------------------------------
@@ -2852,29 +2905,40 @@ module generic_WOMBATfull
     !-----------------------------------------------------------------------
     call g_tracer_add_param('trin2c', wombat%trin2c, 50.0/300.0)
 
+    ! Phytoplankton biomass threshold to scale recycling [mmolC/m3]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('phybiot', wombat%phybiot, 0.6)
+
+    ! Microphytoplankton biomass threshold to scale recycling [mmolC/m3]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('diabiot', wombat%diabiot, 0.6)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~ Zooplankton ~~~~~~~~~~~~~~~~~~~~~~~~!
+
     ! Zooplankton carbon bulk ingestion efficiency [mol C (mol C)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('zooCingest', wombat%zooCingest, 0.70)
+    call g_tracer_add_param('zooCingest', wombat%zooCingest, 0.95)
 
     ! Zooplankton carbon assimilation efficiency [mol C (mol C)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('zooCassim', wombat%zooCassim, 0.40)
+    call g_tracer_add_param('zooCassim', wombat%zooCassim, 0.45)
 
     ! Zooplankton iron bulk ingestion efficiency [mol Fe (mol Fe)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('zooFeingest', wombat%zooFeingest, 0.06)
+    call g_tracer_add_param('zooFeingest', wombat%zooFeingest, 0.20)
 
     ! Zooplankton iron assimilation efficiency [mol Fe (mol Fe)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('zooFeassim', wombat%zooFeassim, 0.60)
+    call g_tracer_add_param('zooFeassim', wombat%zooFeassim, 0.82)
 
     ! Zooplankton fraction of excretion to DOM [dimensionless]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('zooexcrdom', wombat%zooexcrdom, 0.70)
+    call g_tracer_add_param('zooexcrdom', wombat%zooexcrdom, 0.35)
 
     ! Zooplankton maximum grazing rate constant [s-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('zoogmax', wombat%zoogmax, 3.3/86400.0)
+    call g_tracer_add_param('zoogmax', wombat%zoogmax, 2.5/86400.0)
 
     ! Zooplankton prey capture rate constant for large, sharing bacteria [(mmol C m-3)-2 s-1]
     !  - e.g., protozoans feeding on large bacteria
@@ -2946,7 +3010,7 @@ module generic_WOMBATfull
 
     ! Zooplankton preference for microphytoplankton [dimensionless]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('zprefdia', wombat%zprefdia, 0.25)
+    call g_tracer_add_param('zprefdia', wombat%zprefdia, 0.70)
 
     ! Zooplankton preference for small detritus [dimensionless]
     !-----------------------------------------------------------------------
@@ -2954,7 +3018,7 @@ module generic_WOMBATfull
 
     ! Zooplankton respiration rate constant [s-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('zoolmor', wombat%zoolmor, 0.002/86400.0)
+    call g_tracer_add_param('zoolmor', wombat%zoolmor, 0.02/86400.0)
 
     ! Zooplankton quadratic mortality rate constant [(mmol C m-3)-1 s-1]
     !-----------------------------------------------------------------------
@@ -2962,23 +3026,23 @@ module generic_WOMBATfull
 
     ! Mesozooplankton carbon bulk ingestion efficiency [mol C (mol C)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesCingest', wombat%mesCingest, 0.75)
+    call g_tracer_add_param('mesCingest', wombat%mesCingest, 0.85)
 
     ! Mesozooplankton carbon assimilation efficiency [mol C (mol C)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesCassim', wombat%mesCassim, 0.50)
+    call g_tracer_add_param('mesCassim', wombat%mesCassim, 0.575)
 
     ! Mesozooplankton iron bulk ingestion efficiency [mol Fe (mol Fe)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesFeingest', wombat%mesFeingest, 0.43)
+    call g_tracer_add_param('mesFeingest', wombat%mesFeingest, 0.21)
 
     ! Mesozooplankton iron assimilation efficiency [mol Fe (mol Fe)-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesFeassim', wombat%mesFeassim, 0.75)
+    call g_tracer_add_param('mesFeassim', wombat%mesFeassim, 0.65)
 
     ! Mesozooplankton fraction of excretion to DOM [dimensionless]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesexcrdom', wombat%mesexcrdom, 0.35)
+    call g_tracer_add_param('mesexcrdom', wombat%mesexcrdom, 0.12)
 
     ! Zooplankton dissolution efficiency of CaCO3 within guts [dimensionless]
     !-----------------------------------------------------------------------
@@ -2986,61 +3050,61 @@ module generic_WOMBATfull
 
     ! Mesozooplankton maximum grazing rate constant [s-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesgmax', wombat%mesgmax, 0.30/86400.0)
+    call g_tracer_add_param('mesgmax', wombat%mesgmax, 0.80/86400.0)
 
     ! Mesozooplankton prey capture rate constant for large, sharing bacteria [(mmol C m-3)-2 s-1]
     !  - e.g., appendicularians filter feeding on large bacteria
     !  - aim for half-saturation coefficent B1/2 = 3.0 mmolC/m3, where B1/2 = (gmax/eps)^(0.5)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesepslbac', wombat%mesepslbac, 0.11/86400.0)
+    call g_tracer_add_param('mesepslbac', wombat%mesepslbac, 0.175/86400.0)
 
     ! Mesozooplankton prey capture rate constant for large, selfish bacteria [(mmol C m-3)-2 s-1]
     !  - e.g., appendicularians filter feeding on large bacteria
     !  - aim for half-saturation coefficent B1/2 = 3.0 mmolC/m3, where B1/2 = (gmax/eps)^(0.5)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesepsobac', wombat%mesepsobac, 0.11/86400.0)
+    call g_tracer_add_param('mesepsobac', wombat%mesepsobac, 0.175/86400.0)
 
     ! Mesozooplankton prey capture rate constant for small, scavenging bacteria [(mmol C m-3)-2 s-1]
     !  - e.g., appendicularians filter feeding on small bacteria
     !  - aim for half-saturation coefficent B1/2 = 5.0 mmolC/m3, where B1/2 = (gmax/eps)^(0.5)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesepssbac', wombat%mesepssbac, 0.11/86400.0)
+    call g_tracer_add_param('mesepssbac', wombat%mesepssbac, 0.175/86400.0)
 
     ! Mesozooplankton prey capture rate constant for ammonia oxidizing archaea [(mmol C m-3)-2 s-1]
     !  - e.g., appendicularians filter feeding on ammonia oxidizing archaea
     !  - aim for half-saturation coefficent B1/2 = 3.0 mmolC/m3, where B1/2 = (gmax/eps)^(0.5)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesepsaoa', wombat%mesepsaoa, 0.11/86400.0)
+    call g_tracer_add_param('mesepsaoa', wombat%mesepsaoa, 0.175/86400.0)
 
     ! Mesozooplankton prey capture rate constant for nanophytoplankton [(mmol C m-3)-2 s-1]
     !  - e.g., appendicularians filter feeding on small phytoplankton
     !  - aim for half-saturation coefficent B1/2 = 3.0 mmolC/m3, where B1/2 = (gmax/eps)^(0.5)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesepsphy', wombat%mesepsphy, 0.11/86400.0)
+    call g_tracer_add_param('mesepsphy', wombat%mesepsphy, 0.175/86400.0)
 
     ! Mesozooplankton prey capture rate constant for microphytoplankton [(mmol C m-3)-2 s-1]
     !  - e.g., copepods preying on diatoms and other microphytoplankton
     !  - aim for half-saturation coefficent B1/2 = 2.5 mmolC/m3, where B1/2 = (gmax/eps)^(0.5)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesepsdia', wombat%mesepsdia, 0.11/86400.0)
+    call g_tracer_add_param('mesepsdia', wombat%mesepsdia, 0.175/86400.0)
 
     ! Mesozooplankton prey capture rate constant for small detritus [(mmol C m-3)-2 s-1]
     !  - e.g., appendicularians filter feeding on fine detritus
     !  - aim for half-saturation coefficent B1/2 = 3.5 mmolC/m3, where B1/2 = (gmax/eps)^(0.5)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesepssdet', wombat%mesepssdet, 0.11/86400.0)
+    call g_tracer_add_param('mesepssdet', wombat%mesepssdet, 0.175/86400.0)
 
     ! Mesozooplankton prey capture rate constant for large detritus [(mmol C m-3)-2 s-1]
     !  - e.g., copepods consuming sinking aggregates of marine snow
     !  - aim for half-saturation coefficent B1/2 = 10.0 mmolC/m3, where B1/2 = (gmax/eps)^(0.5)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesepsldet', wombat%mesepsldet, 0.11/86400.0)
+    call g_tracer_add_param('mesepsldet', wombat%mesepsldet, 0.175/86400.0)
 
     ! Mesozooplankton prey capture rate constant for microzooplankton [(mmol C m-3)-2 s-1]
     !  - e.g., chaetognaths preying on copepods; copepods consuming ciliates
     !  - aim for half-saturation coefficent B1/2 = 5.0 mmolC/m3, where B1/2 = (gmax/eps)^(0.5)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesepszoo', wombat%mesepszoo, 0.11/86400.0)
+    call g_tracer_add_param('mesepszoo', wombat%mesepszoo, 0.175/86400.0)
 
     ! Mesozooplankton preference for large, sharing bacteria [dimensionless]
     !-----------------------------------------------------------------------
@@ -3060,7 +3124,7 @@ module generic_WOMBATfull
 
     ! Mesozooplankton preference for phytoplankton [dimensionless]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mprefphy', wombat%mprefphy, 0.5)
+    call g_tracer_add_param('mprefphy', wombat%mprefphy, 0.1)
 
     ! Mesozooplankton preference for microphytoplankton [dimensionless]
     !-----------------------------------------------------------------------
@@ -3080,66 +3144,65 @@ module generic_WOMBATfull
 
     ! Mesozooplankton respiration rate constant [s-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('meslmor', wombat%meslmor, 0.002/86400.0)
+    call g_tracer_add_param('meslmor', wombat%meslmor, 0.001/86400.0)
 
     ! Mesozooplankton quadratic mortality rate constant [(mmol C m-3)-1 s-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesqmor', wombat%mesqmor, 0.75/86400.0)
+    call g_tracer_add_param('mesqmor', wombat%mesqmor, 0.25/86400.0)
 
     ! Prey switching exponent for microzooplantkon [van Leeuwen et al. (2013), J. Theor. Biol.]
     ! when <1, more even feeding across prey items
     ! when =1, grazing proportional to prey biomasses
     ! when >1, overweighting abundant prey and downweighting scarce prey
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('zoopreyswitch', wombat%zoopreyswitch, 1.8)
+    call g_tracer_add_param('zoopreyswitch', wombat%zoopreyswitch, 2.0)
 
     ! Prey switching exponent for mesozooplantkon [van Leeuwen et al. (2013), J. Theor. Biol.]
     ! when <1, more even feeding across prey items
     ! when =1, grazing proportional to prey biomasses
     ! when >1, overweighting abundant prey and downweighting scarce prey
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mespreyswitch', wombat%mespreyswitch, 1.8)
+    call g_tracer_add_param('mespreyswitch', wombat%mespreyswitch, 2.0)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~ Detritus ~~~~~~~~~~~~~~~~~~~~~~~~~!
 
     ! Particulate detritus hydrolyzation rate constant [(mmol C m-3)-1 s-1]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('detqrem', wombat%detqrem, 0.7/86400.0)
-
-    ! Detritus hydrolyzation rate constant in sediments [s-1]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('detlrem_sed', wombat%detlrem_sed, 0.005/86400.0)
+    call g_tracer_add_param('detqrem', wombat%detqrem, 1.0/86400.0)
 
     ! Porosity of sinking small detritus [dimensionless]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('sdetphi', wombat%sdetphi, 0.25)
+    call g_tracer_add_param('sdetphi', wombat%sdetphi, 0.10)
 
     ! Porosity of sinking large aggregated detritus [dimensionless]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('ldetphi', wombat%ldetphi, 0.75)
+    call g_tracer_add_param('ldetphi', wombat%ldetphi, 0.95)
 
     ! Base radius of nanophytoplankton [µm]
     !  2–20 µm in diameter
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('phyrad0', wombat%phyrad0, 10.0)
+    call g_tracer_add_param('phyrad0', wombat%phyrad0, 15.0)
 
     ! Base radius of microphytoplankton [µm]
     !  20–200 µm in diameter
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('diarad0', wombat%diarad0, 50.0)
+    call g_tracer_add_param('diarad0', wombat%diarad0, 100.0)
 
     ! Base radius of microzooplankton [µm]
     !  takes into account fecal pellets / waste produced
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('zoorad0', wombat%zoorad0, 30.0)
+    call g_tracer_add_param('zoorad0', wombat%zoorad0, 32.0)
 
     ! Base radius of mesoozooplankton [µm]
     !  takes into account fecal pellets / waste produced
     !  [Hatton et al. 2021 Sci Adv - near 1mm]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('mesrad0', wombat%mesrad0, 1000.0)
+    call g_tracer_add_param('mesrad0', wombat%mesrad0, 650.0)
 
     ! Density of organic detritus [kg/m3]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('detrho', wombat%detrho, 1375.0)
+    call g_tracer_add_param('detrho', wombat%detrho, 1250.0)
 
     ! Density of calcium carbonate [kg/m3]
     !-----------------------------------------------------------------------
@@ -3149,21 +3212,9 @@ module generic_WOMBATfull
     !-----------------------------------------------------------------------
     call g_tracer_add_param('bsirho', wombat%bsirho, 2000.0)
 
-    ! Phytoplankton biomass threshold to scale recycling [mmolC/m3]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('phybiot', wombat%phybiot, 1.0)
-
-    ! Microphytoplankton biomass threshold to scale recycling [mmolC/m3]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('diabiot', wombat%diabiot, 0.5)
-
     ! CaCO3 dissolution rate constant (base rate) [s-1]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('caco3lrem', wombat%caco3lrem, 0.01/86400.0)
-
-    ! CaCO3 dissolution rate constant in sediments [s-1]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('caco3lrem_sed', wombat%caco3lrem_sed, 0.01/86400.0)
 
     ! CaCO3 inorganic fraction (PIC:POC) [mol C (mol C)-1]
     !-----------------------------------------------------------------------
@@ -3171,42 +3222,32 @@ module generic_WOMBATfull
 
     ! CaCO3 dissolution factor due to calcite undersaturation (s-1)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('disscal', wombat%disscal, 0.10/86400.0)
+    call g_tracer_add_param('disscal', wombat%disscal, 0.35/86400.0)
 
     ! CaCO3 dissolution factor due to aragonite undersaturation (s-1)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('dissara', wombat%dissara, 0.10/86400.0)
+    call g_tracer_add_param('dissara', wombat%dissara, 0.02/86400.0)
 
     ! CaCO3 dissolution factor due to detritus remineralisation creating
     !  anoxic microenvironment (per mol C remineralised)
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('dissdet', wombat%dissdet, 0.20)
+    call g_tracer_add_param('dissdet', wombat%dissdet, 0.41)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Iron ~~~~~~~~~~~~~~~~~~~~~~~~~~~!
 
     ! Background concentration of weak iron-binding ligand [µmol/m3]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('ligW', wombat%ligW, 1.7)
+    call g_tracer_add_param('ligW', wombat%ligW, 2.0)
 
     ! Background concentration of strong iron-binding ligand [µmol/m3]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('ligS', wombat%ligS, 0.4)
+    call g_tracer_add_param('ligS', wombat%ligS, 0.7)
 
     ! Set floor for dissolved iron concentration based on the measurement detection limit [µmol/m3]
     ! Worsford et al., 2014 Mar. Chem. says anywhere between 10 - 50 pM
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('dfefloor', wombat%dfefloor, 0.025)
-
-    ! Set floor on the detrital iron sediment reservoir [umol/m2] in shallow (<=200m) columns.
-    ! This replaces the previous approach (taken from WOMBAT legace) of setting the bottom cell
-    ! dFe concentration to 1 nM, which led to sharp gradients and associated issues.
-    call g_tracer_add_param('detfesedfloor', wombat%detfesedfloor, 30.0)
-
-    ! Set minimum fraction of detrital iron that is buried in the sediments.
-    ! Recommend between 0.40 and 0.60 to prevent unrealistic accumulation or depletion.
-    call g_tracer_add_param('ffeburymin', wombat%ffeburymin, 0.50)
-
-    ! Set maximum fraction of detrital iron that is buried in the sediments.
-    ! Recommend between 0.70 and 0.90 to prevent unrealistic accumulation or depletion.
-    call g_tracer_add_param('ffeburymax', wombat%ffeburymax, 0.90)
+    call g_tracer_add_param('dfefloor', wombat%dfefloor, 0.040)
 
     ! Scavenging of Fe` onto biogenic particles [(mmolC/m3)-1 s-1]
     !-----------------------------------------------------------------------
@@ -3217,7 +3258,7 @@ module generic_WOMBATfull
     ! that roughly 40,000 mmol C kg-1), this translates to scavenging rates
     ! of 0.001 to 0.02 (mmol mass particles / m3)-1 day-1.
     ! NOTE that scavenging becomes less important when colloids dominate.
-    call g_tracer_add_param('kscav_dfe', wombat%kscav_dfe, 0.01/86400.0)
+    call g_tracer_add_param('kscav_dfe', wombat%kscav_dfe, 0.03/86400.0)
 
     ! Coagulation of dFe onto organic particles [(mmolC/m3)-1 s-1]
     !-----------------------------------------------------------------------
@@ -3229,7 +3270,7 @@ module generic_WOMBATfull
     !            and 1/1000 per day in deep ocean
     !  1e-6 ---> coagulation at roughly 0.01 per day in productive surface waters
     !            and 1/10000 per day in deep ocean
-    call g_tracer_add_param('kcoag_dfe', wombat%kcoag_dfe, 1e-5/86400.0)
+    call g_tracer_add_param('kcoag_dfe', wombat%kcoag_dfe, 3.0e-7/86400.0)
 
     ! Rate of aggregation of colloidal iron into authigenic Fe particles [s-1]
     !-----------------------------------------------------------------------
@@ -3255,11 +3296,14 @@ module generic_WOMBATfull
     !-----------------------------------------------------------------------
     call g_tracer_add_param('wlafe', wombat%wlafe, 5.0/86400.0)
 
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~ Silicate ~~~~~~~~~~~~~~~~~~~~~~~~~!
+
     ! Intercept of temperature-dependency of biogenic silica dissolution [Kamatani 1982 Marine Biology]
     !  According to Kamatani (1982), this intercept varies between -7.35 to -10.38 depending on
     !  the diatom species and possibly the degree roughness and biological film strength
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('bsi_alpha', wombat%bsi_alpha, -10.0)
+    call g_tracer_add_param('bsi_alpha', wombat%bsi_alpha, -8.4)
 
     ! Factor increase in biogenic silica dissolution caused by bacterial activity [dimensionless]
     !  Bidle & Azam (1999) found 10x increase in dissolution with bacterial activity
@@ -3269,6 +3313,9 @@ module generic_WOMBATfull
     ! Half-saturation coefficient modulating increase in biogenic silica dissolution due to bacterial activity [mmolC/m3]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('bsi_kbac', wombat%bsi_kbac, 0.5)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~ Chemoautotrophy ~~~~~~~~~~~~~~~~~~~~~~~!
 
     ! Ammonia Oxidizing Archaea half saturation constant for NH4 uptake [mmolN/m3]
     !-----------------------------------------------------------------------
@@ -3312,6 +3359,17 @@ module generic_WOMBATfull
     !-----------------------------------------------------------------------
     call g_tracer_add_param('aoaqmor', wombat%aoaqmor, 0.05/86400.0)
 
+    ! Anammox bacteria half saturation constant for ammonium uptake [mmolN/m3]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('aox_knh4', wombat%aox_knh4, 0.5)
+
+    ! Anammox bacteria maximum growth * biomass rate [s-1]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('aox_mumax', wombat%aox_mumax, 0.0025/86400.0)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~ Microbial loop ~~~~~~~~~~~~~~~~~~~~~~~~!
+
     ! Particle-associated heterotrophic bacteria degree of partial oxidation [dimensionless]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('pbac_alpha', wombat%pbac_alpha, 1.00)
@@ -3333,7 +3391,7 @@ module generic_WOMBATfull
     ! in unfiltered seawater when they added Fe+C
     ! ... for a mumax of 1.0 per day, a C:Fe ratio of 25,000...
     ! ... we need a Vmax of 40e-6, but bacteria do much better than this.
-    call g_tracer_add_param('lbac_Vmax_dFe', wombat%lbac_Vmax_dFe, 0.00010/86400.0)
+    call g_tracer_add_param('lbac_Vmax_dfe', wombat%lbac_Vmax_dfe, 0.00010/86400.0)
 
     ! Large, sharing heterotrophic bacteria maximum rate of uptake of NH4 [mol N (mol C-biomass)-1 s-1]
     ! ... for a mumax of 1.0 per day, a C:N ratio of 5:1 and no organic N in DOM,
@@ -3388,7 +3446,7 @@ module generic_WOMBATfull
     ! From Fourquez et al., 2020 Frontiers in Marine Science: Heterotrophic bacteria
     ! took up dFe at a rate of 100 pmol L-1 day-1 --> 0.00010 mmol m-3 day-1
     ! in unfiltered seawater when they added Fe+C
-    call g_tracer_add_param('obac_Vmax_dFe', wombat%obac_Vmax_dFe, 0.00010/86400.0)
+    call g_tracer_add_param('obac_Vmax_dfe', wombat%obac_Vmax_dfe, 0.00010/86400.0)
 
     ! Large, selfish heterotrophic bacteria maximum rate of uptake of NH4 [mol N (mol C-biomass)-1 s-1]
     !-----------------------------------------------------------------------
@@ -3433,7 +3491,7 @@ module generic_WOMBATfull
     ! From Fourquez et al., 2020 Frontiers in Marine Science: Heterotrophic bacteria
     ! took up dFe at a rate of 100 pmol L-1 day-1 --> 0.00010 mmol m-3 day-1
     ! in unfiltered seawater when they added Fe+C
-    call g_tracer_add_param('sbac_Vmax_dFe', wombat%sbac_Vmax_dFe, 0.00010/3.0/86400.0)
+    call g_tracer_add_param('sbac_Vmax_dfe', wombat%sbac_Vmax_dfe, 0.00010/3.0/86400.0)
 
     ! Small, scavenging heterotrophic bacteria maximum rate of uptake of NH4 [mol N (mol C-biomass)-1 s-1]
     !-----------------------------------------------------------------------
@@ -3487,18 +3545,81 @@ module generic_WOMBATfull
     !-----------------------------------------------------------------------
     call g_tracer_add_param('bacqmor', wombat%bacqmor, 0.10/86400.0)
 
-    ! Anammox bacteria half saturation constant for ammonium uptake [mmolN/m3]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('aox_knh4', wombat%aox_knh4, 0.5)
-
-    ! Anammox bacteria maximum growth * biomass rate [s-1]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('aox_mumax', wombat%aox_mumax, 0.0025/86400.0)
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~ Sediments ~~~~~~~~~~~~~~~~~~~~~~~~~!
 
     ! Bottom thickness [m]
     !-----------------------------------------------------------------------
     ! Thickness over which tracer values are integrated to define the bottom layer
     call g_tracer_add_param('bottom_thickness', wombat%bottom_thickness, 0.1)
+
+    ! Detritus hydrolyzation rate constant in sediments [s-1]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detlrem_sed', wombat%detlrem_sed, 0.001/86400.0)
+
+    ! Detrital iron remineralisation rate constant in sediments [1/s]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detfelrem_sed', wombat%detfelrem_sed, 0.01/86400.0)
+
+    ! CaCO3 dissolution rate constant in sediments [s-1]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('caco3lrem_sed', wombat%caco3lrem_sed, 0.001/86400.0)
+
+    ! Ceiling of omega in the sediments (controls rate of CaCO3 dissolution) [0-1]
+    ! - if == 1.0, then there may be at minimum no dissolution of CaCO3
+    ! - if < 1.0, then there is always some dissolution of CaCO3
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('omegamax_sed', wombat%omegamax_sed, 0.9)
+
+    ! Exponent for CaCO3 dissolution due to undersaturation in sediments [1]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('caco3rem_sedexp', wombat%caco3rem_sedexp, 4.5)
+
+    ! Maximum fraction of detrital carbon that can be present in the active sediment pool [mol/m2]
+    ! - This parameter is extremely important for controlling long-term behaviour of deep ocean
+    !   carbon, oxygen, nitrate, etc.
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detsedimentmax', wombat%detsedimentmax, 0.5)
+
+    ! Maximum fraction of detrital iron that can be present in the active sediment pool [mol/m2]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detfesedimentmax', wombat%detfesedimentmax, 1000.0e-6)
+
+    ! Maximum fraction of detrital silica that can be present in the active sediment pool [mol/m2]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detsisedimentmax', wombat%detsisedimentmax, 1.0)
+
+    ! Set floor on the detrital iron sediment reservoir [umol/m2] in shallow (<=200m) columns.
+    ! This replaces the previous approach (taken from WOMBAT legace) of setting the bottom cell
+    ! dFe concentration to 1 nM, which led to sharp gradients and associated issues.
+    call g_tracer_add_param('detfesedfloor', wombat%detfesedfloor, 30.0)
+
+    ! Maximum fraction of detrital carbon that can be present in the active sediment pool [mol/m2]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('caco3sedimentmax', wombat%caco3sedimentmax, 1.0)
+
+    ! Set minimum fraction of detrital carbon that is buried in the sediments.
+    ! Recommend between 0.01 and 0.2 to prevent unrealistic accumulation in sediments.
+    call g_tracer_add_param('fburymin', wombat%fburymin, 0.05)
+
+    ! Set scaler on the fraction of detrital carbon that is buried in the sediments.
+    ! Dunne et al., 2007 set this at 0.53, but we set at 0.7 to reduce accumulation.
+    call g_tracer_add_param('fburyscaler', wombat%fburyscaler, 0.70)
+
+    ! Set the half-saturation constant for the burial of detrital carbon.
+    ! This parameter controls the sensitivity of the burial rate to the organic carbon concentration.
+    call g_tracer_add_param('fburykflux', wombat%fburykflux, 5.0)
+
+    ! Set minimum fraction of detrital iron that is buried in the sediments.
+    ! Recommend between 0.40 and 0.60 to prevent unrealistic accumulation or depletion.
+    call g_tracer_add_param('ffeburymin', wombat%ffeburymin, 0.50)
+
+    ! Set maximum fraction of detrital iron that is buried in the sediments.
+    ! Recommend between 0.70 and 0.90 to prevent unrealistic accumulation or depletion.
+    call g_tracer_add_param('ffeburymax', wombat%ffeburymax, 0.90)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~ Other ~~~~~~~~~~~~~~~~~~~~~~~~~~~!
 
     ! Nested timestep for the ecosystem model [s]
     !-----------------------------------------------------------------------
@@ -4138,7 +4259,7 @@ module generic_WOMBATfull
     call g_tracer_get_values(tracer_list, 'safe', 'btm_reservoir', wombat%safe_btm, isd, jsd)
     call g_tracer_get_values(tracer_list, 'lafe', 'btm_reservoir', wombat%lafe_btm, isd, jsd)
 
-    ! Calculate burial of deposited detritus (Dunne et al., 2007)
+    ! Calculate burial of deposited detritus (Dunne et al., 2007) and deposited iron (Dale et al., 2015)
     wombat%fbury(:,:) = 0.0
     wombat%ffebury(:,:) = wombat%ffeburymax ! % iron buried when do_burial == .false. to avoid accumulation
     if (do_burial) then
@@ -4146,7 +4267,8 @@ module generic_WOMBATfull
         do j = jsc, jec
           if (grid_kmt(i,j) > 0) then
             orgflux = (wombat%sdet_btm(i,j) + wombat%ldet_btm(i,j)) / dt * 86400 * 1e3 ! mmol C m-2 day-1
-            wombat%fbury(i,j) = max(0.0, 0.013 + 0.53 * (orgflux / (7.0 + orgflux))**2.0)  ! Eq. 3 Dunne et al. 2007
+            wombat%fbury(i,j) = max(0.0, min(1.0, wombat%fburymin &
+                              + wombat%fburyscaler * (orgflux / (wombat%fburykflux + orgflux))**2.0 ) )  ! Eq. 3 Dunne et al. 2007
             boto2 = wombat%sedo2(i,j) / mmol_m3_to_mol_kg
             wombat%ffebury(i,j) = wombat%ffeburymin + (wombat%ffeburymax - wombat%ffeburymin) &
                                   * (1.0 - tanh(orgflux / max(epsi, boto2))) ! Dale et al., 2015
@@ -4178,6 +4300,29 @@ module generic_WOMBATfull
     call g_tracer_set_values(tracer_list, 'safe', 'btm_reservoir', 0.0)
     call g_tracer_set_values(tracer_list, 'lafe', 'btm_reservoir', 0.0)
 
+    if (do_burial) then
+      ! Recalculate burial rate given fraction burial (fbury) plus whatever exceeds the cap in total sediment detritus
+      wombat%det_sed_burial(:,:) = ((wombat%sdet_btm(:,:) + wombat%ldet_btm(:,:)) * wombat%fbury(:,:) &
+                                 + max(0.0, wombat%p_det_sediment(:,:,1) - wombat%detsedimentmax)) / dt
+      wombat%detfe_sed_burial(:,:) = ((wombat%sdetfe_btm(:,:) + wombat%ldetfe_btm(:,:)) * wombat%ffebury(:,:) &
+                                   + max(0.0, wombat%p_detfe_sediment(:,:,1) - wombat%detfesedimentmax)) / dt
+      wombat%detsi_sed_burial(:,:) = (wombat%ldetsi_btm(:,:) * wombat%fbury(:,:) &
+                                   + max(0.0, wombat%p_detsi_sediment(:,:,1) - wombat%detsisedimentmax)) / dt
+      wombat%caco3_sed_burial(:,:) = (wombat%caco3_btm(:,:) * wombat%fbury(:,:) &
+                                   + max(0.0, wombat%p_caco3_sediment(:,:,1) - wombat%caco3sedimentmax)) / dt
+      ! Cap (i.e., bury permanently) any organic detritus and CaCO3 greater than a threshold concentration.
+      ! This avoids an unrealistic accumulation of material that exchanges with the overlying water column.
+      wombat%p_det_sediment(:,:,1) = min(wombat%p_det_sediment(:,:,1), wombat%detsedimentmax)
+      wombat%p_detfe_sediment(:,:,1) = min(wombat%p_detfe_sediment(:,:,1), wombat%detfesedimentmax)
+      wombat%p_detsi_sediment(:,:,1) = min(wombat%p_detsi_sediment(:,:,1), wombat%detsisedimentmax)
+      wombat%p_caco3_sediment(:,:,1) = min(wombat%p_caco3_sediment(:,:,1), wombat%caco3sedimentmax)
+    else
+      wombat%det_sed_burial(:,:) = 0.0
+      wombat%detfe_sed_burial(:,:) = (wombat%sdetfe_btm(:,:) + wombat%ldetfe_btm(:,:)) * wombat%ffebury(:,:) / dt
+      wombat%detsi_sed_burial(:,:) = 0.0
+      wombat%caco3_sed_burial(:,:) = 0.0
+    endif
+
     ! Send diagnostics
     !-----------------------------------------------------------------------
     if (wombat%id_det_sed_depst > 0) &
@@ -4202,6 +4347,22 @@ module generic_WOMBATfull
 
     if (wombat%id_ffebury > 0) &
       used = g_send_data(wombat%id_ffebury, wombat%ffebury, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
+    if (wombat%id_det_sed_burial > 0) &
+      used = g_send_data(wombat%id_det_sed_burial, wombat%det_sed_burial, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
+    if (wombat%id_detfe_sed_burial > 0) &
+      used = g_send_data(wombat%id_detfe_sed_burial, wombat%detfe_sed_burial, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
+    if (wombat%id_detsi_sed_burial > 0) &
+      used = g_send_data(wombat%id_detsi_sed_burial, wombat%detsi_sed_burial, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
+    if (wombat%id_caco3_sed_burial > 0) &
+      used = g_send_data(wombat%id_caco3_sed_burial, wombat%caco3_sed_burial, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
   end subroutine generic_WOMBATfull_update_from_bottom
@@ -4360,7 +4521,7 @@ module generic_WOMBATfull
     real                                    :: theta_opt
     real                                    :: phy_minqfe, phy_maxqfe
     real                                    :: dia_minqfe, dia_maxqfe
-    real                                    :: o2lim
+    real                                    :: o2lim, no3lim
     real                                    :: hco3, ddic, dcaco3
     real                                    :: dzt_bot, dzt_bot_os
     real                                    :: e_bac, e_ldom, e_odom, e_sdom, e_sdom_l, e_odom_l, e_lres
@@ -7540,9 +7701,30 @@ module generic_WOMBATfull
       if (k > 0) then
         fbc = wombat%bbioh ** (wombat%sedtemp(i,j))
 
-        !!!~~~ Organic carbon and iron ~~~!!!
+        !!!~~~ Determine the maximum potential sedimentary remineralisation rate ~~~!!!
         wombat%det_sed_remin(i,j) = wombat%detlrem_sed * fbc * wombat%p_det_sediment(i,j,1) ! [mol/m2/s]
-        wombat%detfe_sed_remin(i,j) = wombat%detlrem_sed * fbc * wombat%p_detfe_sediment(i,j,1) ! [mol/m2/s]
+        wombat%detfe_sed_remin(i,j) = wombat%detfelrem_sed * fbc * wombat%p_detfe_sediment(i,j,1) ! [mol/m2/s]
+
+        !!!~~~ Benthic denitrification ~~~!!!
+        if (do_benthic_denitrification) then
+            ! sedimentary denitrification (Bohlen et al., 2012 Global Biogeochemical Cycles)
+            !   Stoichiometry of 105.6 mol NO3 used per 122 mol organic carbon oxidised (Paulmier et al, 2009 BG)
+            wombat%fdenit(i,j) = min(0.9, 122.0/105.6 * (0.083 + 0.21 &
+                               * 0.98**((wombat%sedo2(i,j) - wombat%sedno3(i,j))/mmol_m3_to_mol_kg)))
+            no3lim = 1.0 - exp(-max(0.0, wombat%sedno3(i,j))/mmol_m3_to_mol_kg)
+            wombat%det_sed_denit(i,j) = wombat%det_sed_remin(i,j) * wombat%fdenit(i,j) * no3lim
+        else
+            wombat%det_sed_denit(i,j) = 0.0 ! [mol/m2/s]
+            wombat%fdenit(i,j) = 0.0
+        endif
+
+        !!!~~~ Hydrolysis ~~~!!!
+        o2lim = 1.0 - exp(-max(0.0, wombat%sedo2(i,j))/mmol_m3_to_mol_kg)
+        wombat%det_sed_hydrol(i,j) = wombat%det_sed_remin(i,j) * (1.0 - wombat%fdenit(i,j)) * o2lim
+
+        !!!~~~ Real hydrolysis/remineralisation rate and fdenit in sediments ~~~!!!
+        wombat%det_sed_remin(i,j) = wombat%det_sed_denit(i,j) + wombat%det_sed_hydrol(i,j)
+        wombat%fdenit(i,j) = wombat%det_sed_denit(i,j) / (wombat%det_sed_remin(i,j) + epsi)
 
         !!!~~~ Biogenic silica ~~~!!!
         lbac_mmolm3 = max(epsi, wombat%p_lbac(i,j,k,tau) ) / mmol_m3_to_mol_kg  ![mmol/m3] ! pjb - ideally this would be particle associated
@@ -7554,33 +7736,20 @@ module generic_WOMBATfull
         !!!~~~ CaCO3 dissolution ~~~!!!
         if (do_caco3_dynamics) then
             wombat%caco3_sed_remin(i,j) = wombat%caco3lrem_sed * fbc * wombat%p_caco3_sediment(i,j,1) &
-                                        * (1.0 - min(1.0, max(0.01, wombat%sedomega_cal(i,j))))**(4.5)
+                                        * max((1.0-wombat%omegamax_sed), (1.0-wombat%sedomega_cal(i,j)))**(wombat%caco3rem_sedexp)
         else
             wombat%caco3_sed_remin(i,j) = wombat%caco3lrem_sed * fbc * wombat%p_caco3_sediment(i,j,1) &
-                                        * (1.0 - 0.20)**(4.5)
-        endif
-
-        !!!~~~ Benthic denitrification ~~~!!!
-        if (do_benthic_denitrification) then
-          ! sedimentary denitrification (Bohlen et al., 2012 Global Biogeochemical Cycles)
-          !   Stoichiometry of 94 mol NO3 used per 122 mol organic carbon oxidised (Paulmier et al, 2009 BG)
-          !   Hard limit where denitrification is at maximum 90% responsible for organic matter remin
-          wombat%det_sed_denit(i,j) = wombat%det_sed_remin(i,j) * min(0.9 * 94.0/122.0, &
-                                      (0.083 + 0.21 * 0.98**((wombat%sedo2(i,j) - wombat%sedno3(i,j))/mmol_m3_to_mol_kg)))
-          wombat%fdenit(i,j) = wombat%det_sed_denit(i,j) * 122.0/94.0 / (wombat%det_sed_remin(i,j) + epsi)
-        else
-          wombat%det_sed_denit(i,j) = 0.0 ! [mol/m2/s]
-          wombat%fdenit(i,j) = 0.0
+                                        * (1.0 - 0.2081)**(wombat%caco3rem_sedexp)
         endif
 
         ! Remineralisation of sediments to supply nutrient fields.
         ! btf values are positive from the water column into the sediment.
-        wombat%b_ldoc(i,j) = -wombat%det_sed_remin(i,j) * (1 - wombat%fdenit(i,j)) ! [mol/m2/s]
+        wombat%b_ldoc(i,j) = -wombat%det_sed_hydrol(i,j) ! [mol/m2/s]
         wombat%b_ldon(i,j) = 16./122. * wombat%b_ldoc(i,j) ! [mol/m2/s]
-        wombat%b_nh4(i,j) = -wombat%det_sed_remin(i,j) * wombat%fdenit(i,j) * 16./122. ! [molN/m2/s]
+        wombat%b_nh4(i,j) = -wombat%det_sed_denit(i,j) * 16./122. ! [molN/m2/s]
         wombat%b_o2(i,j) = 0.0
-        wombat%b_no3(i,j) = wombat%det_sed_denit(i,j) ! [molN/m2/s]
-        wombat%b_dic(i,j) = -wombat%caco3_sed_remin(i,j) - wombat%det_sed_remin(i,j) * wombat%fdenit(i,j) ! [mol/m2/s]
+        wombat%b_no3(i,j) = wombat%det_sed_denit(i,j) * 105.6/122.0 ! [molN/m2/s]
+        wombat%b_dic(i,j) = -wombat%caco3_sed_remin(i,j) - wombat%det_sed_denit(i,j) ! [mol/m2/s]
         if (do_tracer_dicr) wombat%b_dicr(i,j) = wombat%b_dic(i,j) ! [mol/m2/s]
         wombat%b_fe(i,j) = -1.0 * wombat%detfe_sed_remin(i,j) ! [mol/m2/s]
         wombat%b_sil(i,j) = -1.0 * wombat%detsi_sed_remin(i,j) ! [mol/m2/s]
@@ -8527,6 +8696,14 @@ module generic_WOMBATfull
       used = g_send_data(wombat%id_det_sed_remin, wombat%det_sed_remin, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
+    if (wombat%id_det_sed_denit > 0) &
+      used = g_send_data(wombat%id_det_sed_denit, wombat%det_sed_denit * 105.6/122.0, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
+    if (wombat%id_det_sed_hydrol > 0) &
+      used = g_send_data(wombat%id_det_sed_hydrol, wombat%det_sed_hydrol, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
     if (wombat%id_detfe_sed_remin > 0) &
       used = g_send_data(wombat%id_detfe_sed_remin, wombat%detfe_sed_remin, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
@@ -8535,16 +8712,12 @@ module generic_WOMBATfull
       used = g_send_data(wombat%id_detsi_sed_remin, wombat%detsi_sed_remin, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
-    if (wombat%id_det_sed_denit > 0) &
-      used = g_send_data(wombat%id_det_sed_denit, wombat%det_sed_denit, model_time, &
+    if (wombat%id_caco3_sed_remin > 0) &
+      used = g_send_data(wombat%id_caco3_sed_remin, wombat%caco3_sed_remin, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
     if (wombat%id_fdenit > 0) &
       used = g_send_data(wombat%id_fdenit, wombat%fdenit, model_time, &
-          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
-
-    if (wombat%id_caco3_sed_remin > 0) &
-      used = g_send_data(wombat%id_caco3_sed_remin, wombat%caco3_sed_remin, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
     if (wombat%id_zeuphot > 0) &
@@ -9089,17 +9262,22 @@ module generic_WOMBATfull
     allocate(wombat%anammox(isd:ied, jsd:jed, 1:nk)); wombat%anammox(:,:,:)=0.0
     allocate(wombat%det_sed_remin(isd:ied, jsd:jed)); wombat%det_sed_remin(:,:)=0.0
     allocate(wombat%det_sed_denit(isd:ied, jsd:jed)); wombat%det_sed_denit(:,:)=0.0
+    allocate(wombat%det_sed_hydrol(isd:ied, jsd:jed)); wombat%det_sed_hydrol(:,:)=0.0
+    allocate(wombat%det_sed_burial(isd:ied, jsd:jed)); wombat%det_sed_burial(:,:)=0.0
     allocate(wombat%sdet_btm(isd:ied, jsd:jed)); wombat%sdet_btm(:,:)=0.0
     allocate(wombat%ldet_btm(isd:ied, jsd:jed)); wombat%ldet_btm(:,:)=0.0
     allocate(wombat%fbury(isd:ied, jsd:jed)); wombat%fbury(:,:)=0.0
     allocate(wombat%ffebury(isd:ied, jsd:jed)); wombat%ffebury(:,:)=0.0
     allocate(wombat%fdenit(isd:ied, jsd:jed)); wombat%fdenit(:,:)=0.0
     allocate(wombat%detfe_sed_remin(isd:ied, jsd:jed)); wombat%detfe_sed_remin(:,:)=0.0
+    allocate(wombat%detfe_sed_burial(isd:ied, jsd:jed)); wombat%detfe_sed_burial(:,:)=0.0
     allocate(wombat%detsi_sed_remin(isd:ied, jsd:jed)); wombat%detsi_sed_remin(:,:)=0.0
+    allocate(wombat%detsi_sed_burial(isd:ied, jsd:jed)); wombat%detsi_sed_burial(:,:)=0.0
     allocate(wombat%sdetfe_btm(isd:ied, jsd:jed)); wombat%sdetfe_btm(:,:)=0.0
     allocate(wombat%ldetfe_btm(isd:ied, jsd:jed)); wombat%ldetfe_btm(:,:)=0.0
     allocate(wombat%ldetsi_btm(isd:ied, jsd:jed)); wombat%ldetsi_btm(:,:)=0.0
     allocate(wombat%caco3_sed_remin(isd:ied, jsd:jed)); wombat%caco3_sed_remin(:,:)=0.0
+    allocate(wombat%caco3_sed_burial(isd:ied, jsd:jed)); wombat%caco3_sed_burial(:,:)=0.0
     allocate(wombat%caco3_btm(isd:ied, jsd:jed)); wombat%caco3_btm(:,:)=0.0
     allocate(wombat%safe_btm(isd:ied, jsd:jed)); wombat%safe_btm(:,:)=0.0
     allocate(wombat%lafe_btm(isd:ied, jsd:jed)); wombat%lafe_btm(:,:)=0.0
@@ -9377,17 +9555,22 @@ module generic_WOMBATfull
         wombat%anammox, &
         wombat%det_sed_remin, &
         wombat%det_sed_denit, &
+        wombat%det_sed_hydrol, &
+        wombat%det_sed_burial, &
         wombat%sdet_btm, &
         wombat%ldet_btm, &
         wombat%fbury, &
         wombat%ffebury, &
         wombat%fdenit, &
         wombat%detfe_sed_remin, &
+        wombat%detfe_sed_burial, &
         wombat%detsi_sed_remin, &
+        wombat%detsi_sed_burial, &
         wombat%sdetfe_btm, &
         wombat%ldetfe_btm, &
         wombat%ldetsi_btm, &
         wombat%caco3_sed_remin, &
+        wombat%caco3_sed_burial, &
         wombat%caco3_btm, &
         wombat%safe_btm, &
         wombat%lafe_btm, &

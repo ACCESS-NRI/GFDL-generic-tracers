@@ -192,12 +192,23 @@ module generic_WOMBATlite
         force_update_fluxes ! Set in generic_tracer_nml
 
     real :: &
+        Rho_0, &
+        a_0, a_1, a_2, a_3, a_4, a_5, &
+        b_0, b_1, b_2, b_3, c_0, &
+        a1_co2, a2_co2, a3_co2, a4_co2, a5_co2, &
+        a1_o2, a2_o2, a3_o2, a4_o2, a5_o2, &
+        htotal_in, &
+        htotal_scale_lo, &
+        htotal_scale_hi, &
+        sio2_surf, &
         alphabio, &
         abioa, &
         bbioa, &
         bbioh, &
         phykn, &
         phykf, &
+        phykminscale, &
+        phyallomexp, &
         phyminqc, &
         phymaxqc, &
         phytauqc, &
@@ -205,6 +216,7 @@ module generic_WOMBATlite
         phymaxqf, &
         phylmor, &
         phyqmor, &
+        phybiot, &
         alphabio_tri, &
         trikf, &
         trichlc, &
@@ -215,6 +227,7 @@ module generic_WOMBATlite
         zooFeassim, &
         fgutdiss, &
         zookz, &
+        zooo2efold, &
         zoogmax, &
         zooepsphy, &
         zooepsdet, &
@@ -223,44 +236,49 @@ module generic_WOMBATlite
         zprefdet, &
         zoolmor, &
         zooqmor, &
-        detlrem, &
-        bottom_thickness, &
-        detlrem_sed, &
+        detqrem, &
         wdetbio, &
         wdetmax, &
-        phybiot, &
+        wdetphyexp, &
+        wdetballast, &
+        wdetzscale, &
         wcaco3, &
         caco3lrem, &
-        caco3lrem_sed, &
-        omegamax_sed, &
         f_inorg, &
+        pic2pocmax, &
         disscal, &
         dissara, &
         dissdet, &
         ligW, &
         ligS, &
         dfefloor, &
-        detfesedfloor, &
-        ffeburymin, &
-        ffeburymax, &
         kscav_dfe, &
         kcoag_dfe, &
         kagg_col, &
         kagg_kcol, &
+        fecolminfrac, &
+        biodocbase, &
+        biodocscale, &
+        bottom_thickness, &
+        detlrem_sed, &
+        detfelrem_sed, &
+        caco3lrem_sed, &
+        omegamax_sed, &
+        caco3rem_sedexp, &
+        detsedimentmax, &
+        detfesedimentmax, &
+        detfesedfloor, &
+        caco3sedimentmax, &
+        fburymin, &
+        fburyscaler, &
+        fburykflux, &
+        ffeburymin, &
+        ffeburymax, &
         dt_npzd, &
         sal_global, &
         dic_global, &
         alk_global, &
-        no3_global, &
-        sio2_surf, &
-        htotal_scale_lo, &
-        htotal_scale_hi, &
-        htotal_in, &
-        Rho_0, &
-        a_0, a_1, a_2, a_3, a_4, a_5, &
-        b_0, b_1, b_2, b_3, c_0, &
-        a1_co2, a2_co2, a3_co2, a4_co2, a5_co2, &
-        a1_o2, a2_o2, a3_o2, a4_o2, a5_o2
+        no3_global
 
     character(len=fm_string_len) :: ice_restart_file
     character(len=fm_string_len) :: ocean_restart_file
@@ -297,9 +315,13 @@ module generic_WOMBATlite
         detfe_btm, &
         caco3_btm, &
         det_sed_remin, &
+        det_sed_aerob, &
         det_sed_denit, &
+        det_sed_burial, &
         detfe_sed_remin, &
+        detfe_sed_burial, &
         caco3_sed_remin, &
+        caco3_sed_burial, &
         fbury, &
         ffebury, &
         fdenit, &
@@ -340,9 +362,9 @@ module generic_WOMBATlite
         ligK, &
         fecol, &
         fescaven, &
-        fescadet, &
         fecoag2det, &
         fesources, &
+        fefloorsrc, &
         fesinks, &
         phy_feupreg, &
         phy_fedoreg, &
@@ -364,6 +386,7 @@ module generic_WOMBATlite
         zooegesdet, &
         reminr, &
         detremi, &
+        detferemi, &
         pic2poc, &
         dissratcal, &
         dissratara, &
@@ -435,9 +458,9 @@ module generic_WOMBATlite
         id_ligK = -1, &
         id_fecol = -1, &
         id_fescaven = -1, &
-        id_fescadet = -1, &
         id_fecoag2det = -1, &
         id_fesources = -1, &
+        id_fefloorsrc = -1, &
         id_fesinks = -1, &
         id_phy_feupreg = -1, &
         id_phy_fedoreg = -1, &
@@ -459,6 +482,7 @@ module generic_WOMBATlite
         id_zooegesdet = -1, &
         id_reminr = -1, &
         id_detremi = -1, &
+        id_detferemi = -1, &
         id_pic2poc = -1, &
         id_dissratcal = -1, &
         id_dissratara = -1, &
@@ -477,15 +501,19 @@ module generic_WOMBATlite
         id_tri_lpar = -1, &
         id_nitrfix = -1, &
         id_det_sed_remin = -1, &
+        id_det_sed_aerob = -1, &
         id_det_sed_denit = -1, &
         id_det_sed_depst = -1, &
+        id_det_sed_burial = -1, &
         id_fbury = -1, &
         id_ffebury = -1, &
         id_fdenit = -1, &
         id_detfe_sed_remin = -1, &
         id_detfe_sed_depst = -1, &
+        id_detfe_sed_burial = -1, &
         id_caco3_sed_remin = -1, &
         id_caco3_sed_depst = -1, &
+        id_caco3_sed_burial = -1, &
         id_zeuphot = -1, &
         id_seddep = -1, &
         id_sedmask = -1, &
@@ -826,8 +854,14 @@ module generic_WOMBATlite
 
     vardesc_temp = vardesc( &
         'det_sed_remin', 'Rate of remineralisation of detritus in accumulated sediment', &
-        'h', '1', 's', 'mol/m^2/s', 'f')
+        'h', '1', 's', 'molC/m^2/s', 'f')
     wombat%id_det_sed_remin = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
+        'det_sed_aerob', 'Rate of oxic remineralisation of detritus in accumulated sediment', &
+        'h', '1', 's', 'molC/m^2/s', 'f')
+    wombat%id_det_sed_aerob = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
@@ -840,6 +874,12 @@ module generic_WOMBATlite
         'det_sed_depst', 'Rate of deposition of detritus to sediment at base of water column', &
         'h', '1', 's', 'mol/m^2/s', 'f')
     wombat%id_det_sed_depst = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
+        'det_sed_burial', 'Rate of burial of detritus within sediment at base of water column', &
+        'h', '1', 's', 'mol/m^2/s', 'f')
+    wombat%id_det_sed_burial = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
@@ -873,6 +913,12 @@ module generic_WOMBATlite
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
+        'detfe_sed_burial', 'Rate of burial of detrital iron within sediment at base of water column', &
+        'h', '1', 's', 'molFe/m^2/s', 'f')
+    wombat%id_detfe_sed_burial = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
         'caco3_sed_remin', 'Rate of remineralisation of CaCO3 in accumulated sediment', &
         'h', '1', 's', 'mol/m^2/s', 'f')
     wombat%id_caco3_sed_remin = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
@@ -882,6 +928,12 @@ module generic_WOMBATlite
         'caco3_sed_depst', 'Rate of deposition of CaCO3 to sediment at base of water column', &
         'h', '1', 's', 'mol/m^2/s', 'f')
     wombat%id_caco3_sed_depst = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
+        'caco3_sed_burial', 'Rate of burial of CaCO3 within sediment at base of water column', &
+        'h', '1', 's', 'mol/m^2/s', 'f')
+    wombat%id_caco3_sed_burial = register_diag_field(package_name, vardesc_temp%name, axes(1:2), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
@@ -960,7 +1012,7 @@ module generic_WOMBATlite
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'feIII', 'free iron (Fe3+)', 'h', 'L', 's', 'mol/kg', 'f')
+        'feIII', 'free iron (Fe3+)', 'h', 'L', 's', 'molFe/kg', 'f')
     wombat%id_feIII = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
@@ -970,37 +1022,37 @@ module generic_WOMBATlite
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'felig', 'ligand-bound dissolved iron', 'h', 'L', 's', 'mol/kg', 'f')
+        'felig', 'ligand-bound dissolved iron', 'h', 'L', 's', 'molFe/kg', 'f')
     wombat%id_felig = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'fecol', 'Colloidal dissolved iron', 'h', 'L', 's', 'mol/kg', 'f')
+        'fecol', 'Colloidal dissolved iron', 'h', 'L', 's', 'molFe/kg', 'f')
     wombat%id_fecol = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'fescaven', 'Scavenging of free Fe onto detritus (organic + inorganic)', 'h', 'L', 's', 'mol/kg/s', 'f')
+        'fescaven', 'Scavenging of free Fe onto detritus (organic + inorganic)', 'h', 'L', 's', 'molFe/kg/s', 'f')
     wombat%id_fescaven = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'fescadet', 'Scavenging of free Fe onto organic detritus', 'h', 'L', 's', 'mol/kg/s', 'f')
-    wombat%id_fescadet = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
-        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
-
-    vardesc_temp = vardesc( &
-        'fecoag2det', 'Coagulation of colloidal dFe onto detritus', 'h', 'L', 's', 'mol/kg/s', 'f')
+        'fecoag2det', 'Coagulation of colloidal dFe onto detritus', 'h', 'L', 's', 'molFe/kg/s', 'f')
     wombat%id_fecoag2det = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'fesources', 'Total source of dFe in water column', 'h', 'L', 's', 'mol/kg/s', 'f')
+        'fesources', 'Total source of dFe in water column', 'h', 'L', 's', 'molFe/kg/s', 'f')
     wombat%id_fesources = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'fesinks', 'Total sink of dFe in water column', 'h', 'L', 's', 'mol/kg/s', 'f')
+        'fefloorsrc', 'Source of dFe from the imposed dFe floor', 'h', 'L', 's', 'molFe/kg/s', 'f')
+    wombat%id_fefloorsrc = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
+        'fesinks', 'Total sink of dFe in water column', 'h', 'L', 's', 'molFe/kg/s', 'f')
     wombat%id_fesinks = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
@@ -1095,13 +1147,18 @@ module generic_WOMBATlite
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
-        'reminr', 'Rate of remineralisation', 'h', 'L', 's', '/s', 'f')
+        'reminr', 'Rate of remineralisation', 'h', 'L', 's', '(mmolC/m3)-1/s', 'f')
     wombat%id_reminr = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
         'detremi', 'Remineralisation of detritus', 'h', 'L', 's', 'molC/kg/s', 'f')
     wombat%id_detremi = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
+        init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
+
+    vardesc_temp = vardesc( &
+        'detferemi', 'Remineralisation of detrital iron', 'h', 'L', 's', 'molFe/kg/s', 'f')
+    wombat%id_detferemi = register_diag_field(package_name, vardesc_temp%name, axes(1:3), &
         init_time, vardesc_temp%longname, vardesc_temp%units, missing_value=missing_value1)
 
     vardesc_temp = vardesc( &
@@ -1304,6 +1361,9 @@ module generic_WOMBATlite
     ! internally to account for the different units carried in this generic
     ! version of WOMBATlite.
 
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~ Phytoplankton ~~~~~~~~~~~~~~~~~~~~~~~!
+
     ! Initial slope of P-I curve [mol C (mol Chl)-1 (W m-2)-1]
     !-----------------------------------------------------------------------
     ! Values of chlorophyll-specific P-I slopes in units of mg C (mg Chl)-1
@@ -1336,6 +1396,15 @@ module generic_WOMBATlite
     ! Phytoplankton half saturation constant for iron uptake [umolFe/m3]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('phykf', wombat%phykf, 1.0)
+
+    ! Phytoplankton half saturation minimum scaler [dimensionless]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('phykminscale', wombat%phykminscale, 0.1)
+
+    ! Phytoplankton allometric exponent for half-saturation coefficient
+    !  Wickman et al. (2024) suggests 0.37
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('phyallomexp', wombat%phyallomexp, 0.37)
 
     ! Phytoplankton minimum quota of chlorophyll to carbon [mg/mg]
     !-----------------------------------------------------------------------
@@ -1385,6 +1454,9 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------
     call g_tracer_add_param('trin2c', wombat%trin2c, 50.0/300.0)
 
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~ Zooplankton ~~~~~~~~~~~~~~~~~~~~~~~~!
+
     ! Zooplankton ingestion efficiency of prey carbon (the rest is egested) [1]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('zooCingest', wombat%zooCingest, 0.86)
@@ -1408,6 +1480,10 @@ module generic_WOMBATlite
     ! Zooplankton half saturation coefficient for linear mortality
     !-----------------------------------------------------------------------
     call g_tracer_add_param('zookz', wombat%zookz, 0.25)
+
+    ! Zooplankton reduced grazing efficiency at low oxygen concentrations [mmol O2/m3]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('zooo2efold', wombat%zooo2efold, 10.0)
 
     ! Zooplankton maximum grazing rate constant [1/s]
     !-----------------------------------------------------------------------
@@ -1448,13 +1524,16 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------
     call g_tracer_add_param('zooqmor', wombat%zooqmor, 0.8/86400.0)
 
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~ Detritus ~~~~~~~~~~~~~~~~~~~~~~~~~!
+
     ! Detritus remineralisation rate constant [(mmol C m-3)-1 s-1]
     !-----------------------------------------------------------------------
     ! Given a quadratic density-dependency of remineralisation of organic
-    ! matter concentration, with a detlrem equal to 10-5 per second,
+    ! matter concentration, with a detqrem equal to 10-5 per second,
     ! a 50% fraction (f) would be remineralised in 11 days.
     ! -ln(f) / k, where k = reminr*[det]**2
-    call g_tracer_add_param('detlrem', wombat%detlrem, 0.3/86400.0)
+    call g_tracer_add_param('detqrem', wombat%detqrem, 0.3/86400.0)
 
     ! Base detritus sinking rate coefficient [m/s]
     !-----------------------------------------------------------------------
@@ -1464,36 +1543,34 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------
     call g_tracer_add_param('wdetmax', wombat%wdetmax, 42.0/86400.0)
 
+    ! Detritus sinking rate allometric exponent dependence on phytoplankton biomass [1]
+    ! - Note that this should always be < 1.0
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('wdetphyexp', wombat%wdetphyexp, 0.21)
+
+    ! Detritus sinking rate acceleration due to ballasting of CaCO3 [m/s]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('wdetballast', wombat%wdetballast, 10.0/86400.0)
+
+    ! Depth at which detrital sinking rate reaches its maximum [m]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('wdetzscale', wombat%wdetzscale, 5000.0)
+
     ! Base CaCO3 sinking rate coefficient [m/s]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('wcaco3', wombat%wcaco3, 12.5/86400.0)
-
-    ! Bottom thickness [m]
-    !-----------------------------------------------------------------------
-    ! Thickness over which tracer values are integrated to define the bottom layer
-    call g_tracer_add_param('bottom_thickness', wombat%bottom_thickness, 0.1)
-
-    ! Detritus remineralisation rate constant in sediments [1/s]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('detlrem_sed', wombat%detlrem_sed, 0.01/86400.0)
 
     ! CaCO3 remineralisation rate constant [1/s]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('caco3lrem', wombat%caco3lrem, 0.01/86400.0)
 
-    ! CaCO3 remineralization rate constant in sediments [1/s]
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('caco3lrem_sed', wombat%caco3lrem_sed, 0.01/86400.0)
-
-    ! Ceiling of omega in the sediments (controls rate of CaCO3 dissolution) [0-1]
-    ! - if == 1.0, then there may be at minimum no dissolution of CaCO3
-    ! - if < 1.0, then there is always some dissolution of CaCO3
-    !-----------------------------------------------------------------------
-    call g_tracer_add_param('omegamax_sed', wombat%omegamax_sed, 0.8)
-
     ! CaCO3 inorganic fraction [1]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('f_inorg', wombat%f_inorg, 0.045)
+
+    ! Maximum fraction of PIC to POC during production of CaCO3 [molC/molC]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('pic2pocmax', wombat%pic2pocmax, 0.3)
 
     ! CaCO3 dissolution factor due to calcite undersaturation (s-1)
     !-----------------------------------------------------------------------
@@ -1508,6 +1585,9 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------
     call g_tracer_add_param('dissdet', wombat%dissdet, 0.200)
 
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Iron ~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+
     ! Background concentration of weak iron-binding ligand [umol/m3]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('ligW', wombat%ligW, 1.7)
@@ -1520,19 +1600,6 @@ module generic_WOMBATlite
     ! Worsford et al., 2014 Mar. Chem. says anywhere between 10 - 50 pM
     !-----------------------------------------------------------------------
     call g_tracer_add_param('dfefloor', wombat%dfefloor, 0.05)
-
-    ! Set floor on the detrital iron sediment reservoir [umol/m2] in shallow (<=200m) columns.
-    ! This replaces the previous approach (taken from WOMBAT legacy) of setting the bottom cell
-    ! dFe concentration to 1 nM, which led to sharp gradients and associated issues.
-    call g_tracer_add_param('detfesedfloor', wombat%detfesedfloor, 30.0)
-
-    ! Set minimum fraction of detrital iron that is buried in the sediments.
-    ! Recommend between 0.40 and 0.60 to prevent unrealistic accumulation or depletion.
-    call g_tracer_add_param('ffeburymin', wombat%ffeburymin, 0.50)
-
-    ! Set maximum fraction of detrital iron that is buried in the sediments.
-    ! Recommend between 0.70 and 0.90 to prevent unrealistic accumulation or depletion.
-    call g_tracer_add_param('ffeburymax', wombat%ffeburymax, 0.90)
 
     ! Scavenging of Fe` onto biogenic particles [(mmol/m3)-1 s-1]
     !-----------------------------------------------------------------------
@@ -1564,6 +1631,95 @@ module generic_WOMBATlite
     ! Half-saturation coefficient modulating aggregation of colloidal iron [umolFe/m3]
     !-----------------------------------------------------------------------
     call g_tracer_add_param('kagg_kcol', wombat%kagg_kcol, 2.0)
+
+    ! Minimum fraction of dissolved iron apportioned to colloidal iron [1]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('fecolminfrac', wombat%fecolminfrac, 0.1)
+
+    ! Base concentration of DOC in the ocean [mmolC/m3]
+    call g_tracer_add_param('biodocbase', wombat%biodocbase, 40.0)
+
+    ! Additional concentration of DOC in the ocean scaled against nitrogen limitation [mmolC/m3]
+    call g_tracer_add_param('biodocscale', wombat%biodocscale, 40.0)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~ Sediments ~~~~~~~~~~~~~~~~~~~~~~~~~!
+
+    ! Bottom thickness [m]
+    !-----------------------------------------------------------------------
+    ! Thickness over which tracer values are integrated to define the bottom layer
+    ! - this parameter controls the degree of DIC enrichment within sediment porewaters
+    ! - Lower numbers enrich porewaters. We chose 1 m combined with 1.0 detsedimentmax to
+    !   achieve a maximum enrichment of 1000 mmol/m3 over bottom DIC concentrations.
+    call g_tracer_add_param('bottom_thickness', wombat%bottom_thickness, 1.0)
+
+    ! Detritus remineralisation rate constant in sediments [1/s]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detlrem_sed', wombat%detlrem_sed, 0.00025/86400.0)
+
+    ! Detrital iron remineralisation rate constant in sediments [1/s]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detfelrem_sed', wombat%detfelrem_sed, 0.005/86400.0)
+
+    ! CaCO3 remineralization rate constant in sediments [1/s]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('caco3lrem_sed', wombat%caco3lrem_sed, 0.00025/86400.0)
+
+    ! Ceiling of omega in the sediments (controls rate of CaCO3 dissolution) [0-1]
+    ! - if == 1.0, then there may be at minimum no dissolution of CaCO3
+    ! - if < 1.0, then there is always some dissolution of CaCO3
+    ! - at 0.9, 2ºC and caco3lrem_sed = 0.001/86400.0, the e-folding timescale for
+    !   dissolution of sedimentary CaCO3 is ~75,000 years.
+    ! - at 0.8, 2ºC and caco3lrem_sed = 0.001/86400.0, the e-folding timescale for
+    !   dissolution of sedimentary CaCO3 is ~3,300 years.
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('omegamax_sed', wombat%omegamax_sed, 0.9)
+
+    ! Exponent for CaCO3 dissolution due to undersaturation in sediments [1]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('caco3rem_sedexp', wombat%caco3rem_sedexp, 4.5)
+
+    ! Maximum fraction of detrital carbon that can be present in the active sediment pool [mol/m2]
+    ! - This parameter is extremely important for controlling long-term behaviour of deep ocean
+    !   carbon, oxygen, nitrate, etc.
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detsedimentmax', wombat%detsedimentmax, 1.0)
+
+    ! Maximum fraction of detrital iron that can be present in the active sediment pool [mol/m2]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('detfesedimentmax', wombat%detfesedimentmax, 100.0e-6)
+
+    ! Set floor on the detrital iron sediment reservoir [umol/m2] in shallow (<=200m) columns.
+    ! This replaces the previous approach (taken from WOMBAT legacy) of setting the bottom cell
+    ! dFe concentration to 1 nM, which led to sharp gradients and associated issues.
+    call g_tracer_add_param('detfesedfloor', wombat%detfesedfloor, 60.0)
+
+    ! Maximum fraction of detrital carbon that can be present in the active sediment pool [mol/m2]
+    !-----------------------------------------------------------------------
+    call g_tracer_add_param('caco3sedimentmax', wombat%caco3sedimentmax, 2.0)
+
+    ! Set minimum fraction of detrital carbon that is buried in the sediments.
+    ! Recommend between 0.01 and 0.2 to prevent unrealistic accumulation in sediments.
+    call g_tracer_add_param('fburymin', wombat%fburymin, 0.05)
+
+    ! Set scaler on the fraction of detrital carbon that is buried in the sediments.
+    ! Dunne et al., 2007 set this at 0.53, but we set at 0.7 to reduce accumulation.
+    call g_tracer_add_param('fburyscaler', wombat%fburyscaler, 0.70)
+
+    ! Set the half-saturation constant for the burial of detrital carbon.
+    ! This parameter controls the sensitivity of the burial rate to the organic carbon concentration.
+    call g_tracer_add_param('fburykflux', wombat%fburykflux, 5.0)
+
+    ! Set minimum fraction of detrital iron that is buried in the sediments.
+    ! Recommend between 0.40 and 0.60 to prevent unrealistic accumulation or depletion.
+    call g_tracer_add_param('ffeburymin', wombat%ffeburymin, 0.50)
+
+    ! Set maximum fraction of detrital iron that is buried in the sediments.
+    ! Recommend between 0.70 and 0.90 to prevent unrealistic accumulation or depletion.
+    call g_tracer_add_param('ffeburymax', wombat%ffeburymax, 0.90)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~ Other ~~~~~~~~~~~~~~~~~~~~~~~~~~~!
 
     ! Nested timestep for the ecosystem model [s]
     !-----------------------------------------------------------------------
@@ -1969,7 +2125,8 @@ module generic_WOMBATlite
         do j = jsc, jec
           if (grid_kmt(i,j) > 0) then
             orgflux = wombat%det_btm(i,j) / dt * 86400.0 * 1e3 ! mmol C m-2 day-1
-            wombat%fbury(i,j) = max(0.0, 0.013 + 0.53 * (orgflux / (7.0 + orgflux))**2.0)  ! Eq. 3 Dunne et al. 2007
+            wombat%fbury(i,j) = max(0.0, min(1.0, wombat%fburymin &
+                              + wombat%fburyscaler * (orgflux / (wombat%fburykflux + orgflux))**2.0 ) )  ! Eq. 3 Dunne et al. 2007
             boto2 = wombat%sedo2(i,j) / mmol_m3_to_mol_kg
             wombat%ffebury(i,j) = wombat%ffeburymin + (wombat%ffeburymax - wombat%ffeburymin) &
                                   * (1.0 - tanh(orgflux / max(epsi, boto2))) ! Dale et al., 2015
@@ -1989,6 +2146,27 @@ module generic_WOMBATlite
     call g_tracer_get_pointer(tracer_list, 'caco3_sediment', 'field', wombat%p_caco3_sediment)
     wombat%p_caco3_sediment(:,:,1) =  wombat%p_caco3_sediment(:,:,1) + wombat%caco3_btm(:,:) * (1.0-wombat%fbury(:,:)) ! [mol/m2]
     call g_tracer_set_values(tracer_list, 'caco3', 'btm_reservoir', 0.0)
+
+    if (do_burial) then
+      ! Recalculate burial rate given fraction burial (fbury) plus whatever exceeds the cap in total sediment detritus
+      wombat%det_sed_burial(:,:) = (wombat%det_btm(:,:) * wombat%fbury(:,:) &
+                                 + max(0.0, wombat%p_det_sediment(:,:,1) - wombat%detsedimentmax)) / dt
+      wombat%detfe_sed_burial(:,:) = (wombat%detfe_btm(:,:) * wombat%ffebury(:,:) &
+                                   + max(0.0, wombat%p_detfe_sediment(:,:,1) - wombat%detfesedimentmax)) / dt
+      wombat%caco3_sed_burial(:,:) = (wombat%caco3_btm(:,:) * wombat%fbury(:,:) &
+                                   + max(0.0, wombat%p_caco3_sediment(:,:,1) - wombat%caco3sedimentmax)) / dt
+      ! Cap (i.e., bury permanently) any organic detritus and CaCO3 greater than a threshold concentration.
+      ! This avoids an unrealistic accumulation of material that exchanges with the overlying water column.
+      wombat%p_det_sediment(:,:,1) = min(wombat%p_det_sediment(:,:,1), wombat%detsedimentmax)
+      wombat%p_detfe_sediment(:,:,1) = min(wombat%p_detfe_sediment(:,:,1), wombat%detfesedimentmax)
+      wombat%p_caco3_sediment(:,:,1) = min(wombat%p_caco3_sediment(:,:,1), wombat%caco3sedimentmax)
+    else
+      wombat%det_sed_burial(:,:) = 0.0
+      wombat%detfe_sed_burial(:,:) = wombat%detfe_btm(:,:) * wombat%ffebury(:,:) / dt
+      wombat%caco3_sed_burial(:,:) = 0.0
+    endif
+
+
 
     ! Send diagnostics
     !-----------------------------------------------------------------------
@@ -2010,6 +2188,18 @@ module generic_WOMBATlite
 
     if (wombat%id_ffebury > 0) &
       used = g_send_data(wombat%id_ffebury, wombat%ffebury, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
+    if (wombat%id_det_sed_burial > 0) &
+      used = g_send_data(wombat%id_det_sed_burial, wombat%det_sed_burial, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
+    if (wombat%id_detfe_sed_burial > 0) &
+      used = g_send_data(wombat%id_detfe_sed_burial, wombat%detfe_sed_burial, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
+    if (wombat%id_caco3_sed_burial > 0) &
+      used = g_send_data(wombat%id_caco3_sed_burial, wombat%caco3_sed_burial, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
   end subroutine generic_WOMBATlite_update_from_bottom
@@ -2102,6 +2292,23 @@ module generic_WOMBATlite
     integer                                 :: ts_npzd ! number of time steps within NPZD model
     real                                    :: dtsb ! number of seconds per NPZD timestep
     real                                    :: rdtts ! 1 / dt
+    real                                    :: now_phy_mu, now_pchl_mu, now_phy_dfeupt
+    real                                    :: now_phy_kni, now_phy_kfe
+    real                                    :: now_phy_lpar, now_phy_lnit, now_phy_lfer
+    real                                    :: now_tri_mumax, now_tri_lpar, now_tri_lfer, now_nitrfix
+    real                                    :: now_feIII, now_felig, now_ligK, now_fecol
+    real                                    :: now_fescaven, now_fecoag2det
+    real                                    :: now_phy_feupreg, now_phy_fedoreg
+    real                                    :: now_phygrow, now_phymorl, now_phymorq
+    real                                    :: now_zooeps, now_zooprefphy, now_zooprefdet
+    real                                    :: now_zoograzphy, now_zoograzdet
+    real                                    :: now_zoomorl, now_zoomorq
+    real                                    :: now_zooexcrphy, now_zooexcrdet
+    real                                    :: now_zooassiphy, now_zooassidet
+    real                                    :: now_zooegesphy, now_zooegesdet
+    real                                    :: now_reminr, now_detremi, now_detferemi
+    real                                    :: now_pic2poc, now_dissratcal, now_dissratara, now_dissratpoc
+    real                                    :: now_zoodiss, now_caldiss, now_aradiss, now_pocdiss
     real, dimension(nbands)                 :: sw_pen
     real                                    :: swpar
     real                                    :: g_zoo, wzphy, wzdet, Xzoo, I_Xzoo
@@ -2130,10 +2337,10 @@ module generic_WOMBATlite
     real                                    :: biof, biodoc
     real                                    :: phy_Fe2C, zoo_Fe2C, det_Fe2C
     real                                    :: phy_minqfe, phy_maxqfe
-    real                                    :: zoo_slmor, o2lim
+    real                                    :: zoo_slmor, o2lim, no3lim
     real                                    :: hco3, ddic, do2_sink
     real                                    :: dzt_bot, dzt_bot_os
-    real, dimension(:,:,:,:), allocatable   :: n_pools, c_pools, fe_pools
+    real, dimension(2)                      :: n_pools, c_pools, fe_pools
     logical                                 :: used
 
     character(len=fm_string_len), parameter :: sub_name = 'generic_WOMBATlite_update_from_source'
@@ -2332,8 +2539,8 @@ module generic_WOMBATlite
     wombat%felig(:,:,:) = 0.0
     wombat%fecol(:,:,:) = 0.0
     wombat%fescaven(:,:,:) = 0.0
-    wombat%fescadet(:,:,:) = 0.0
     wombat%fesources(:,:,:) = 0.0
+    wombat%fefloorsrc(:,:,:) = 0.0
     wombat%fesinks(:,:,:) = 0.0
     wombat%fecoag2det(:,:,:) = 0.0
     wombat%phy_feupreg(:,:,:) = 0.0
@@ -2356,6 +2563,7 @@ module generic_WOMBATlite
     wombat%zooegesdet(:,:,:) = 0.0
     wombat%reminr(:,:,:) = 0.0
     wombat%detremi(:,:,:) = 0.0
+    wombat%detferemi(:,:,:) = 0.0
     wombat%pic2poc(:,:,:) = 0.0
     wombat%dissratcal(:,:,:) = 0.0
     wombat%dissratara(:,:,:) = 0.0
@@ -2392,9 +2600,6 @@ module generic_WOMBATlite
     allocate(ek_bgr(nk,3)); ek_bgr(:,:)=0.0
     allocate(par_bgr_mid(nk,3)); par_bgr_mid(:,:)=0.0
     allocate(par_bgr_top(nk,3)); par_bgr_top(:,:)=0.0
-    allocate(n_pools(isc:iec,jsc:jec,nk,2)); n_pools(:,:,:,:)=0.0
-    allocate(c_pools(isc:iec,jsc:jec,nk,2)); c_pools(:,:,:,:)=0.0
-    allocate(fe_pools(isc:iec,jsc:jec,nk,2)); fe_pools(:,:,:,:)=0.0
 
     ! Set the maximum index for euphotic depth
     ! dts: in WOMBAT v3, kmeuph and k100 are integers but here they are arrays since zw
@@ -2580,18 +2785,17 @@ module generic_WOMBATlite
 
     enddo; enddo
 
-    ! Arrays for assessing conservation of mass within ecosystem component
-    n_pools(:,:,:,:) = 0.0
-    c_pools(:,:,:,:) = 0.0
-    fe_pools(:,:,:,:) = 0.0
-
     do tn = 1,ts_npzd  !{
 
-      n_pools(:,:,:,1) = n_pools(:,:,:,2)
-      c_pools(:,:,:,1) = c_pools(:,:,:,2)
-      fe_pools(:,:,:,1) = fe_pools(:,:,:,2)
-
       do k = 1,nk; do j = jsc,jec; do i = isc,iec;
+
+      ! Save unfloored inventories before each biological substep.
+      n_pools(1) = wombat%p_no3(i,j,k,tau) + ( wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
+                 + wombat%p_zoo(i,j,k,tau)) * 16/122.0
+      c_pools(1) = wombat%p_dic(i,j,k,tau) + wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
+                 + wombat%p_zoo(i,j,k,tau) + wombat%p_caco3(i,j,k,tau)
+      fe_pools(1) = wombat%p_fe(i,j,k,tau) + wombat%p_phyfe(i,j,k,tau) + wombat%p_detfe(i,j,k,tau) &
+                  + wombat%p_zoofe(i,j,k,tau)
 
       ! Initialise some floored values and ratios (put into nicer units than mol/kg)
       ! Loss/source coefficients are calculated using the floored values but are applied to the
@@ -2640,15 +2844,17 @@ module generic_WOMBATlite
       ! 1. Allometric scaling of 0.37 (Wickman et al., 2024; Science)
       ! 2. Apply variable K to set limitation term
 
-      wombat%phy_kni(i,j,k) = wombat%phykn * max(0.1, max(0.0, (phy_mmolm3-wombat%phybiot))**0.37)
-      wombat%phy_kfe(i,j,k) = wombat%phykf * max(0.1, max(0.0, (phy_mmolm3-wombat%phybiot))**0.37)
+      now_phy_kni = wombat%phykn * max(wombat%phykminscale, &
+                                             max(0.0, (phy_mmolm3-wombat%phybiot))**(wombat%phyallomexp))
+      now_phy_kfe = wombat%phykf * max(wombat%phykminscale, &
+                                             max(0.0, (phy_mmolm3-wombat%phybiot))**(wombat%phyallomexp))
       ! Nitrogen limitation (currently Michaelis-Menten term)
-      wombat%phy_lnit(i,j,k) = no3_mmolm3 / (no3_mmolm3 + wombat%phy_kni(i,j,k) + epsi)
+      now_phy_lnit = no3_mmolm3 / (no3_mmolm3 + now_phy_kni + epsi)
       ! Iron limitation (Quota model, constants from Flynn & Hipkin 1999)
       phy_minqfe = 0.00167 / 55.85 * max(wombat%phyminqc, phy_chlc)*12 + &
-                   1.21e-5 * 14.0 / 55.85 / 7.625 * 0.5 * 1.5 * wombat%phy_lnit(i,j,k) + &
-                   1.15e-4 * 14.0 / 55.85 / 7.625 * 0.5 * wombat%phy_lnit(i,j,k)
-      wombat%phy_lfer(i,j,k) = min(1.0, max(0.0, (phy_Fe2C - phy_minqfe) / wombat%phyoptqf ))
+                   1.21e-5 * 14.0 / 55.85 / 7.625 * 0.5 * 1.5 * now_phy_lnit + &
+                   1.15e-4 * 14.0 / 55.85 / 7.625 * 0.5 * now_phy_lnit
+      now_phy_lfer = min(1.0, max(0.0, (phy_Fe2C - phy_minqfe) / wombat%phyoptqf ))
 
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
@@ -2662,8 +2868,8 @@ module generic_WOMBATlite
       fbc = wombat%bbioh ** (Temp(i,j,k))
 
       ! Variable rates of remineralisation
-      o2lim = max(0.0, min(1.0, 1.0 - exp(-o2_mmolm3)))
-      wombat%reminr(i,j,k) = wombat%detlrem * fbc * o2lim
+      o2lim = 1.0 - exp(-max(0.0, o2_mmolm3))
+      now_reminr = wombat%detqrem * fbc * o2lim
 
 
       !-----------------------------------------------------------------------!
@@ -2678,7 +2884,7 @@ module generic_WOMBATlite
       ! 2. Light limitation
 
       phy_pisl  = max(phy_chlc, wombat%phyminqc) * wombat%alphabio
-      wombat%phy_lpar(i,j,k) = (1. - exp(-phy_pisl * wombat%radbio(i,j,k)))
+      now_phy_lpar = (1. - exp(-phy_pisl * wombat%radbio(i,j,k)))
 
 
       !-----------------------------------------------------------------------!
@@ -2691,13 +2897,13 @@ module generic_WOMBATlite
 
       ! 1. Apply light and nutrient limitations to maximum growth rate
 
-      wombat%phy_mu(i,j,k) = wombat%phy_mumax(i,j,k) * wombat%phy_lpar(i,j,k) * &
-                             min(wombat%phy_lnit(i,j,k), wombat%phy_lfer(i,j,k))
+      now_phy_mu = wombat%phy_mumax(i,j,k) * now_phy_lpar * &
+                             min(now_phy_lnit, now_phy_lfer)
 
       if (wombat%p_no3(i,j,k,tau) > epsi) then
-        wombat%phygrow(i,j,k) = wombat%phy_mu(i,j,k) * phy_p ! [molC/kg/s]
+        now_phygrow = now_phy_mu * phy_p ! [molC/kg/s]
       else
-        wombat%phygrow(i,j,k) = 0.0
+        now_phygrow = 0.0
       endif
 
 
@@ -2716,7 +2922,7 @@ module generic_WOMBATlite
       theta_opt = wombat%phymaxqc / (1.0 + &
                   ( wombat%alphabio * wombat%radmld(i,j,k) * wombat%phymaxqc ) &
                  /( epsi + 2.0 * wombat%phy_mumax(i,j,k) * 86400.0 &
-                    * max(0.01, min(wombat%phy_lnit(i,j,k), wombat%phy_lfer(i,j,k))) ) )
+                    * max(0.01, min(now_phy_lnit, now_phy_lfer)) ) )
 
       ! 2. Ensure that a minimum chl:c ratio must be maintained by the cell
       theta_opt = max(wombat%phyminqc, theta_opt)
@@ -2724,7 +2930,7 @@ module generic_WOMBATlite
       ! 3. Estimate the rate that chlorophyll is synthesized towards this optimal
       !    Rates of chlorophyll synthesis are not instantaneous, and take hours to days
       !    Here, we make chlorophyll synthesis respond on a timescale of phytauqc
-      wombat%pchl_mu(i,j,k) = wombat%phy_mu(i,j,k) * pchl_p &
+      now_pchl_mu = now_phy_mu * pchl_p &
                             + (theta_opt - phy_chlc) / wombat%phytauqc * phy_p
 
 
@@ -2742,22 +2948,22 @@ module generic_WOMBATlite
 
       phy_maxqfe = phy_mmolm3 * wombat%phymaxqf  !mmol Fe / m3
       if (phy_p > epsi) then
-        wombat%phy_feupreg(i,j,k) = (4.0 - 4.5 * wombat%phy_lfer(i,j,k) / &
-                                    (wombat%phy_lfer(i,j,k) + 0.5) )
-        wombat%phy_fedoreg(i,j,k) = max(0.0, (1.0 - phyfe_mmolm3/phy_maxqfe) / &
+        now_phy_feupreg = (4.0 - 4.5 * now_phy_lfer / &
+                                    (now_phy_lfer + 0.5) )
+        now_phy_fedoreg = max(0.0, (1.0 - phyfe_mmolm3/phy_maxqfe) / &
                                     abs(1.05 - phyfe_mmolm3/phy_maxqfe) )
       else
-        wombat%phy_feupreg(i,j,k) = 1.0
-        wombat%phy_fedoreg(i,j,k) = 1.0
+        now_phy_feupreg = 1.0
+        now_phy_fedoreg = 1.0
       endif
 
       ! wombat%phy_dfeupt is handled semi-implicitly. Calculate the semi-implicit rate
       ! constant to be applied in the application of the tracer tendencies (dissolved Fe
       ! equation). Note, only the numerator of the Monod term is treated implicitly
       k_dfeupt = wombat%phy_mumax(i,j,k) * phy_maxqfe * &
-                max(0.01, wombat%phy_lpar(i,j,k))**0.5 * &
-                wombat%phy_feupreg(i,j,k) * wombat%phy_fedoreg(i,j,k) * mmol_m3_to_mol_kg &
-                / ((fe_umolm3 + wombat%phy_kfe(i,j,k)) * umol_m3_to_mol_kg)
+                max(0.01, now_phy_lpar)**0.5 * &
+                now_phy_feupreg * now_phy_fedoreg * mmol_m3_to_mol_kg &
+                / ((fe_umolm3 + now_phy_kfe) * umol_m3_to_mol_kg)
 
 
       !-----------------------------------------------------------------------!
@@ -2790,9 +2996,9 @@ module generic_WOMBATlite
       ! Colloidal dFe is considered to be whatever exceeds the inorganic solubility
       ! ceiling, although there is always a hard lower limit of 10% of total dFe.
       if (do_colloidal_shunt) then
-        wombat%fecol(i,j,k) = max(0.1 * fe_umolm3, fe_umolm3 - fe3sol)
+        now_fecol = max(wombat%fecolminfrac * fe_umolm3, fe_umolm3 - fe3sol)
       else
-        wombat%fecol(i,j,k) = 0.0
+        now_fecol = 0.0
       endif
 
       ! Determine equilibriuim fractionation of the remaining dFe (non-colloidal)
@@ -2803,45 +3009,44 @@ module generic_WOMBATlite
       ! a 0.7 log10 unit decrease in K in high light. The pH and DOC dependency (3rd term)
       ! comes from Ye et al. (2020) and increases binding strength at lower pH and higher
       ! concentrations of DOC.
-      fe_sfe = max(0.0, fe_umolm3 - wombat%fecol(i,j,k))
-      biodoc = 40.0 + (1.0 - wombat%phy_lnit(i,j,k)) * 40.0 ! proxy of DOC (mmol/m3)
-      wombat%ligK(i,j,k) = 1e-9 * ( 10.0**( (17.27 - 1565.7 * I_ztemk ) &
+      fe_sfe = max(0.0, fe_umolm3 - now_fecol)
+      biodoc = wombat%biodocbase + (1.0 - now_phy_lnit) * wombat%biodocscale ! proxy of DOC (mmol/m3)
+      now_ligK = 1e-9 * ( 10.0**( (17.27 - 1565.7 * I_ztemk ) &
                                   - 0.7 * wombat%radbio(i,j,k) / (wombat%radbio(i,j,k) + 10.0) ) &
                                   + 10.0**( (-2e-4*biodoc + 0.034)*biodoc  - 1.67*(-log10(hp)) + 24.36 ) )
-      ligW_K = wombat%ligK(i,j,k) * 10.0**(-1.5) ! ligand binding constant for weak ligands (assumed to be -1.5 log10 units weaker)
+      ligW_K = now_ligK * 10.0**(-1.5) ! ligand binding constant for weak ligands (assumed to be -1.5 log10 units weaker)
       if (do_two_ligands) then
         ! Newton-Raphson to solve: x + K1*L1*x/(1+K1*x) + K2*L2*x/(1+K2*x) = fe_sfe
         ! Initial guess is the max of two limiting-case approximations:
         !   - low-Fe (ligand-unsaturated, K*x<<1): x ~ fe_sfe / (1 + K1*L1 + K2*L2)
         !   - high-Fe (ligand-saturated, K*x>>1): x ~ fe_sfe - L1 - L2
         ! Both underestimate x*, so max() picks whichever regime applies.
-        fe3 = max( fe_sfe / (1.0 + wombat%ligK(i,j,k)*wombat%ligS + ligW_K*wombat%ligW + epsi), &
+        fe3 = max( fe_sfe / (1.0 + now_ligK*wombat%ligS + ligW_K*wombat%ligW + epsi), &
                     fe_sfe - wombat%ligS - wombat%ligW )
         fe3 = max(0.0, min(fe3, fe_sfe))
         do iter = 1, 8
-          inv1 = 1.0 / (1.0 + wombat%ligK(i,j,k) * fe3) ! 1/(1 + K1*x)
+          inv1 = 1.0 / (1.0 + now_ligK * fe3) ! 1/(1 + K1*x)
           inv2 = 1.0 / (1.0 + ligW_K * fe3)               ! 1/(1 + K2*x)
-          FeL1_mid = wombat%ligK(i,j,k) * wombat%ligS * fe3 * inv1
+          FeL1_mid = now_ligK * wombat%ligS * fe3 * inv1
           FeL2_mid = ligW_K * wombat%ligW * fe3 * inv2
           zval = fe3 + FeL1_mid + FeL2_mid - fe_sfe       ! f(x)
           fe3 = fe3 - zval / &                            ! x - f(x)/f'(x)
-              (1.0 + wombat%ligK(i,j,k)*wombat%ligS*inv1*inv1 + ligW_K*wombat%ligW*inv2*inv2)
+              (1.0 + now_ligK*wombat%ligS*inv1*inv1 + ligW_K*wombat%ligW*inv2*inv2)
           fe3 = max(0.0, min(fe3, fe_sfe))
         enddo
-        wombat%feIII(i,j,k) = fe3
+        now_feIII = fe3
       else
-        wombat%ligK(i,j,k) = (wombat%ligK(i,j,k)*wombat%ligS + ligW_K*wombat%ligW) / (wombat%ligS + wombat%ligW)
-        zval = 1.0 + (wombat%ligS + wombat%ligW) * wombat%ligK(i,j,k) - fe_sfe * wombat%ligK(i,j,k)
-        wombat%feIII(i,j,k) = ( -zval + SQRT( zval*zval + 4.0*wombat%ligK(i,j,k)*fe_sfe ) ) &
-                              / ( 2.*wombat%ligK(i,j,k) + epsi )
-        wombat%feIII(i,j,k) = max(0.0, min(wombat%feIII(i,j,k), fe_sfe) )
+        now_ligK = (now_ligK*wombat%ligS + ligW_K*wombat%ligW) / (wombat%ligS + wombat%ligW)
+        zval = 1.0 + (wombat%ligS + wombat%ligW) * now_ligK - fe_sfe * now_ligK
+        now_feIII = ( -zval + SQRT( zval*zval + 4.0*now_ligK*fe_sfe ) ) &
+                              / ( 2.*now_ligK + epsi )
+        now_feIII = max(0.0, min(now_feIII, fe_sfe) )
       endif
-      wombat%felig(i,j,k) = max(0.0, fe_sfe - wombat%feIII(i,j,k))
+      now_felig = max(0.0, fe_sfe - now_feIII)
 
       ! Scavenging of Fe` onto biogenic particles
       partic = (det_mmolm3*2 + caco3_mmolm3*8.3)
-      wombat%fescaven(i,j,k) = wombat%feIII(i,j,k) * (1e-7/86400.0 + wombat%kscav_dfe * partic)
-      wombat%fescadet(i,j,k) = wombat%fescaven(i,j,k) * det_mmolm3*2 / (partic+epsi)
+      now_fescaven = now_feIII * (1e-7/86400.0 + wombat%kscav_dfe * partic)
 
       ! Coagulation of colloidal Fe (umol/m3) to form sinking particles (mmol/m3)
       ! Following Tagliabue et al. (2023), make coagulation rate dependent on DOC and Phytoplankton biomass
@@ -2851,11 +3056,11 @@ module generic_WOMBATlite
       if (wombat%zw(i,j,k)<=hblt_depth(i,j)) then
         zval = (      (12.*biof*biodoc + 9.05*det_mmolm3) &
                 + 2.49*det_mmolm3 + 127.8*biof*biodoc + 725.7*det_mmolm3 )*wombat%kcoag_dfe &
-               + wombat%kagg_col * wombat%fecol(i,j,k)**4 / (wombat%fecol(i,j,k)**4 + wombat%kagg_kcol**4)
+               + wombat%kagg_col * now_fecol**4 / (now_fecol**4 + wombat%kagg_kcol**4)
       else
         zval = ( 0.01 * (12.*biof*biodoc + 9.05*det_mmolm3) &
                 + 2.49*det_mmolm3 + 127.8*biof*biodoc + 725.7*det_mmolm3 )*wombat%kcoag_dfe &
-               + wombat%kagg_col * wombat%fecol(i,j,k)**4 / (wombat%fecol(i,j,k)**4 + wombat%kagg_kcol**4)
+               + wombat%kagg_col * now_fecol**4 / (now_fecol**4 + wombat%kagg_kcol**4)
       endif
       if (.not. do_colloidal_shunt) then
         k_fecoag2det = 0.0
@@ -2863,9 +3068,9 @@ module generic_WOMBATlite
 
       ! Semi-implicit handling of each part of fecol = max(0.1*fe, fe-fe3sol), which is
       ! piecewise-linear in fe
-      else if (0.9 * fe_umolm3 <= fe3sol) then
+      else if ((1.0 - wombat%fecolminfrac) * fe_umolm3 <= fe3sol) then
         ! fecol = 0.1*fe (floor regime): purely proportional to fe, no offset
-        k_fecoag2det = 0.1 * zval
+        k_fecoag2det = wombat%fecolminfrac * zval
         fecoag2det_offset = 0.0
       else
         ! fecol = fe - fe3sol (excess-over-solubility regime)
@@ -2874,12 +3079,11 @@ module generic_WOMBATlite
       endif
 
       ! Convert the terms back to mol/kg
-      wombat%fescaven(i,j,k) = wombat%fescaven(i,j,k) * umol_m3_to_mol_kg
-      wombat%fescadet(i,j,k) = wombat%fescadet(i,j,k) * umol_m3_to_mol_kg
-      wombat%feIII(i,j,k) = wombat%feIII(i,j,k) * umol_m3_to_mol_kg
-      wombat%ligK(i,j,k) = wombat%ligK(i,j,k) * 1e9 ! PJB: convert back to L/mol
-      wombat%felig(i,j,k) = wombat%felig(i,j,k) * umol_m3_to_mol_kg
-      wombat%fecol(i,j,k) = wombat%fecol(i,j,k) * umol_m3_to_mol_kg
+      now_fescaven = now_fescaven * umol_m3_to_mol_kg
+      now_feIII = now_feIII * umol_m3_to_mol_kg
+      now_ligK = now_ligK * 1e9 ! PJB: convert back to L/mol
+      now_felig = now_felig * umol_m3_to_mol_kg
+      now_fecol = now_fecol * umol_m3_to_mol_kg
 
 
       !-----------------------------------------------------------------------!
@@ -2893,11 +3097,11 @@ module generic_WOMBATlite
       ! NOTE: wombat%phymorq, wombat%zoomorq and wombat%detremi are now handled semi-implicitly
       ! and are calculated in the application of the tracer tendencies
 
-      wombat%phymorl(i,j,k) = wombat%phylmor * fbc * phy_p ! [molC/kg/s]
+      now_phymorl = wombat%phylmor * fbc * phy_p ! [molC/kg/s]
 
       ! reduce linear mortality (respiration losses) of zooplankton when there is low biomass
       zoo_slmor = zoo_mmolm3 / (zoo_mmolm3 + wombat%zookz)
-      wombat%zoomorl(i,j,k) = wombat%zoolmor * fbc * zoo_p * zoo_slmor ! [molC/kg/s]
+      now_zoomorl = wombat%zoolmor * fbc * zoo_p * zoo_slmor ! [molC/kg/s]
 
 
       !-----------------------------------------------------------------------!
@@ -2910,29 +3114,29 @@ module generic_WOMBATlite
 
       ! Calculate the prey biomass from dietary fractions (Gentleman et al., 2003)
       if ((wombat%zprefphy + wombat%zprefdet) > 0.0) then
-        wombat%zooprefphy(i,j,k) = wombat%zprefphy / (wombat%zprefphy + wombat%zprefdet)
-        wombat%zooprefdet(i,j,k) = wombat%zprefdet / (wombat%zprefphy + wombat%zprefdet)
+        now_zooprefphy = wombat%zprefphy / (wombat%zprefphy + wombat%zprefdet)
+        now_zooprefdet = wombat%zprefdet / (wombat%zprefphy + wombat%zprefdet)
       else
-        wombat%zooprefphy(i,j,k) = 0.5
-        wombat%zooprefdet(i,j,k) = 0.5
+        now_zooprefphy = 0.5
+        now_zooprefdet = 0.5
       endif
       ! Gentleman et al. (2003) DSRII
       !   - add a switching component designed to weight the diet towards abundant prey
       !   - see their Eq. 19
       ! Emulates empirical basis of selective feeding on more abundant prey (Kiorboe et al., 2017; L&O)
-      wzphy = (wombat%zooprefphy(i,j,k) * phy_mmolm3)**wombat%zoopreyswitch
-      wzdet = (wombat%zooprefdet(i,j,k) * det_mmolm3)**wombat%zoopreyswitch
-      wombat%zooprefphy(i,j,k) = wzphy / (wzphy + wzdet + epsi)
-      wombat%zooprefdet(i,j,k) = wzdet / (wzphy + wzdet + epsi)
+      wzphy = (now_zooprefphy * phy_mmolm3)**wombat%zoopreyswitch
+      wzdet = (now_zooprefdet * det_mmolm3)**wombat%zoopreyswitch
+      now_zooprefphy = wzphy / (wzphy + wzdet + epsi)
+      now_zooprefdet = wzdet / (wzphy + wzdet + epsi)
 
       ! Compute sum of prey-specific Type-III terms to obtain grazing rate [1/s]
       !  - this avoids "perfect substitution" of prey types and aligns with reccommendations of Gentleman et al. (2003)
-      zval1 = (wombat%zooprefphy(i,j,k) * phy_mmolm3)**2
-      zval2 = (wombat%zooprefdet(i,j,k) * det_mmolm3)**2
+      zval1 = (now_zooprefphy * phy_mmolm3)**2
+      zval2 = (now_zooprefdet * det_mmolm3)**2
       Xzoo = (  wombat%zooepsphy * zval1 + wombat%zooepsdet * zval2 )
 
       ! Oxygen limitation term reducing zooplankton grazing pressure in low-oxygen waters
-      o2lim = max(0.0, min(1.0, 1.0 - exp(-o2_mmolm3/10.0)))
+      o2lim = 1.0 - exp(-max(0.0, o2_mmolm3)/wombat%zooo2efold)
 
       ! Grazing rate of zooplankton
       g_zoo = wombat%zoogmax * fbc * o2lim * Xzoo / (wombat%zoogmax * fbc + Xzoo)
@@ -2942,29 +3146,29 @@ module generic_WOMBATlite
       !  - the idea is to enrich fecal pellets in iron compared to carbon
       !  1. zooplankton ingest C and Fe (the rest is egested)
       !  2. zooplankton assimilate the ingested C and Fe (the rest is excreted)
-      if (Xzoo > 1e-10) then
+      if (Xzoo > epsi) then
         I_Xzoo = 1.0 / Xzoo
         ! find "apparent" community epsilon (prey capture rate coefficient)
-        wombat%zooeps(i,j,k) = Xzoo / ( zval1 + zval2 )
-        wombat%zoograzphy(i,j,k) = g_zoo * zoo_p * ( wombat%zooepsphy * zval1 * I_Xzoo )! [molC/kg/s]
-        wombat%zoograzdet(i,j,k) = g_zoo * zoo_p * ( wombat%zooepsdet * zval2 * I_Xzoo ) ! [molC/kg/s]
+        now_zooeps = Xzoo / ( zval1 + zval2 )
+        now_zoograzphy = g_zoo * zoo_p * ( wombat%zooepsphy * zval1 * I_Xzoo )! [molC/kg/s]
+        now_zoograzdet = g_zoo * zoo_p * ( wombat%zooepsdet * zval2 * I_Xzoo ) ! [molC/kg/s]
       else
-        wombat%zooeps(i,j,k) = 0.0
-        wombat%zoograzphy(i,j,k) = 0.0
-        wombat%zoograzdet(i,j,k) = 0.0
+        now_zooeps = 0.0
+        now_zoograzphy = 0.0
+        now_zoograzdet = 0.0
       endif
-      wombat%zooegesphy(i,j,k) = wombat%zoograzphy(i,j,k) * (1.0-wombat%zooCingest)
-      wombat%zooegesdet(i,j,k) = wombat%zoograzdet(i,j,k) * (1.0-wombat%zooCingest)
-      wombat%zooassiphy(i,j,k) = wombat%zoograzphy(i,j,k) * wombat%zooCingest*wombat%zooCassim
-      wombat%zooassidet(i,j,k) = wombat%zoograzdet(i,j,k) * wombat%zooCingest*wombat%zooCassim
-      wombat%zooexcrphy(i,j,k) = wombat%zoograzphy(i,j,k) * wombat%zooCingest*(1.0-wombat%zooCassim)
-      wombat%zooexcrdet(i,j,k) = wombat%zoograzdet(i,j,k) * wombat%zooCingest*(1.0-wombat%zooCassim)
-      zooegesphyfe = wombat%zoograzphy(i,j,k) * phy_Fe2C * (1.0-wombat%zooFeingest)
-      zooegesdetfe = wombat%zoograzdet(i,j,k) * det_Fe2C * (1.0-wombat%zooFeingest)
-      zooassiphyfe = wombat%zoograzphy(i,j,k) * phy_Fe2C * wombat%zooFeingest*wombat%zooFeassim
-      zooassidetfe = wombat%zoograzdet(i,j,k) * det_Fe2C * wombat%zooFeingest*wombat%zooFeassim
-      zooexcrphyfe = wombat%zoograzphy(i,j,k) * phy_Fe2C * wombat%zooFeingest*(1.0-wombat%zooFeassim)
-      zooexcrdetfe = wombat%zoograzdet(i,j,k) * det_Fe2C * wombat%zooFeingest*(1.0-wombat%zooFeassim)
+      now_zooegesphy = now_zoograzphy * (1.0-wombat%zooCingest)
+      now_zooegesdet = now_zoograzdet * (1.0-wombat%zooCingest)
+      now_zooassiphy = now_zoograzphy * wombat%zooCingest*wombat%zooCassim
+      now_zooassidet = now_zoograzdet * wombat%zooCingest*wombat%zooCassim
+      now_zooexcrphy = now_zoograzphy * wombat%zooCingest*(1.0-wombat%zooCassim)
+      now_zooexcrdet = now_zoograzdet * wombat%zooCingest*(1.0-wombat%zooCassim)
+      zooegesphyfe = now_zoograzphy * phy_Fe2C * (1.0-wombat%zooFeingest)
+      zooegesdetfe = now_zoograzdet * det_Fe2C * (1.0-wombat%zooFeingest)
+      zooassiphyfe = now_zoograzphy * phy_Fe2C * wombat%zooFeingest*wombat%zooFeassim
+      zooassidetfe = now_zoograzdet * det_Fe2C * wombat%zooFeingest*wombat%zooFeassim
+      zooexcrphyfe = now_zoograzphy * phy_Fe2C * wombat%zooFeingest*(1.0-wombat%zooFeassim)
+      zooexcrdetfe = now_zoograzdet * det_Fe2C * wombat%zooFeingest*(1.0-wombat%zooFeassim)
 
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
@@ -2982,27 +3186,27 @@ module generic_WOMBATlite
         hco3 = wombat%p_dic(i,j,k,tau) - wombat%co3(i,j,k) - wombat%co2_star(i,j,k)
         ! Note the min(2.0, ...) in the exponent is just to prevent potential overflow. It does
         ! not affect answers as pic2poc is capped at 0.3
-        wombat%pic2poc(i,j,k) = min(0.3, (wombat%f_inorg + 10.0**(min(2.0, -3.0 + 4.31e-6 * &
-                                          hco3 / wombat%htotal(i,j,k)))) * &
-                                         (0.55 + 0.45 * tanh(Temp(i,j,k) - 4.0)) )
+        now_pic2poc = min(wombat%pic2pocmax, (wombat%f_inorg + 10.0**(min(2.0, -3.0 + 4.31e-6 * &
+                                                hco3 / max(1.0E-09, wombat%htotal(i,j,k))))) * &
+                                             (0.55 + 0.45 * tanh(Temp(i,j,k) - 4.0)) )
         ! The dissolution rate is a function of omegas for calcite and aragonite, as well the
         !  concentration of POC, following Kwon et al., 2024, Science Advances; Table S1, and
         !  we account for the dissolution due to zooplankton grazing on particulates
-        wombat%dissratcal(i,j,k) = (wombat%disscal * max(0.0, 1.0 - wombat%omega_cal(i,j,k))**2.2)
-        wombat%dissratara(i,j,k) = (wombat%dissara * max(0.0, 1.0 - wombat%omega_ara(i,j,k))**1.5)
-        wombat%dissratpoc(i,j,k) = (wombat%dissdet * wombat%reminr(i,j,k) * det_mmolm3**2.0)
+        now_dissratcal = (wombat%disscal * max(0.0, 1.0 - wombat%omega_cal(i,j,k))**2.2)
+        now_dissratara = (wombat%dissara * max(0.0, 1.0 - wombat%omega_ara(i,j,k))**1.5)
+        now_dissratpoc = (wombat%dissdet * now_reminr * det_mmolm3**2.0)
       else
-        wombat%pic2poc(i,j,k) = wombat%f_inorg + 0.025
-        wombat%dissratcal(i,j,k) = wombat%caco3lrem
-        wombat%dissratara(i,j,k) = 0.0
-        wombat%dissratpoc(i,j,k) = 0.0
+        now_pic2poc = wombat%f_inorg + 0.025
+        now_dissratcal = wombat%caco3lrem
+        now_dissratara = 0.0
+        now_dissratpoc = 0.0
       endif
 
       ! wombat%zoodiss is handled semi-implicitly. Calculate the semi-implicit rate constant to
       ! be applied in the application of the tracer tendencies (CaCO3 equation).
       k_zoodiss = 0.0
       if (det_p > epsi) then
-        k_zoodiss = max(0.0, wombat%zoograzdet(i,j,k) * wombat%fgutdiss / det_p)
+        k_zoodiss = max(0.0, now_zoograzdet * wombat%fgutdiss / det_p)
       endif
 
 
@@ -3014,19 +3218,23 @@ module generic_WOMBATlite
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
 
+      now_tri_mumax = 0.0
+      now_tri_lfer = 0.0
+      now_tri_lpar = 0.0
+      now_nitrfix = 0.0
       if (do_nitrogen_fixation) then
         ! Temperature dependent maximum growth rate of Trichodesmium (Jiang et al., 2018)
         if (Temp(i,j,k)>15.8) then
-          wombat%tri_mumax(i,j,k) = max(0.0, ( ( -3.99e-4 * Temp(i,j,k)**3.0 ) + &
+          now_tri_mumax = max(0.0, ( ( -3.99e-4 * Temp(i,j,k)**3.0 ) + &
                                              (  0.02685 * Temp(i,j,k)**2.0 ) + &
                                              ( -0.555 * Temp(i,j,k) ) + 3.633 )) / 86400.0
         endif
         ! Nutrient and light limitation terms
-        wombat%tri_lfer(i,j,k) = max(0.0, min(1.0, fe_umolm3 / (fe_umolm3 + wombat%trikf)))
-        wombat%tri_lpar(i,j,k) = max(0.0, min(1.0, (1. - exp(-wombat%alphabio_tri * wombat%trichlc * wombat%radbio(i,j,k)))))
+        now_tri_lfer = max(0.0, min(1.0, fe_umolm3 / (fe_umolm3 + wombat%trikf)))
+        now_tri_lpar = max(0.0, min(1.0, (1. - exp(-wombat%alphabio_tri * wombat%trichlc * wombat%radbio(i,j,k)))))
         ! Nitrogen fixation rate of Trichodesmium
-        wombat%nitrfix(i,j,k) = wombat%tri_mumax(i,j,k) * (1.0 - wombat%phy_lnit(i,j,k)) &
-                                * min(wombat%tri_lfer(i,j,k), wombat%tri_lpar(i,j,k)) &
+        now_nitrfix = now_tri_mumax * (1.0 - now_phy_lnit) &
+                                * min(now_tri_lfer, now_tri_lpar) &
                                 * wombat%trin2c * 1e-6  ! 1e-6 scaler to account for biomass in mol/kg
       endif
 
@@ -3041,165 +3249,170 @@ module generic_WOMBATlite
 
       ! Phytoplankton equation (semi-implicit) ! [molC/kg]
       !-----------------------------------------------------------------------
-      P_expl = wombat%phygrow(i,j,k) - &
-                wombat%phymorl(i,j,k) - &
-                wombat%zoograzphy(i,j,k)
+      P_expl = now_phygrow &
+             - now_phymorl &
+             - now_zoograzphy
       ! phymorq is quadratic in phy. The non-implicit factor uses the concentration after
       ! applying the explicit tendencies
       zval1 = max(0.0, wombat%p_phy(i,j,k,tau) + dtsb * P_expl)
       zval2 = min(0.0, wombat%p_phy(i,j,k,tau) + dtsb * P_expl)
       k_loss = wombat%phyqmor / mmol_m3_to_mol_kg * zval1
       wombat%p_phy(i,j,k,tau) = zval2 + zval1 / (1.0 + dtsb * k_loss)
-
       ! Back-calculate phymorq for use below and for diagnostic output
-      wombat%phymorq(i,j,k) = k_loss * wombat%p_phy(i,j,k,tau) ! [molC/kg/s]
+      now_phymorq = k_loss * wombat%p_phy(i,j,k,tau) ! [molC/kg/s]
 
       ! Phytoplankton chlorophyll equation ! [molChl/kg]
       !-----------------------------------------------------------------------
-      wombat%p_pchl(i,j,k,tau)  = wombat%p_pchl(i,j,k,tau) + dtsb * ( &
-                                wombat%pchl_mu(i,j,k) - &
-                                wombat%phymorl(i,j,k) * phy_chlc - &
-                                wombat%phymorq(i,j,k) * phy_chlc - &
-                                wombat%zoograzphy(i,j,k) * phy_chlc )
+      wombat%p_pchl(i,j,k,tau) = wombat%p_pchl(i,j,k,tau) + dtsb * ( &
+                                 now_pchl_mu &
+                               - now_phymorl * phy_chlc &
+                               - now_phymorq * phy_chlc &
+                               - now_zoograzphy * phy_chlc )
 
       ! Net primary productivity ! [molC/kg/s]
-      wombat%npp3d(i,j,k) = wombat%npp3d(i,j,k) + dtsb * (wombat%phygrow(i,j,k))
+      wombat%npp3d(i,j,k) = wombat%npp3d(i,j,k) + dtsb * (now_phygrow)
 
       ! Zooplankton equation (semi-implicit) ! [molC/kg]
       !-----------------------------------------------------------------------
-      P_expl = wombat%zooassiphy(i,j,k) + &
-                wombat%zooassidet(i,j,k) - &
-                wombat%zoomorl(i,j,k)
+      P_expl = now_zooassiphy &
+             + now_zooassidet &
+             - now_zoomorl
       ! zoomorq is quadratic in zoo. The non-implicit factor uses the concentration after
       ! applying the explicit tendencies
       zval1 = max(0.0, wombat%p_zoo(i,j,k,tau) + dtsb * P_expl)
       zval2 = min(0.0, wombat%p_zoo(i,j,k,tau) + dtsb * P_expl)
       k_loss = wombat%zooqmor / mmol_m3_to_mol_kg * zval1
       wombat%p_zoo(i,j,k,tau) = zval2 + zval1 / (1.0 + dtsb * k_loss)
-
       ! Back-calculate zoomorq for use below and diagnostic output
-      wombat%zoomorq(i,j,k) = k_loss * wombat%p_zoo(i,j,k,tau) ! [molC/kg/s]
+      now_zoomorq = k_loss * wombat%p_zoo(i,j,k,tau) ! [molC/kg/s]
 
       ! Zooplankton iron equation ! [molFe/kg]
       !-----------------------------------------------------------------------
-      wombat%p_zoofe(i,j,k,tau)  = wombat%p_zoofe(i,j,k,tau) + dtsb * ( &
-                                 zooassiphyfe + &
-                                 zooassidetfe - &
-                                 wombat%zoomorl(i,j,k) * zoo_Fe2C - &
-                                 wombat%zoomorq(i,j,k) * zoo_Fe2C )
+      wombat%p_zoofe(i,j,k,tau) = wombat%p_zoofe(i,j,k,tau) + dtsb * ( &
+                                  zooassiphyfe &
+                                + zooassidetfe &
+                                - now_zoomorl * zoo_Fe2C &
+                                - now_zoomorq * zoo_Fe2C )
 
       ! Estimate secondary productivity from zooplankton growth ! [molC/kg/s]
-      wombat%zsp3d(i,j,k) = wombat%zsp3d(i,j,k) + dtsb * &
-                              wombat%zooCingest*wombat%zooCassim * &
-                              (wombat%zoograzphy(i,j,k) + wombat%zoograzdet(i,j,k))
+      wombat%zsp3d(i,j,k) = wombat%zsp3d(i,j,k) + dtsb * ( &
+                            now_zooassiphy &
+                          + now_zooassidet )
 
       ! Detritus equation (semi-implicit) ! [molC/kg]
       !-----------------------------------------------------------------------
-      P_expl = wombat%zooegesphy(i,j,k) + &
-                wombat%zooegesdet(i,j,k) + &
-                wombat%phymorq(i,j,k) + &
-                wombat%zoomorq(i,j,k) - &
-                wombat%zoograzdet(i,j,k)
+      P_expl = now_zooegesphy &
+             + now_zooegesdet &
+             + now_phymorq &
+             + now_zoomorq &
+             - now_zoograzdet
       ! detremi is quadratic in det. The non-implicit factor uses the concentration after
       ! applying the explicit tendencies
       zval1 = max(0.0, wombat%p_det(i,j,k,tau) + dtsb * P_expl)
       zval2 = min(0.0, wombat%p_det(i,j,k,tau) + dtsb * P_expl)
-      k_loss = wombat%reminr(i,j,k) / mmol_m3_to_mol_kg * zval1
+      k_loss = now_reminr / mmol_m3_to_mol_kg * zval1
       wombat%p_det(i,j,k,tau) = zval2 + zval1 / (1.0 + dtsb * k_loss)
-
       ! Back-calculate detremi for use below and diagnostic output
-      wombat%detremi(i,j,k) = k_loss * wombat%p_det(i,j,k,tau) ! [molC/kg/s]
+      now_detremi = k_loss * wombat%p_det(i,j,k,tau) ! [molC/kg/s]
 
-      ! Nitrate equation ! [molN/kg]
-      !----------------------------------------------------------------------
-      wombat%p_no3(i,j,k,tau) = wombat%p_no3(i,j,k,tau) + dtsb * 16./122. * ( &
-                              wombat%detremi(i,j,k) + &
-                              wombat%zoomorl(i,j,k) + &
-                              wombat%zooexcrphy(i,j,k) + &
-                              wombat%zooexcrdet(i,j,k) + &
-                              wombat%phymorl(i,j,k) - &
-                              wombat%phygrow(i,j,k) )
-      if (do_nitrogen_fixation) &
-        wombat%p_no3(i,j,k,tau) = wombat%p_no3(i,j,k,tau) + dtsb * wombat%nitrfix(i,j,k)
+      ! Detital iron equation ! [molFe/kg] FIRST TREATMENT
+      !-----------------------------------------------------------------------
+      P_expl = zooegesphyfe &
+             + zooegesdetfe &
+             + now_phymorq * phy_Fe2C &
+             + now_zoomorq * zoo_Fe2C &
+             - now_zoograzdet * det_Fe2C
+      ! detferemi uses the same specific remineralisation rate as det, preserving the Fe:C ratio.
+      zval1 = max(0.0, wombat%p_detfe(i,j,k,tau) + dtsb * P_expl)
+      zval2 = min(0.0, wombat%p_detfe(i,j,k,tau) + dtsb * P_expl)
+      wombat%p_detfe(i,j,k,tau) = zval2 + zval1 / (1.0 + dtsb * k_loss) ! Use k_loss from det eq above
+      ! Back-calculate detferemi for use below and diagnostic output
+      now_detferemi = k_loss * max(0.0, wombat%p_detfe(i,j,k,tau)) ! [molFe/kg/s]
 
       ! Equation for dissolved iron (semi-implicit) ! [molFe/kg]
       !-----------------------------------------------------------------------
-      P_expl = wombat%detremi(i,j,k) * det_Fe2C + &
-                wombat%zoomorl(i,j,k) * zoo_Fe2C + &
-                zooexcrphyfe + &
-                zooexcrdetfe + &
-                wombat%phymorl(i,j,k) * phy_Fe2C - &
-                wombat%fescaven(i,j,k) + &
-                fecoag2det_offset
+      P_expl = now_detferemi &
+             + now_zoomorl * zoo_Fe2C &
+             + zooexcrphyfe &
+             + zooexcrdetfe &
+             + now_phymorl * phy_Fe2C &
+             - now_fescaven &
+             + fecoag2det_offset
       ! Unlike in other semi-implicit equations, fecoag2det and dfeupt use the pre-update fe
       ! concentration for the non-implicit factors, not the concentration after applying the
       ! explicit tendencies.
       k_loss = k_fecoag2det + k_dfeupt
       wombat%p_fe(i,j,k,tau) = (wombat%p_fe(i,j,k,tau) + dtsb * P_expl) / (1.0 + dtsb * k_loss)
-
       ! Back-calculate fecoag2det and phy_dfeupt for use below and diagnostic output
-      wombat%fecoag2det(i,j,k) = k_fecoag2det * wombat%p_fe(i,j,k,tau) - fecoag2det_offset
-      wombat%phy_dfeupt(i,j,k) = k_dfeupt * wombat%p_fe(i,j,k,tau)
+      now_fecoag2det = k_fecoag2det * wombat%p_fe(i,j,k,tau) - fecoag2det_offset
+      now_phy_dfeupt = k_dfeupt * wombat%p_fe(i,j,k,tau)
+
+      ! Detrital iron equation ! [molFe/kg] SECOND TREATMENT
+      !-----------------------------------------------------------------------
+      wombat%p_detfe(i,j,k,tau) = wombat%p_detfe(i,j,k,tau) + dtsb * ( &
+                                  now_fescaven &
+                                + now_fecoag2det )
 
       ! Phytoplankton iron equation ! [molFe/kg]
       !-----------------------------------------------------------------------
       wombat%p_phyfe(i,j,k,tau)  = wombat%p_phyfe(i,j,k,tau) + dtsb * ( &
-                                 wombat%phy_dfeupt(i,j,k) - &
-                                 wombat%phymorl(i,j,k) * phy_Fe2C - &
-                                 wombat%phymorq(i,j,k) * phy_Fe2C - &
-                                 wombat%zoograzphy(i,j,k) * phy_Fe2C )
+                                   now_phy_dfeupt &
+                                 - now_phymorl * phy_Fe2C &
+                                 - now_phymorq * phy_Fe2C &
+                                 - now_zoograzphy * phy_Fe2C )
 
-      ! Detrital iron equation ! [molFe/kg]
-      !-----------------------------------------------------------------------
-      wombat%p_detfe(i,j,k,tau) = wombat%p_detfe(i,j,k,tau) + dtsb * ( &
-                                zooegesphyfe + &
-                                zooegesdetfe + &
-                                wombat%phymorq(i,j,k) * phy_Fe2C + &
-                                wombat%zoomorq(i,j,k) * zoo_Fe2C - &
-                                wombat%zoograzdet(i,j,k) * det_Fe2C - &
-                                wombat%detremi(i,j,k) * det_Fe2C + &
-                                wombat%fescadet(i,j,k) + &
-                                wombat%fecoag2det(i,j,k) )
+      ! Nitrate equation ! [molN/kg]
+      !----------------------------------------------------------------------
+      wombat%p_no3(i,j,k,tau) = wombat%p_no3(i,j,k,tau) + dtsb * 16./122. * ( &
+                                now_detremi &
+                              + now_zoomorl &
+                              + now_zooexcrphy &
+                              + now_zooexcrdet &
+                              + now_phymorl &
+                              - now_phygrow )
+      if (do_nitrogen_fixation) &
+        wombat%p_no3(i,j,k,tau) = wombat%p_no3(i,j,k,tau) + dtsb * now_nitrfix
 
       ! Oxygen equation ! [molO2/kg]
       !-----------------------------------------------------------------------
       wombat%p_o2(i,j,k,tau) = wombat%p_o2(i,j,k,tau) - 164./122. * dtsb * ( &
-                             wombat%detremi(i,j,k) + &
-                             wombat%zoomorl(i,j,k) + &
-                             wombat%zooexcrphy(i,j,k) + &
-                             wombat%zooexcrdet(i,j,k) + &
-                             wombat%phymorl(i,j,k) - &
-                             wombat%phygrow(i,j,k) )
+                               now_detremi &
+                             + now_zoomorl &
+                             + now_zooexcrphy &
+                             + now_zooexcrdet &
+                             + now_phymorl &
+                             - now_phygrow )
 
       ! Equation for CaCO3 (semi-implicit) ! [molCaCO3/kg]
       !-----------------------------------------------------------------------
-      P_expl = wombat%phymorq(i,j,k) * wombat%pic2poc(i,j,k) + &
-                wombat%zoomorq(i,j,k) * wombat%pic2poc(i,j,k) + &
-                wombat%zoograzphy(i,j,k) * (1. - wombat%fgutdiss) * wombat%pic2poc(i,j,k)
+      P_expl = now_phymorq * now_pic2poc &
+             + now_zoomorq * now_pic2poc &
+             + now_zoograzphy * (1. - wombat%fgutdiss) * now_pic2poc
       ! zoodiss, caldiss, aradiss and pocdiss are linear in caco3.
-      k_loss = wombat%dissratcal(i,j,k) + wombat%dissratara(i,j,k) + wombat%dissratpoc(i,j,k) &
-                    + k_zoodiss
+      k_loss = now_dissratcal &
+             + now_dissratara &
+             + now_dissratpoc &
+             + k_zoodiss
       zval1 = max(0.0, (wombat%p_caco3(i,j,k,tau) + dtsb * P_expl))
       zval2 = min(0.0, (wombat%p_caco3(i,j,k,tau) + dtsb * P_expl))
       zval = zval1 / (1.0 + dtsb * k_loss)
       wombat%p_caco3(i,j,k,tau) = zval2 + zval
-
       ! Back-calculate the dissolution terms for use below and diagnostic output
-      wombat%zoodiss(i,j,k) = k_zoodiss * zval
-      wombat%caldiss(i,j,k) = wombat%dissratcal(i,j,k) * zval
-      wombat%aradiss(i,j,k) = wombat%dissratara(i,j,k) * zval
-      wombat%pocdiss(i,j,k) = wombat%dissratpoc(i,j,k) * zval
+      now_zoodiss = k_zoodiss * zval
+      now_caldiss = now_dissratcal * zval
+      now_aradiss = now_dissratara * zval
+      now_pocdiss = now_dissratpoc * zval
 
       ! Equation for DIC ! [molC/kg]
       !-----------------------------------------------------------------------
-      ddic = wombat%detremi(i,j,k) + wombat%zoomorl(i,j,k) + &
-          wombat%zooexcrphy(i,j,k) + wombat%zooexcrdet(i,j,k) + &
-          wombat%phymorl(i,j,k) - wombat%phygrow(i,j,k) - &
-          wombat%zoograzphy(i,j,k) * (1.0-wombat%fgutdiss) * wombat%pic2poc(i,j,k) - &
-          wombat%phymorq(i,j,k) * wombat%pic2poc(i,j,k) - &
-          wombat%zoomorq(i,j,k) * wombat%pic2poc(i,j,k) + &
-          wombat%zoodiss(i,j,k) + wombat%caldiss(i,j,k) + &
-          wombat%aradiss(i,j,k) + wombat%pocdiss(i,j,k)
+      ddic = now_detremi + now_zoomorl &
+           + now_zooexcrphy + now_zooexcrdet &
+           + now_phymorl - now_phygrow &
+           - now_zoograzphy * (1.0-wombat%fgutdiss) * now_pic2poc &
+           - now_phymorq * now_pic2poc &
+           - now_zoomorq * now_pic2poc &
+           + now_zoodiss + now_caldiss &
+           + now_aradiss + now_pocdiss
       wombat%p_dic(i,j,k,tau) = wombat%p_dic(i,j,k,tau) + dtsb * ddic
 
       ! Equation for DICr ! [molC/kg]
@@ -3209,29 +3422,78 @@ module generic_WOMBATlite
       ! Equation for ALK ! [molC/kg]
       !-----------------------------------------------------------------------
       wombat%p_alk(i,j,k,tau) = wombat%p_alk(i,j,k,tau) + dtsb * 16.0/122.0 * ( &
-                              wombat%phygrow(i,j,k) - &
-                              wombat%detremi(i,j,k) - &
-                              wombat%zoomorl(i,j,k) - &
-                              wombat%zooexcrphy(i,j,k) - &
-                              wombat%zooexcrdet(i,j,k) - &
-                              wombat%phymorl(i,j,k) ) + dtsb * 2.0 * ( &
-                              wombat%zoodiss(i,j,k) + wombat%caldiss(i,j,k) + &
-                              wombat%aradiss(i,j,k) + wombat%pocdiss(i,j,k) - &
-                              wombat%zoograzphy(i,j,k) * (1.0-wombat%fgutdiss) * wombat%pic2poc(i,j,k) - &
-                              wombat%phymorq(i,j,k) * wombat%pic2poc(i,j,k) - &
-                              wombat%zoomorq(i,j,k) * wombat%pic2poc(i,j,k) )
+                                now_phygrow &
+                              - now_detremi &
+                              - now_zoomorl &
+                              - now_zooexcrphy &
+                              - now_zooexcrdet &
+                              - now_phymorl ) + dtsb * 2.0 * ( &
+                                now_zoodiss + now_caldiss &
+                              + now_aradiss + now_pocdiss &
+                              - now_zoograzphy * (1.0-wombat%fgutdiss) * now_pic2poc &
+                              - now_phymorq * now_pic2poc &
+                              - now_zoomorq * now_pic2poc )
+      if (do_nitrogen_fixation) &
+        wombat%p_alk(i,j,k,tau) = wombat%p_alk(i,j,k,tau) - dtsb * now_nitrfix
 
+
+      wombat%phy_mu(i,j,k) = wombat%phy_mu(i,j,k) + dtsb * now_phy_mu
+      wombat%pchl_mu(i,j,k) = wombat%pchl_mu(i,j,k) + dtsb * now_pchl_mu
+      wombat%phy_kni(i,j,k) = wombat%phy_kni(i,j,k) + dtsb * now_phy_kni
+      wombat%phy_kfe(i,j,k) = wombat%phy_kfe(i,j,k) + dtsb * now_phy_kfe
+      wombat%phy_lpar(i,j,k) = wombat%phy_lpar(i,j,k) + dtsb * now_phy_lpar
+      wombat%phy_lnit(i,j,k) = wombat%phy_lnit(i,j,k) + dtsb * now_phy_lnit
+      wombat%phy_lfer(i,j,k) = wombat%phy_lfer(i,j,k) + dtsb * now_phy_lfer
+      wombat%phy_dfeupt(i,j,k) = wombat%phy_dfeupt(i,j,k) + dtsb * now_phy_dfeupt
+      wombat%tri_mumax(i,j,k) = wombat%tri_mumax(i,j,k) + dtsb * now_tri_mumax
+      wombat%tri_lpar(i,j,k) = wombat%tri_lpar(i,j,k) + dtsb * now_tri_lpar
+      wombat%tri_lfer(i,j,k) = wombat%tri_lfer(i,j,k) + dtsb * now_tri_lfer
+      wombat%nitrfix(i,j,k) = wombat%nitrfix(i,j,k) + dtsb * now_nitrfix
+      wombat%feIII(i,j,k) = wombat%feIII(i,j,k) + dtsb * now_feIII
+      wombat%felig(i,j,k) = wombat%felig(i,j,k) + dtsb * now_felig
+      wombat%ligK(i,j,k) = wombat%ligK(i,j,k) + dtsb * now_ligK
+      wombat%fecol(i,j,k) = wombat%fecol(i,j,k) + dtsb * now_fecol
+      wombat%fescaven(i,j,k) = wombat%fescaven(i,j,k) + dtsb * now_fescaven
+      wombat%fecoag2det(i,j,k) = wombat%fecoag2det(i,j,k) + dtsb * now_fecoag2det
+      wombat%phy_feupreg(i,j,k) = wombat%phy_feupreg(i,j,k) + dtsb * now_phy_feupreg
+      wombat%phy_fedoreg(i,j,k) = wombat%phy_fedoreg(i,j,k) + dtsb * now_phy_fedoreg
+      wombat%phymorl(i,j,k) = wombat%phymorl(i,j,k) + dtsb * now_phymorl
+      wombat%phymorq(i,j,k) = wombat%phymorq(i,j,k) + dtsb * now_phymorq
+      wombat%zooeps(i,j,k) = wombat%zooeps(i,j,k) + dtsb * now_zooeps
+      wombat%zooprefphy(i,j,k) = wombat%zooprefphy(i,j,k) + dtsb * now_zooprefphy
+      wombat%zooprefdet(i,j,k) = wombat%zooprefdet(i,j,k) + dtsb * now_zooprefdet
+      wombat%zoograzphy(i,j,k) = wombat%zoograzphy(i,j,k) + dtsb * now_zoograzphy
+      wombat%zoograzdet(i,j,k) = wombat%zoograzdet(i,j,k) + dtsb * now_zoograzdet
+      wombat%zoomorl(i,j,k) = wombat%zoomorl(i,j,k) + dtsb * now_zoomorl
+      wombat%zoomorq(i,j,k) = wombat%zoomorq(i,j,k) + dtsb * now_zoomorq
+      wombat%zooexcrphy(i,j,k) = wombat%zooexcrphy(i,j,k) + dtsb * now_zooexcrphy
+      wombat%zooexcrdet(i,j,k) = wombat%zooexcrdet(i,j,k) + dtsb * now_zooexcrdet
+      wombat%zooassiphy(i,j,k) = wombat%zooassiphy(i,j,k) + dtsb * now_zooassiphy
+      wombat%zooassidet(i,j,k) = wombat%zooassidet(i,j,k) + dtsb * now_zooassidet
+      wombat%zooegesphy(i,j,k) = wombat%zooegesphy(i,j,k) + dtsb * now_zooegesphy
+      wombat%zooegesdet(i,j,k) = wombat%zooegesdet(i,j,k) + dtsb * now_zooegesdet
+      wombat%reminr(i,j,k) = wombat%reminr(i,j,k) + dtsb * now_reminr
+      wombat%detremi(i,j,k) = wombat%detremi(i,j,k) + dtsb * now_detremi
+      wombat%detferemi(i,j,k) = wombat%detferemi(i,j,k) + dtsb * now_detferemi
+      wombat%pic2poc(i,j,k) = wombat%pic2poc(i,j,k) + dtsb * now_pic2poc
+      wombat%dissratcal(i,j,k) = wombat%dissratcal(i,j,k) + dtsb * now_dissratcal
+      wombat%dissratara(i,j,k) = wombat%dissratara(i,j,k) + dtsb * now_dissratara
+      wombat%dissratpoc(i,j,k) = wombat%dissratpoc(i,j,k) + dtsb * now_dissratpoc
+      wombat%zoodiss(i,j,k) = wombat%zoodiss(i,j,k) + dtsb * now_zoodiss
+      wombat%caldiss(i,j,k) = wombat%caldiss(i,j,k) + dtsb * now_caldiss
+      wombat%aradiss(i,j,k) = wombat%aradiss(i,j,k) + dtsb * now_aradiss
+      wombat%pocdiss(i,j,k) = wombat%pocdiss(i,j,k) + dtsb * now_pocdiss
       ! Collect dFe sources and sinks for diagnostic output
       wombat%fesources(i,j,k) = wombat%fesources(i,j,k) + dtsb * ( &
-                                  wombat%detremi(i,j,k) * det_Fe2C + &
-                                  wombat%zoomorl(i,j,k) * zoo_Fe2C + &
-                                  zooexcrphyfe + &
-                                  zooexcrdetfe + &
-                                  wombat%phymorl(i,j,k) * phy_Fe2C)
+                              + now_detferemi &
+                              + now_zoomorl * zoo_Fe2C &
+                              + zooexcrphyfe &
+                              + zooexcrdetfe &
+                              + now_phymorl * phy_Fe2C)
       wombat%fesinks(i,j,k) = wombat%fesinks(i,j,k) + dtsb * ( &
-                                wombat%phy_dfeupt(i,j,k) + &
-                                wombat%fescaven(i,j,k) + &
-                                wombat%fecoag2det(i,j,k))
+                            + now_phy_dfeupt &
+                            + now_fescaven &
+                            + now_fecoag2det)
 
 
       !-----------------------------------------------------------------------!
@@ -3242,82 +3504,80 @@ module generic_WOMBATlite
       !-----------------------------------------------------------------------!
       !-----------------------------------------------------------------------!
 
-      n_pools(i,j,k,2) = wombat%p_no3(i,j,k,tau) + (wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) + &
-                          wombat%p_zoo(i,j,k,tau)) * 16/122.0
-      c_pools(i,j,k,2) = wombat%p_dic(i,j,k,tau) + wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) + &
-                         wombat%p_zoo(i,j,k,tau) + wombat%p_caco3(i,j,k,tau)
-      fe_pools(i,j,k,2) = wombat%p_fe(i,j,k,tau) + wombat%p_phyfe(i,j,k,tau) + wombat%p_detfe(i,j,k,tau) + &
-                          wombat%p_zoofe(i,j,k,tau)
+      n_pools(2) = wombat%p_no3(i,j,k,tau) + ( wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
+                   + wombat%p_zoo(i,j,k,tau) ) * 16/122.0
+      c_pools(2) = wombat%p_dic(i,j,k,tau) + wombat%p_phy(i,j,k,tau) + wombat%p_det(i,j,k,tau) &
+                 + wombat%p_zoo(i,j,k,tau) + wombat%p_caco3(i,j,k,tau)
+      fe_pools(2) = wombat%p_fe(i,j,k,tau) + wombat%p_phyfe(i,j,k,tau) + wombat%p_detfe(i,j,k,tau) &
+                  + wombat%p_zoofe(i,j,k,tau)
 
-      if (tn>1) then
-        if (do_check_n_conserve) then
-          if (abs(n_pools(i,j,k,2) - n_pools(i,j,k,1))>1e-16) then
-            print *, "--------------------------------------------"
-            print *, trim(error_header) // " Ecosystem model is not conserving nitrogen"
-            print *, "       Longitude index =", i
-            print *, "       Latitude index =", j
-            print *, "       Depth index and value =", k, wombat%zm(i,j,k)
-            print *, "       Nested timestep number =", tn
-            print *, " "
-            print *, "       Biological N budget (molN/kg) at two timesteps =", n_pools(i,j,k,1), n_pools(i,j,k,2)
-            print *, "       Difference in budget between timesteps =", n_pools(i,j,k,2) - n_pools(i,j,k,1)
-            print *, " "
-            print *, "       NO3 (molNO3/kg) =", wombat%p_no3(i,j,k,tau)
-            print *, "       PHY (molN/kg) =", wombat%p_phy(i,j,k,tau) * 16.0 / 122.0
-            print *, "       ZOO (molN/kg) =", wombat%p_zoo(i,j,k,tau) * 16.0 / 122.0
-            print *, "       DET (molN/kg) =", wombat%p_det(i,j,k,tau) * 16.0 / 122.0
-            print *, " "
-            print *, "--------------------------------------------"
-            call mpp_error(FATAL, trim(error_header) // " Terminating run due to non-conservation of tracer")
-          endif
+      if (do_check_n_conserve) then
+        if (abs(n_pools(2) - n_pools(1))>1e-16) then
+          print *, "--------------------------------------------"
+          print *, trim(error_header) // " Ecosystem model is not conserving nitrogen"
+          print *, "       Longitude index =", i
+          print *, "       Latitude index =", j
+          print *, "       Depth index and value =", k, wombat%zm(i,j,k)
+          print *, "       Nested timestep number =", tn
+          print *, " "
+          print *, "       Biological N budget (molN/kg) at two timesteps =", n_pools(1), n_pools(2)
+          print *, "       Difference in budget between timesteps =", n_pools(2) - n_pools(1)
+          print *, " "
+          print *, "       NO3 (molNO3/kg) =", wombat%p_no3(i,j,k,tau)
+          print *, "       PHY (molN/kg) =", wombat%p_phy(i,j,k,tau) * 16.0 / 122.0
+          print *, "       ZOO (molN/kg) =", wombat%p_zoo(i,j,k,tau) * 16.0 / 122.0
+          print *, "       DET (molN/kg) =", wombat%p_det(i,j,k,tau) * 16.0 / 122.0
+          print *, " "
+          print *, "--------------------------------------------"
+          call mpp_error(FATAL, trim(error_header) // " Terminating run due to non-conservation of tracer")
         endif
-        if (do_check_c_conserve) then
-          if (abs(c_pools(i,j,k,2) - c_pools(i,j,k,1))>1e-16) then
-            print *, "--------------------------------------------"
-            print *, trim(error_header) // " Ecosystem model is not conserving carbon"
-            print *, "       Longitude index =", i
-            print *, "       Latitude index =", j
-            print *, "       Depth index and value =", k, wombat%zm(i,j,k)
-            print *, "       Nested timestep number =", tn
-            print *, " "
-            print *, "       Biological C budget (molC/kg) at two timesteps =", c_pools(i,j,k,1), c_pools(i,j,k,2)
-            print *, "       Difference in budget between timesteps =", c_pools(i,j,k,2) - c_pools(i,j,k,1)
-            print *, " "
-            print *, "       DIC (molC/kg) =", wombat%p_dic(i,j,k,tau)
-            print *, "       ALK (molC/kg) =", wombat%p_alk(i,j,k,tau)
-            print *, "       PHY (molC/kg) =", wombat%p_phy(i,j,k,tau)
-            print *, "       ZOO (molC/kg) =", wombat%p_zoo(i,j,k,tau)
-            print *, "       DET (molC/kg) =", wombat%p_det(i,j,k,tau)
-            print *, "       CaCO3 (molC/kg) =", wombat%p_caco3(i,j,k,tau)
-            print *, "       Temp =", Temp(i,j,k)
-            print *, "       Salt =", Salt(i,j,k)
-            print *, "       surface pCO2 =", wombat%pco2_csurf(i,j)
-            print *, "       htotal =", wombat%htotal(i,j,k)
-            print *, " "
-            print *, "--------------------------------------------"
-            call mpp_error(FATAL, trim(error_header) // " Terminating run due to non-conservation of tracer")
-          endif
+      endif
+      if (do_check_c_conserve) then
+        if (abs(c_pools(2) - c_pools(1))>1e-16) then
+          print *, "--------------------------------------------"
+          print *, trim(error_header) // " Ecosystem model is not conserving carbon"
+          print *, "       Longitude index =", i
+          print *, "       Latitude index =", j
+          print *, "       Depth index and value =", k, wombat%zm(i,j,k)
+          print *, "       Nested timestep number =", tn
+          print *, " "
+          print *, "       Biological C budget (molC/kg) at two timesteps =", c_pools(1), c_pools(2)
+          print *, "       Difference in budget between timesteps =", c_pools(2) - c_pools(1)
+          print *, " "
+          print *, "       DIC (molC/kg) =", wombat%p_dic(i,j,k,tau)
+          print *, "       ALK (molC/kg) =", wombat%p_alk(i,j,k,tau)
+          print *, "       PHY (molC/kg) =", wombat%p_phy(i,j,k,tau)
+          print *, "       ZOO (molC/kg) =", wombat%p_zoo(i,j,k,tau)
+          print *, "       DET (molC/kg) =", wombat%p_det(i,j,k,tau)
+          print *, "       CaCO3 (molC/kg) =", wombat%p_caco3(i,j,k,tau)
+          print *, "       Temp =", Temp(i,j,k)
+          print *, "       Salt =", Salt(i,j,k)
+          print *, "       surface pCO2 =", wombat%pco2_csurf(i,j)
+          print *, "       htotal =", wombat%htotal(i,j,k)
+          print *, " "
+          print *, "--------------------------------------------"
+          call mpp_error(FATAL, trim(error_header) // " Terminating run due to non-conservation of tracer")
         endif
-        if (do_check_fe_conserve) then
-          if (abs(fe_pools(i,j,k,2) - fe_pools(i,j,k,1))>1e-16) then
-            print *, "--------------------------------------------"
-            print *, trim(error_header) // " Ecosystem model is not conserving iron"
-            print *, "       Longitude index =", i
-            print *, "       Latitude index =", j
-            print *, "       Depth index and value =", k, wombat%zm(i,j,k)
-            print *, "       Nested timestep number =", tn
-            print *, " "
-            print *, "       Biological Fe budget (molFe/kg) at two timesteps =", fe_pools(i,j,k,1), fe_pools(i,j,k,2)
-            print *, "       Difference in budget between timesteps =", fe_pools(i,j,k,2) - fe_pools(i,j,k,1)
-            print *, " "
-            print *, "       dFe (molFe/kg) =", wombat%p_fe(i,j,k,tau)
-            print *, "       PHYFe (molFe/kg) =", wombat%p_phyfe(i,j,k,tau)
-            print *, "       ZOOFe (molFe/kg) =", wombat%p_zoofe(i,j,k,tau)
-            print *, "       DETFe (molFe/kg) =", wombat%p_detfe(i,j,k,tau)
-            print *, " "
-            print *, "--------------------------------------------"
-            call mpp_error(FATAL, trim(error_header) // " Terminating run due to non-conservation of tracer")
-          endif
+      endif
+      if (do_check_fe_conserve) then
+        if (abs(fe_pools(2) - fe_pools(1))>1e-16) then
+          print *, "--------------------------------------------"
+          print *, trim(error_header) // " Ecosystem model is not conserving iron"
+          print *, "       Longitude index =", i
+          print *, "       Latitude index =", j
+          print *, "       Depth index and value =", k, wombat%zm(i,j,k)
+          print *, "       Nested timestep number =", tn
+          print *, " "
+          print *, "       Biological Fe budget (molFe/kg) at two timesteps =", fe_pools(1), fe_pools(2)
+          print *, "       Difference in budget between timesteps =", fe_pools(2) - fe_pools(1)
+          print *, " "
+          print *, "       dFe (molFe/kg) =", wombat%p_fe(i,j,k,tau)
+          print *, "       PHYFe (molFe/kg) =", wombat%p_phyfe(i,j,k,tau)
+          print *, "       ZOOFe (molFe/kg) =", wombat%p_zoofe(i,j,k,tau)
+          print *, "       DETFe (molFe/kg) =", wombat%p_detfe(i,j,k,tau)
+          print *, " "
+          print *, "--------------------------------------------"
+          call mpp_error(FATAL, trim(error_header) // " Terminating run due to non-conservation of tracer")
         endif
       endif
 
@@ -3333,6 +3593,53 @@ module generic_WOMBATlite
       wombat%zsp3d(i,j,k) = rdtts * wombat%zsp3d(i,j,k) * grid_tmask(i,j,k) ! [mol/kg/s]
       wombat%fesources(i,j,k) = rdtts * wombat%fesources(i,j,k) * grid_tmask(i,j,k) ! [mol/kg/s]
       wombat%fesinks(i,j,k) = rdtts * wombat%fesinks(i,j,k) * grid_tmask(i,j,k) ! [mol/kg/s]
+      wombat%phy_mu(i,j,k) = rdtts * wombat%phy_mu(i,j,k) * grid_tmask(i,j,k)
+      wombat%pchl_mu(i,j,k) = rdtts * wombat%pchl_mu(i,j,k) * grid_tmask(i,j,k)
+      wombat%phy_kni(i,j,k) = rdtts * wombat%phy_kni(i,j,k) * grid_tmask(i,j,k)
+      wombat%phy_kfe(i,j,k) = rdtts * wombat%phy_kfe(i,j,k) * grid_tmask(i,j,k)
+      wombat%phy_lpar(i,j,k) = rdtts * wombat%phy_lpar(i,j,k) * grid_tmask(i,j,k)
+      wombat%phy_lnit(i,j,k) = rdtts * wombat%phy_lnit(i,j,k) * grid_tmask(i,j,k)
+      wombat%phy_lfer(i,j,k) = rdtts * wombat%phy_lfer(i,j,k) * grid_tmask(i,j,k)
+      wombat%phy_dfeupt(i,j,k) = rdtts * wombat%phy_dfeupt(i,j,k) * grid_tmask(i,j,k)
+      wombat%tri_mumax(i,j,k) = rdtts * wombat%tri_mumax(i,j,k) * grid_tmask(i,j,k)
+      wombat%tri_lpar(i,j,k) = rdtts * wombat%tri_lpar(i,j,k) * grid_tmask(i,j,k)
+      wombat%tri_lfer(i,j,k) = rdtts * wombat%tri_lfer(i,j,k) * grid_tmask(i,j,k)
+      wombat%nitrfix(i,j,k) = rdtts * wombat%nitrfix(i,j,k) * grid_tmask(i,j,k)
+      wombat%feIII(i,j,k) = rdtts * wombat%feIII(i,j,k) * grid_tmask(i,j,k)
+      wombat%felig(i,j,k) = rdtts * wombat%felig(i,j,k) * grid_tmask(i,j,k)
+      wombat%ligK(i,j,k) = rdtts * wombat%ligK(i,j,k) * grid_tmask(i,j,k)
+      wombat%fecol(i,j,k) = rdtts * wombat%fecol(i,j,k) * grid_tmask(i,j,k)
+      wombat%fescaven(i,j,k) = rdtts * wombat%fescaven(i,j,k) * grid_tmask(i,j,k)
+      wombat%fecoag2det(i,j,k) = rdtts * wombat%fecoag2det(i,j,k) * grid_tmask(i,j,k)
+      wombat%phy_feupreg(i,j,k) = rdtts * wombat%phy_feupreg(i,j,k) * grid_tmask(i,j,k)
+      wombat%phy_fedoreg(i,j,k) = rdtts * wombat%phy_fedoreg(i,j,k) * grid_tmask(i,j,k)
+      wombat%phygrow(i,j,k) = wombat%npp3d(i,j,k)
+      wombat%phymorl(i,j,k) = rdtts * wombat%phymorl(i,j,k) * grid_tmask(i,j,k)
+      wombat%phymorq(i,j,k) = rdtts * wombat%phymorq(i,j,k) * grid_tmask(i,j,k)
+      wombat%zooeps(i,j,k) = rdtts * wombat%zooeps(i,j,k) * grid_tmask(i,j,k)
+      wombat%zooprefphy(i,j,k) = rdtts * wombat%zooprefphy(i,j,k) * grid_tmask(i,j,k)
+      wombat%zooprefdet(i,j,k) = rdtts * wombat%zooprefdet(i,j,k) * grid_tmask(i,j,k)
+      wombat%zoograzphy(i,j,k) = rdtts * wombat%zoograzphy(i,j,k) * grid_tmask(i,j,k)
+      wombat%zoograzdet(i,j,k) = rdtts * wombat%zoograzdet(i,j,k) * grid_tmask(i,j,k)
+      wombat%zoomorl(i,j,k) = rdtts * wombat%zoomorl(i,j,k) * grid_tmask(i,j,k)
+      wombat%zoomorq(i,j,k) = rdtts * wombat%zoomorq(i,j,k) * grid_tmask(i,j,k)
+      wombat%zooexcrphy(i,j,k) = rdtts * wombat%zooexcrphy(i,j,k) * grid_tmask(i,j,k)
+      wombat%zooexcrdet(i,j,k) = rdtts * wombat%zooexcrdet(i,j,k) * grid_tmask(i,j,k)
+      wombat%zooassiphy(i,j,k) = rdtts * wombat%zooassiphy(i,j,k) * grid_tmask(i,j,k)
+      wombat%zooassidet(i,j,k) = rdtts * wombat%zooassidet(i,j,k) * grid_tmask(i,j,k)
+      wombat%zooegesphy(i,j,k) = rdtts * wombat%zooegesphy(i,j,k) * grid_tmask(i,j,k)
+      wombat%zooegesdet(i,j,k) = rdtts * wombat%zooegesdet(i,j,k) * grid_tmask(i,j,k)
+      wombat%reminr(i,j,k) = rdtts * wombat%reminr(i,j,k) * grid_tmask(i,j,k)
+      wombat%detremi(i,j,k) = rdtts * wombat%detremi(i,j,k) * grid_tmask(i,j,k)
+      wombat%detferemi(i,j,k) = rdtts * wombat%detferemi(i,j,k) * grid_tmask(i,j,k)
+      wombat%pic2poc(i,j,k) = rdtts * wombat%pic2poc(i,j,k) * grid_tmask(i,j,k)
+      wombat%dissratcal(i,j,k) = rdtts * wombat%dissratcal(i,j,k) * grid_tmask(i,j,k)
+      wombat%dissratara(i,j,k) = rdtts * wombat%dissratara(i,j,k) * grid_tmask(i,j,k)
+      wombat%dissratpoc(i,j,k) = rdtts * wombat%dissratpoc(i,j,k) * grid_tmask(i,j,k)
+      wombat%zoodiss(i,j,k) = rdtts * wombat%zoodiss(i,j,k) * grid_tmask(i,j,k)
+      wombat%caldiss(i,j,k) = rdtts * wombat%caldiss(i,j,k) * grid_tmask(i,j,k)
+      wombat%aradiss(i,j,k) = rdtts * wombat%aradiss(i,j,k) * grid_tmask(i,j,k)
+      wombat%pocdiss(i,j,k) = rdtts * wombat%pocdiss(i,j,k) * grid_tmask(i,j,k)
 
     enddo; enddo; enddo
 
@@ -3355,8 +3662,9 @@ module generic_WOMBATlite
             !       looks to be the secret of PISCES ability to replicate dFe limitation in the right places
             ! Only do this where the ocean is > 200m deep to avoid truncating negative tracer concentrations
             ! at river mouths
-            wombat%p_fe(i,j,k,tau) = max(wombat%dfefloor * umol_m3_to_mol_kg, &
-                                        wombat%p_fe(i,j,k,tau)) * grid_tmask(i,j,k)
+            wombat%fefloorsrc(i,j,k) = grid_tmask(i,j,k) * rdtts *max(0.0, &
+                                       wombat%dfefloor * umol_m3_to_mol_kg - wombat%p_fe(i,j,k,tau))
+            wombat%p_fe(i,j,k,tau) = wombat%p_fe(i,j,k,tau) + wombat%fefloorsrc(i,j,k) * dt
           enddo
         endif
       endif
@@ -3381,14 +3689,21 @@ module generic_WOMBATlite
     ! crossing within a timestep
     do j = jsc,jec; do i = isc,iec;
       if (grid_kmt(i,j)>0) then
-        phy_mmolm3  = wombat%p_phy(i,j,1,tau) / mmol_m3_to_mol_kg ! [mmol/m3]
-        wsink(:) = wombat%wdetbio * max(0.0, phy_mmolm3 - wombat%phybiot)**(0.21)
+        phy_mmolm3  = max(0.0, wombat%p_phy(i,j,1,tau) / mmol_m3_to_mol_kg) ! [mmol/m3]
+        zval1 = max(0.001, wombat%phybiot / (1.0 - wombat%wdetphyexp * 0.5))
+        ! Use broken function for smooth deceleration of sinking rates at low phytoplankton concentrations
+        if (phy_mmolm3 < zval1) then
+          wsink(:) = max(0.0, wombat%wdetbio * (zval1 - wombat%phybiot)**(wombat%wdetphyexp) &
+                            * (phy_mmolm3 / zval1)**2)
+        else
+          wsink(:) = max(0.0, wombat%wdetbio * max(0.0, phy_mmolm3 - wombat%phybiot)**(wombat%wdetphyexp))
+        endif
         do k=1,nk
-          wsink(k) = wsink(k) + 10.0/86400.0 * min(1.0, &
+          wsink(k) = wsink(k) + wombat%wdetballast * min(1.0, &
                      (max(0.0, wombat%p_caco3(i,j,k,tau)) / &
                      (max(0.0, wombat%p_det(i,j,k,tau)) + max(0.0, wombat%p_caco3(i,j,k,tau)) + epsi)))
           ! Increase sinking rate with depth to achieve power law behaviour
-          wsink(k) = wsink(k) + max(0.0, wombat%zw(i,j,k)/5000.0 * (wombat%wdetmax - wsink(k)))
+          wsink(k) = wsink(k) + max(0.0, min(1.0, wombat%zw(i,j,k)/wombat%wdetzscale) * (wombat%wdetmax - wsink(k)))
           ! CaCO3 sinks slower than general detritus because it tends to be smaller
           wsinkcal(k) = wsink(k) * wombat%wcaco3/wombat%wdetbio
         enddo
@@ -3417,7 +3732,7 @@ module generic_WOMBATlite
     call g_tracer_get_pointer(tracer_list, 'caco3_sediment', 'field', wombat%p_caco3_sediment) ! [mol/m2]
 
     ! Ensure adequate detrital Fe supply in shallow waters. This replaces the previous approach
-    ! (taken from WOMBAT legace) of setting the bottom cell dFe concentration to 1 nM.
+    ! (taken from WOMBAT legacy) of setting the bottom cell dFe concentration to 1 nM.
     do j = jsc,jec; do i = isc,iec;
       if (grid_kmt(i,j) > 0) then
         k = grid_kmt(i,j)
@@ -3428,7 +3743,7 @@ module generic_WOMBATlite
     enddo; enddo
 
     ! Get bottom conditions, including those that influence bottom fluxes. Bottom conditions are
-    ! calculated over a layer defined by wombat%bottom_thickness (default 0.1 m). This is done because
+    ! calculated over a layer defined by wombat%bottom_thickness (default 1 m). This is done because
     ! the bottom layers in MOM6 are usually "vanished" layers. This approach is based on what is done
     ! in COBALT v3.
     do j = jsc,jec; do i = isc,iec;
@@ -3498,41 +3813,49 @@ module generic_WOMBATlite
         omega_calc=wombat%sedomega_cal(:,:))
 
     do j = jsc,jec; do i = isc,iec;
-      fbc = wombat%bbioh ** (wombat%sedtemp(i,j))
-      if ((wombat%sedo2(i,j) >= 0.0) .or. (wombat%sedno3(i,j) >= 0.0)) then
-        wombat%det_sed_remin(i,j) = wombat%detlrem_sed * fbc * wombat%p_det_sediment(i,j,1) ! [mol/m2/s]
-        wombat%detfe_sed_remin(i,j) = wombat%detlrem_sed * fbc * wombat%p_detfe_sediment(i,j,1) ! [mol/m2/s]
-      else
-        wombat%det_sed_remin(i,j) = 0.0
-        wombat%detfe_sed_remin(i,j) = 0.0
-      endif
 
-      !!!~~~ CaCO3 dissolution ~~~!!!
-      if (do_caco3_dynamics) then
-        wombat%caco3_sed_remin(i,j) = wombat%caco3lrem_sed * fbc * wombat%p_caco3_sediment(i,j,1) &
-                                      * max((1.0-wombat%omegamax_sed), (1.0-wombat%sedomega_cal(i,j)))**(4.5)
-      else
-        wombat%caco3_sed_remin(i,j) = wombat%caco3lrem_sed * fbc * wombat%p_caco3_sediment(i,j,1) &
-                                      * (1.0 - 0.2081)**(4.5)
-      endif
+      !!!~~~ Determine the maximum potential sedimentary remineralisation rate ~~~!!!
+      fbc = wombat%bbioh ** (wombat%sedtemp(i,j))
+      wombat%det_sed_remin(i,j) = wombat%detlrem_sed * fbc * wombat%p_det_sediment(i,j,1) ! [mol/m2/s]
+      wombat%detfe_sed_remin(i,j) = wombat%detfelrem_sed * fbc * wombat%p_detfe_sediment(i,j,1) ! [mol/m2/s]
 
       !!!~~~ Benthic denitrification ~~~!!!
       if (do_benthic_denitrification) then
         ! sedimentary denitrification (Bohlen et al., 2012 Global Biogeochemical Cycles)
-        !   Stoichiometry of 94 mol NO3 used per 122 mol organic carbon oxidised (Paulmier et al, 2009 BG)
-        !   Hard limit where denitrification is at maximum 90% responsible for organic matter remin
-        wombat%det_sed_denit(i,j) = wombat%det_sed_remin(i,j) * min(0.9 * 94.0/122.0, &
-                                    (0.083 + 0.21 * 0.98**((wombat%sedo2(i,j) - wombat%sedno3(i,j))/mmol_m3_to_mol_kg)))
-        wombat%fdenit(i,j) = wombat%det_sed_denit(i,j) * 122.0/94.0 / (wombat%det_sed_remin(i,j) + epsi)
+        !   Stoichiometry of 105.6 mol NO3 used per 122 mol organic carbon oxidised (Paulmier et al, 2009 BG)
+        wombat%fdenit(i,j) = min(0.9, 122.0/105.6 * (0.083 + 0.21 &
+                           * 0.98**((wombat%sedo2(i,j) - wombat%sedno3(i,j))/mmol_m3_to_mol_kg)))
+        no3lim = 1.0 - exp(-max(0.0, wombat%sedno3(i,j))/mmol_m3_to_mol_kg)
+        wombat%det_sed_denit(i,j) = wombat%det_sed_remin(i,j) * wombat%fdenit(i,j) * no3lim
       else
         wombat%det_sed_denit(i,j) = 0.0 ! [mol/m2/s]
         wombat%fdenit(i,j) = 0.0
       endif
 
+      !!!~~~ Oxic remineralisation ~~~!!!
+      o2lim = 1.0 - exp(-max(0.0, wombat%sedo2(i,j))/mmol_m3_to_mol_kg)
+      wombat%det_sed_aerob(i,j) = wombat%det_sed_remin(i,j) * (1.0 - wombat%fdenit(i,j)) * o2lim
+
+      !!!~~~ Real remineralisation rate and fdenit in sediments ~~~!!!
+      wombat%det_sed_remin(i,j) = wombat%det_sed_denit(i,j) + wombat%det_sed_aerob(i,j)
+      wombat%fdenit(i,j) = wombat%det_sed_denit(i,j) / (wombat%det_sed_remin(i,j) + epsi)
+      !wombat%detfe_sed_remin(i,j) = wombat%det_sed_remin(i,j) &
+      !                            * wombat%p_detfe_sediment(i,j,1)/(wombat%p_det_sediment(i,j,1) + epsi)
+
+      !!!~~~ CaCO3 dissolution ~~~!!!
+      if (do_caco3_dynamics) then
+        wombat%caco3_sed_remin(i,j) = wombat%caco3lrem_sed * fbc * wombat%p_caco3_sediment(i,j,1) &
+                                      * max((1.0-wombat%omegamax_sed), (1.0-wombat%sedomega_cal(i,j)))**(wombat%caco3rem_sedexp)
+      else
+        wombat%caco3_sed_remin(i,j) = wombat%caco3lrem_sed * fbc * wombat%p_caco3_sediment(i,j,1) &
+                                      * (1.0 - 0.2081)**(wombat%caco3rem_sedexp)
+      endif
+
       ! Remineralisation of sediments to supply nutrient fields.
       ! btf values are positive from the water column into the sediment.
-      wombat%b_no3(i,j) = -16./122. * wombat%det_sed_remin(i,j) + wombat%det_sed_denit(i,j) ! [mol/m2/s]
-      wombat%b_o2(i,j) = 164./122. * wombat%det_sed_remin(i,j) * (1.0 - wombat%fdenit(i,j)) ! [mol/m2/s]
+      wombat%b_no3(i,j) = -16./122. * wombat%det_sed_remin(i,j) &
+                        + 105.6/122.0 * wombat%det_sed_denit(i,j) ! [mol/m2/s]
+      wombat%b_o2(i,j) = 164./122. * wombat%det_sed_aerob(i,j) ! [mol/m2/s]
       wombat%b_dic(i,j) = -1.0 * wombat%det_sed_remin(i,j) - wombat%caco3_sed_remin(i,j) ! [mol/m2/s]
       wombat%b_fe(i,j) = -1.0 * wombat%detfe_sed_remin(i,j) ! [mol/m2/s]
       wombat%b_alk(i,j) = -2.0 * wombat%caco3_sed_remin(i,j) - wombat%b_no3(i,j) ! [mol/m2/s]
@@ -3687,16 +4010,16 @@ module generic_WOMBATlite
       used = g_send_data(wombat%id_fescaven, wombat%fescaven, model_time, &
           rmask=grid_tmask, is_in=isc, js_in=jsc, ks_in=1, ie_in=iec, je_in=jec, ke_in=nk)
 
-    if (wombat%id_fescadet > 0) &
-      used = g_send_data(wombat%id_fescadet, wombat%fescadet, model_time, &
-          rmask=grid_tmask, is_in=isc, js_in=jsc, ks_in=1, ie_in=iec, je_in=jec, ke_in=nk)
-
     if (wombat%id_fecoag2det > 0) &
       used = g_send_data(wombat%id_fecoag2det, wombat%fecoag2det, model_time, &
           rmask=grid_tmask, is_in=isc, js_in=jsc, ks_in=1, ie_in=iec, je_in=jec, ke_in=nk)
 
     if (wombat%id_fesources > 0) &
       used = g_send_data(wombat%id_fesources, wombat%fesources, model_time, &
+          rmask=grid_tmask, is_in=isc, js_in=jsc, ks_in=1, ie_in=iec, je_in=jec, ke_in=nk)
+
+    if (wombat%id_fefloorsrc > 0) &
+      used = g_send_data(wombat%id_fefloorsrc, wombat%fefloorsrc, model_time, &
           rmask=grid_tmask, is_in=isc, js_in=jsc, ks_in=1, ie_in=iec, je_in=jec, ke_in=nk)
 
     if (wombat%id_fesinks > 0) &
@@ -3783,6 +4106,10 @@ module generic_WOMBATlite
       used = g_send_data(wombat%id_detremi, wombat%detremi, model_time, &
           rmask=grid_tmask, is_in=isc, js_in=jsc, ks_in=1, ie_in=iec, je_in=jec, ke_in=nk)
 
+    if (wombat%id_detferemi > 0) &
+      used = g_send_data(wombat%id_detferemi, wombat%detferemi, model_time, &
+          rmask=grid_tmask, is_in=isc, js_in=jsc, ks_in=1, ie_in=iec, je_in=jec, ke_in=nk)
+
     if (wombat%id_pic2poc > 0) &
       used = g_send_data(wombat%id_pic2poc, wombat%pic2poc, model_time, &
           rmask=grid_tmask, is_in=isc, js_in=jsc, ks_in=1, ie_in=iec, je_in=jec, ke_in=nk)
@@ -3827,8 +4154,12 @@ module generic_WOMBATlite
       used = g_send_data(wombat%id_det_sed_remin, wombat%det_sed_remin, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
+    if (wombat%id_det_sed_aerob > 0) &
+      used = g_send_data(wombat%id_det_sed_aerob, wombat%det_sed_aerob, model_time, &
+          rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+
     if (wombat%id_det_sed_denit > 0) &
-      used = g_send_data(wombat%id_det_sed_denit, wombat%det_sed_denit, model_time, &
+      used = g_send_data(wombat%id_det_sed_denit, wombat%det_sed_denit * 105.6/122.0, model_time, &
           rmask=grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
 
     if (wombat%id_fdenit > 0) &
@@ -4053,8 +4384,8 @@ module generic_WOMBATlite
 
       ! jgj 2015/05/14 impose temperature and salinity bounds for o2sat
       sal = min(42.0, max(0.0, sal))
-      tt = 298.15 - min(40.0, max(0.0, ST))
-      tk = 273.15 + min(40.0, max(0.0, ST))
+      tt = 298.15 - min(40.0, max(-2.0, ST))
+      tk = 273.15 + min(40.0, max(-2.0, ST))
       ts = log(tt / tk)
       ts2 = ts  * ts
       ts3 = ts2 * ts
@@ -4176,9 +4507,9 @@ module generic_WOMBATlite
     allocate(wombat%ligK(isd:ied, jsd:jed, 1:nk)); wombat%ligK(:,:,:)=0.0
     allocate(wombat%fecol(isd:ied, jsd:jed, 1:nk)); wombat%fecol(:,:,:)=0.0
     allocate(wombat%fescaven(isd:ied, jsd:jed, 1:nk)); wombat%fescaven(:,:,:)=0.0
-    allocate(wombat%fescadet(isd:ied, jsd:jed, 1:nk)); wombat%fescadet(:,:,:)=0.0
     allocate(wombat%fecoag2det(isd:ied, jsd:jed, 1:nk)); wombat%fecoag2det(:,:,:)=0.0
     allocate(wombat%fesources(isd:ied, jsd:jed, 1:nk)); wombat%fesources(:,:,:)=0.0
+    allocate(wombat%fefloorsrc(isd:ied, jsd:jed, 1:nk)); wombat%fefloorsrc(:,:,:)=0.0
     allocate(wombat%fesinks(isd:ied, jsd:jed, 1:nk)); wombat%fesinks(:,:,:)=0.0
     allocate(wombat%phy_feupreg(isd:ied, jsd:jed, 1:nk)); wombat%phy_feupreg(:,:,:)=0.0
     allocate(wombat%phy_fedoreg(isd:ied, jsd:jed, 1:nk)); wombat%phy_fedoreg(:,:,:)=0.0
@@ -4200,6 +4531,7 @@ module generic_WOMBATlite
     allocate(wombat%zooegesdet(isd:ied, jsd:jed, 1:nk)); wombat%zooegesdet(:,:,:)=0.0
     allocate(wombat%reminr(isd:ied, jsd:jed, 1:nk)); wombat%reminr(:,:,:)=0.0
     allocate(wombat%detremi(isd:ied, jsd:jed, 1:nk)); wombat%detremi(:,:,:)=0.0
+    allocate(wombat%detferemi(isd:ied, jsd:jed, 1:nk)); wombat%detferemi(:,:,:)=0.0
     allocate(wombat%pic2poc(isd:ied, jsd:jed, 1:nk)); wombat%pic2poc(:,:,:)=0.0
     allocate(wombat%dissratcal(isd:ied, jsd:jed, 1:nk)); wombat%dissratcal(:,:,:)=0.0
     allocate(wombat%dissratara(isd:ied, jsd:jed, 1:nk)); wombat%dissratara(:,:,:)=0.0
@@ -4209,14 +4541,18 @@ module generic_WOMBATlite
     allocate(wombat%aradiss(isd:ied, jsd:jed, 1:nk)); wombat%aradiss(:,:,:)=0.0
     allocate(wombat%pocdiss(isd:ied, jsd:jed, 1:nk)); wombat%pocdiss(:,:,:)=0.0
     allocate(wombat%det_sed_remin(isd:ied, jsd:jed)); wombat%det_sed_remin(:,:)=0.0
+    allocate(wombat%det_sed_aerob(isd:ied, jsd:jed)); wombat%det_sed_aerob(:,:)=0.0
     allocate(wombat%det_sed_denit(isd:ied, jsd:jed)); wombat%det_sed_denit(:,:)=0.0
+    allocate(wombat%det_sed_burial(isd:ied, jsd:jed)); wombat%det_sed_burial(:,:)=0.0
     allocate(wombat%det_btm(isd:ied, jsd:jed)); wombat%det_btm(:,:)=0.0
     allocate(wombat%fbury(isd:ied, jsd:jed)); wombat%fbury(:,:)=0.0
     allocate(wombat%ffebury(isd:ied, jsd:jed)); wombat%ffebury(:,:)=0.0
     allocate(wombat%fdenit(isd:ied, jsd:jed)); wombat%fdenit(:,:)=0.0
     allocate(wombat%detfe_sed_remin(isd:ied, jsd:jed)); wombat%detfe_sed_remin(:,:)=0.0
+    allocate(wombat%detfe_sed_burial(isd:ied, jsd:jed)); wombat%detfe_sed_burial(:,:)=0.0
     allocate(wombat%detfe_btm(isd:ied, jsd:jed)); wombat%detfe_btm(:,:)=0.0
     allocate(wombat%caco3_sed_remin(isd:ied, jsd:jed)); wombat%caco3_sed_remin(:,:)=0.0
+    allocate(wombat%caco3_sed_burial(isd:ied, jsd:jed)); wombat%caco3_sed_burial(:,:)=0.0
     allocate(wombat%caco3_btm(isd:ied, jsd:jed)); wombat%caco3_btm(:,:)=0.0
     allocate(wombat%zw(isd:ied, jsd:jed, 1:nk)); wombat%zw(:,:,:)=0.0
     allocate(wombat%zm(isd:ied, jsd:jed, 1:nk)); wombat%zm(:,:,:)=0.0
@@ -4295,9 +4631,9 @@ module generic_WOMBATlite
         wombat%ligK, &
         wombat%fecol, &
         wombat%fescaven, &
-        wombat%fescadet, &
         wombat%fecoag2det, &
         wombat%fesources, &
+        wombat%fefloorsrc, &
         wombat%fesinks, &
         wombat%phy_feupreg, &
         wombat%phy_fedoreg, &
@@ -4319,6 +4655,7 @@ module generic_WOMBATlite
         wombat%zooegesdet, &
         wombat%reminr, &
         wombat%detremi, &
+        wombat%detferemi, &
         wombat%pic2poc, &
         wombat%dissratcal, &
         wombat%dissratara, &
@@ -4328,14 +4665,18 @@ module generic_WOMBATlite
         wombat%aradiss, &
         wombat%pocdiss, &
         wombat%det_sed_remin, &
+        wombat%det_sed_aerob, &
         wombat%det_sed_denit, &
+        wombat%det_sed_burial, &
         wombat%det_btm, &
         wombat%fbury, &
         wombat%ffebury, &
         wombat%fdenit, &
         wombat%detfe_sed_remin, &
+        wombat%detfe_sed_burial, &
         wombat%detfe_btm, &
         wombat%caco3_sed_remin, &
+        wombat%caco3_sed_burial, &
         wombat%caco3_btm, &
         wombat%zw, &
         wombat%zm)
