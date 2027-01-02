@@ -1437,9 +1437,9 @@ module generic_WOMBATlite
     !-----------------------------------------------------------------------
     call g_tracer_add_param('phyqmor', wombat%phyqmor, 0.05/86400.0)
 
-    ! Phytoplankton biomass threshold to scale recycling [mmolC/m3]
+    ! Phytoplankton biomass threshold to scale recycling & accelerate sinking [mmolC/m3]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('phybiot', wombat%phybiot, 0.6)
+    call g_tracer_add_param('phybiot', wombat%phybiot, 1.0)
 
     ! Trichodesmium initial slope of P-I curve [mol C (mol Chl)-1 (W m-2)-1]
     !-----------------------------------------------------------------------
@@ -1540,7 +1540,7 @@ module generic_WOMBATlite
 
     ! Base detritus sinking rate coefficient [m/s]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('wdetbio', wombat%wdetbio, 25.0/86400.0)
+    call g_tracer_add_param('wdetbio', wombat%wdetbio, 15.0/86400.0)
 
     ! Detritus maximum sinking rate coefficient [m/s]
     !-----------------------------------------------------------------------
@@ -1556,12 +1556,13 @@ module generic_WOMBATlite
     call g_tracer_add_param('wdetballast', wombat%wdetballast, 10.0/86400.0)
 
     ! Depth at which detrital sinking rate reaches its maximum [m]
+    ! - We set this to +inf to disable the depth-dependence of detrital sinking
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('wdetzscale', wombat%wdetzscale, 5000.0)
+    call g_tracer_add_param('wdetzscale', wombat%wdetzscale, 1.0E20)
 
     ! Base CaCO3 sinking rate coefficient [m/s]
     !-----------------------------------------------------------------------
-    call g_tracer_add_param('wcaco3', wombat%wcaco3, 12.5/86400.0)
+    call g_tracer_add_param('wcaco3', wombat%wcaco3, 7.5/86400.0)
 
     ! CaCO3 remineralisation rate constant [1/s]
     !-----------------------------------------------------------------------

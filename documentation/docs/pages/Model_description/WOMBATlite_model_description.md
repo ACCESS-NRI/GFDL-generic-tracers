@@ -260,7 +260,7 @@ The model carries tracers in [mol kg<sup>-1</sup>]. That is, moles of solute/tra
 | `phymaxqf`         | Phytoplankton maximum Fe:C quota [mol/mol]                                  | 50e-6              |
 | `phylmor`          | Phytoplankton linear mortality rate constant [s⁻¹]                          | 0.0035/86400.0     |
 | `phyqmor`          | Phytoplankton quadratic mortality rate constant [(mmolC/m³)⁻¹ s⁻¹]          | 0.05/86400.0       |
-| `phybiot`          | Phytoplankton biomass threshold [mmolC/m³]                                  | 0.6                |
+| `phybiot`          | Phytoplankton biomass threshold [mmolC/m³]                                  | 1.0                |
 | `alphabio_tri`     | Trichodesmium initial slope of P–I curve [(W/m²)⁻¹ (mg/mg)⁻¹]               | 1.8                |
 | `trikf`            | Trichodesmium half saturation constant for iron uptake [µmolFe/m³]          | 0.125              |
 | `trichlc`          | Trichodesmium chlorophyll to carbon ratio [mol Chl (mol C)<sup>-1</sup>]   | 0.01               |
@@ -281,12 +281,12 @@ The model carries tracers in [mol kg<sup>-1</sup>]. That is, moles of solute/tra
 | `zoolmor`          | Zooplankton respiration rate [s⁻¹]                                          | 0.001/86400.0      |
 | `zooqmor`          | Zooplankton quadratic mortality [(mmolC/m³)⁻¹ s⁻¹]                          | 0.8/86400.0        |
 | `detqrem`          | Detritus remineralisation rate [(mmolC/m³)⁻¹ s⁻¹]                           | 0.3/86400.0        |
-| `wdetbio`          | Base detritus sinking rate [m/s]                                            | 25.0/86400.0       |
+| `wdetbio`          | Base detritus sinking rate [m/s]                                            | 15.0/86400.0       |
 | `wdetmax`          | Maximum detritus sinking rate [m/s]                                         | 42.0/86400.0       |
 | `wdetphyexp`       | Sinking rate allometric exponent on phytoplankton biomass [dimensionless]   | 0.21               |
 | `wdetballast`      | Detritus sinking rate acceleration due to ballasting of CaCO3 [m/s]         | 10.0/86400.0       |
-| `wdetzscale`       | Depth at which detrital sinking rate reaches its maximum [m]                | 5000.0             |
-| `wcaco3`           | CaCO₃ sinking rate [m/s]                                                    | 12.5/86400.0       |
+| `wdetzscale`       | Depth at which detrital sinking rate reaches its maximum [m]                | 1.0E20             |
+| `wcaco3`           | CaCO₃ sinking rate [m/s]                                                    | 7.5/86400.0        |
 | `caco3lrem`        | Base CaCO₃ remineralisation [s⁻¹]                                           | 0.01/86400.0       |
 | `f_inorg`          | Base inorganic fraction of CaCO₃ within detritus [molC/molC]                | 0.045              |
 | `pic2pocmax`       | Maximum fraction of PIC to POC during production of CaCO3 [molC/molC]       | 0.30               |
