@@ -425,7 +425,6 @@ The model carries tracers in [mol kg-1]. That is, moles of solute/tracer per kil
 | `mespreyswitch`    | Meso-zooplankton prey switching exponent                                    | 2.0           | dimensionless                                                        |
 | `detqrem`          | Detritus hydrolysation rate                                                 | 1.0/86400.0   | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>                  |
 | `docqrem`          | Dissolved organic matter remineralisation rate                              | 0.01/86400.0   | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>                  |
-| `detlrem_sed`      | Sediment detritus hydrolysation rate                                        | 0.005/86400.0 | s<sup>-1</sup>                                                       |
 | `sdetphi`          | Porosity (small detritus)                                                   | 0.10          | dimensionless                                                        |
 | `ldetphi`          | Porosity (large detritus)                                                   | 0.95          | dimensionless                                                        |
 | `detrho`           | Detritus density                                                            | 1250          | kg m<sup>-3</sup>                                                    |
@@ -435,8 +434,6 @@ The model carries tracers in [mol kg-1]. That is, moles of solute/tracer per kil
 | `diarad0`          | Micro-phytoplankton mean radius                                             | 100            | µm                                                                   |
 | `zoorad0`          | Micro-zooplankton mean radius                                               | 32            | µm                                                                   |
 | `mesrad0`          | Meso-zooplankton mean radius                                                | 650          | µm                                                                   |
-| `caco3lrem`        | CaCO<sub>3</sub> dissolution rate                                           | 0.01/86400.0  | s<sup>-1</sup>                                                       |
-| `caco3lrem_sed`    | Sediment CaCO<sub>3</sub> dissolution rate                                  | 0.01/86400.0  | s<sup>-1</sup>                                                       |
 | `f_inorg`          | Base inorganic fraction (PIC:POC ratio)                                     | 0.04          | mol CaCO3 (mol C)<sup>-1</sup>                                       |
 | `disscal`          | Calcite dissolution rate                                                    | 0.35/86400.0  | s<sup>-1</sup>                                                       |
 | `dissara`          | Aragonite dissolution rate                                                  | 0.02/86400.0  | s<sup>-1</sup>                                                       |
@@ -445,6 +442,16 @@ The model carries tracers in [mol kg-1]. That is, moles of solute/tracer per kil
 | `ligW`             | Weak ligand concentration                                                   | 2.0           | µmol m<sup>-3</sup>                                                  |
 | `ligS`             | Strong ligand concentration                                                 | 0.7           | µmol m<sup>-3</sup>                                                  |
 | `dfefloor`         | Minimum open water concentration of dissolved iron (detection limit)        | 0.040         | µmol Fe m<sup>-3</sup>                                               |
+| `detlrem_sed`      | Sediment detritus remineralisation                                          | 0.001/86400.0 | s<sup>-1</sup>                                                       |
+| `detfelrem_sed`    | Sediment detrital iron remineralisation                                     | 0.01/86400.0  | s<sup>-1</sup>                                                       |
+| `caco3lrem`        | Base CaCO₃ remineralisation                                                 | 0.01/86400.0  | s<sup>-1</sup>                                                       |
+| `caco3lrem_sed`    | Sediment CaCO₃ remineralisation                                             | 0.001/86400.0 | s<sup>-1</sup>                                                       |
+| `omegamax_sed`     | Omega ceiling in sediments                                                  | 0.9           | dimensionless                                                        |
+| `caco3rem_sedexp`  | Exponent for CaCO3 dissolution due to undersaturation in sediments          | 4.5           | dimensionless                                                        |
+| `detsedimentmax`   | Maximum allowable concentration of detrital carbon in active pool           | 1.0           | mmol m<sup>-2</sup>                                                  |
+| `detfesedimentmax` | Maximum allowable concentration of detrital iron in active pool             | 0.001         | mmol m<sup>-2</sup>                                                  |
+| `detsisedimentmax` | Maximum allowable concentration of detrital silica in active pool           | 1.0           | mmol m<sup>-2</sup>                                                  |
+| `caco3sedimentmax` | Maximum allowable concentration of CaCO3 carbon in active pool              | 1.0           | mmol m<sup>-2</sup>                                                  |
 | `detfesedfloor`    | Minimum detrital iron sediment reservoir in shallow (≤200m) columns         | 30.0          | µmol Fe m<sup>-2</sup>                                               |
 | `ffeburymax`       | Maximum fraction of particulate iron permanently buried                     | 0.90          | dimensionless                                                        |
 | `ffeburymin`       | Minimum fraction of particulate iron permanently buried                     | 0.50          | dimensionless                                                        |
@@ -466,6 +473,9 @@ The model carries tracers in [mol kg-1]. That is, moles of solute/tracer per kil
 | `aoxkn`            | Anammox NH<sub>4</sub> half-saturation coefficient                          | 0.5           | mmol N m<sup>-3</sup>                                                |
 | `aoxmumax`         | Anammox maximum growth rate                                                 | 0.0025/86400  | s<sup>-1</sup>                                                       |
 | `bottom_thickness` | Bottom layer thickness                                                      | 0.1           | m                                                                    |
+| `fburymin`         | Minimum fraction of particulate carbon permanently buried                   | 0.05          | dimensionless |
+| `fburyscaler`      | Scaler on fraction of particulate carbon permanently buried                 | 0.70          | dimensionless |
+| `fburykflux`      | Half-saturation coefficient for the burial of detrital carbon                | 7.0           | mmol C m<sup>-2</sup> day<sup>-2</sup>                                               |
 
 
 ---
@@ -2715,11 +2725,17 @@ The fraction of organic matter buried (`fbury(i,j)`, $F_{bury}^{C}$, [dimensionl
 
 $$
 \begin{align}
-F_{bury}^{C} =& \quad 0.013 + 0.53 \dfrac{\left(f_{org}\right)^{2}}{\left(7 + f_{org}\right)^{2}}
+F_{bury}^{C} =& \quad F_{bury}^{C,min} + F_{bury}^{C,scaler} \dfrac{\left(f_{org}\right)^{2}}{\left(F_{bury}^{C,K} + f_{org}\right)^{2}}
 \end{align}
 $$
 
-where $f_{org}$ is the rain rate of organic carbon detritus on the seafloor in [mmol C m<sup>-2</sup> s<sup>-1</sup>]. As organic matter rains down at a more rapid rate, the fraction of incident organic carbon, organic iron and $CaCO_3$ that is buried increases.
+_where_ <br>
+- $f_{org}$ is the rain rate of organic carbon detritus on the seafloor in [mmol C m<sup>-2</sup> s<sup>-1</sup>].  <br>
+- $F_{bury}^{C,min}$ is the minimum fraction of organic carbon buried on contact with the sea floor (`fburymin`, [mol C (mol C)<sup>-1</sup>]). <br>
+- $F_{bury}^{C,scaler}$ is the scaler increasing organic carbon burial with rain rate (`fburyscaler`, [mol C (mol C)<sup>-1</sup>]). <br>
+- $F_{bury}^{C,K}$ is the half-saturation constant for the burial of detrital carbon (`fburykflux`, [mol C m<sup>-2</sup> day<sup>-1</sup>]).
+
+As organic matter rains down at a more rapid rate, the fraction of incident organic carbon, silica and $CaCO_3$ that is buried increases.
 
 The burial of iron that sinks to the sediment is treated differently to organic matter. According to [Dale et al. (2015)](https://doi.org/10.1002/2014GB005017), the flux of iron from the sediments into the overlying water column is a function of oxygen and the amount of organic carbon being remineralised in the sediment, with oxic sediments having much lower fluxes than reducing, anoxic sediments. We derive instead an estimate of the fraction of iron that is permanently buried (`ffebury(i,j)`, $F_{bury}^{Fe}$, [dimensionless]) from their relationship. Specifically, the fraction of iron that rains onto the sedimment and is permanently buried is equal to:
 

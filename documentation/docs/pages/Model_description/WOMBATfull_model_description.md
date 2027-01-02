@@ -440,50 +440,50 @@ The model carries tracers in [mol kg-1]. That is, moles of solute/tracer per kil
 
 | Parameter          | Description                                                                 | Value         | Units                                                                |
 | ------------------ | --------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------- |
-| `alphabio_phy`     | Initial slope of P–I curve (nano-phytoplankton)                             | 1.5           | mol C (mol Chl)<sup>-1</sup> (W m<sup>-2</sup>)<sup>-1</sup>         |
-| `abioa_phy`        | Max growth rate parameter a (nano-phytoplankton)                            | 0.7/86400.0   | s<sup>-1</sup>                                                       |
-| `bbioa_phy`        | Max growth rate parameter b (nano-phytoplankton) (Q10 = b^(10))             | 1.055         | dimensionless                                                        |
+| `alphabio_phy`     | Initial slope of P–I curve (nano-phytoplankton)                             | 3.5           | mol C (mol Chl)<sup>-1</sup> (W m<sup>-2</sup>)<sup>-1</sup>         |
+| `abioa_phy`        | Max growth rate parameter a (nano-phytoplankton)                            | 1.25/86400.0  | s<sup>-1</sup>                                                       |
+| `bbioa_phy`        | Max growth rate parameter b (nano-phytoplankton) (Q10 = b^(10))             | 1.050         | dimensionless                                                        |
 | `phyprefnh4`       | NH<sub>4</sub> preference over NO<sub>3</sub> (nano-phytoplankton)          | 5.0           | dimensionless                                                        |
-| `phykn`            | Half-saturation coefficient N uptake (nano-phytoplankton)                   | 1.0           | mmol N m<sup>-3</sup>                                                |
-| `phykf`            | Half-saturation coefficient Fe uptake (nano-phytoplankton)                  | 1.0           | µmol Fe m<sup>-3</sup>                                               |
-| `phyminqc`         | Min Chl:C (nano-phytoplankton)                                              | 0.008         | mol Chl (mol C)<sup>-1</sup>                                         |
-| `phymaxqc`         | Max Chl:C (nano-phytoplankton)                                              | 0.065         | mol Chl (mol C)<sup>-1</sup>                                         |
+| `phykn`            | Half-saturation coefficient N uptake (nano-phytoplankton)                   | 1.5           | mmol N m<sup>-3</sup>                                                |
+| `phykf`            | Half-saturation coefficient Fe uptake (nano-phytoplankton)                  | 0.7           | µmol Fe m<sup>-3</sup>                                               |
+| `phyminqc`         | Min Chl:C (nano-phytoplankton)                                              | 0.004         | mol Chl (mol C)<sup>-1</sup>                                         |
+| `phymaxqc`         | Max Chl:C (nano-phytoplankton)                                              | 0.025         | mol Chl (mol C)<sup>-1</sup>                                         |
 | `phyoptqf`         | Optimal Fe:C (nano-phytoplankton)                                           | 10e-6         | mol Fe (mol C)<sup>-1</sup>                                          |
 | `phymaxqf`         | Max Fe:C (nano-phytoplankton)                                               | 50e-6         | mol Fe (mol C)<sup>-1</sup>                                          |
-| `phylmor`          | Linear mortality rate (nano-phytoplankton)                                  | 0.001/86400.0 | s<sup>-1</sup>                                                       |
+| `phylmor`          | Linear mortality rate (nano-phytoplankton)                                  | 0.0025/86400.0 | s<sup>-1</sup>                                                       |
 | `phyqmor`          | Quadratic mortality rate (nano-phytoplankton)                               | 0.05/86400.0  | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>                  |
-| `phybiot`          | Biomass threshold (nano-phytoplankton)                                      | 1.0           | mmol C m<sup>-3</sup>                                                |
-| `alphabio_dia`     | Initial slope of P–I curve (micro-phytoplankton)                            | 2.5           | mol C (mol Chl)<sup>-1</sup> (W m<sup>-2</sup>)<sup>-1</sup>         |
-| `abioa_dia`        | Max growth rate parameter a (micro-phytoplankton)                           | 1.0/86400.0   | s<sup>-1</sup>                                                       |
-| `bbioa_dia`        | Max growth rate parameter b (micro-phytoplankton) (Q10 = b^(10))            | 1.070         | dimensionless                                                        |
+| `phybiot`          | Biomass threshold (nano-phytoplankton)                                      | 0.6           | mmol C m<sup>-3</sup>                                                |
+| `alphabio_dia`     | Initial slope of P–I curve (micro-phytoplankton)                            | 3.0           | mol C (mol Chl)<sup>-1</sup> (W m<sup>-2</sup>)<sup>-1</sup>         |
+| `abioa_dia`        | Max growth rate parameter a (micro-phytoplankton)                           | 1.40/86400.0  | s<sup>-1</sup>                                                       |
+| `bbioa_dia`        | Max growth rate parameter b (micro-phytoplankton) (Q10 = b^(10))            | 1.060         | dimensionless                                                        |
 | `diaprefnh4`       | NH<sub>4</sub> preference over NO<sub>3</sub> (micro-phytoplankton)         | 5.0           | dimensionless                                                        |
-| `diakn`            | Half-saturation coefficient N uptake (micro-phytoplankton)                  | 2.4           | mmol N m<sup>-3</sup>                                                |
-| `diakf`            | Half-saturation coefficient Fe uptake (micro-phytoplankton)                 | 2.7           | µmol Fe m<sup>-3</sup>                                               |
-| `diaks`            | Half-saturation coefficient Si uptake (micro-phytoplankton)                 | 6.7           | mmol Si m<sup>-3</sup>                                               |
+| `diakn`            | Half-saturation coefficient N uptake (micro-phytoplankton)                  | 2.7           | mmol N m<sup>-3</sup>                                                |
+| `diakf`            | Half-saturation coefficient Fe uptake (micro-phytoplankton)                 | 1.0           | µmol Fe m<sup>-3</sup>                                               |
+| `diaks`            | Half-saturation coefficient Si uptake (micro-phytoplankton)                 | 6.6           | mmol Si m<sup>-3</sup>                                               |
 | `diaminqc`         | Min Chl:C (micro-phytoplankton)                                             | 0.004         | mol Chl (mol C)<sup>-1</sup>                                         |
-| `diamaxqc`         | Max Chl:C (micro-phytoplankton)                                             | 0.060         | mol Chl (mol C)<sup>-1</sup>                                         |
+| `diamaxqc`         | Max Chl:C (micro-phytoplankton)                                             | 0.045         | mol Chl (mol C)<sup>-1</sup>                                         |
 | `diaoptqf`         | Optimal Fe:C (micro-phytoplankton)                                          | 10e-6         | mol Fe (mol C)<sup>-1</sup>                                          |
-| `diamaxqf`         | Max Fe:C (micro-phytoplankton)                                              | 65e-6         | mol Fe (mol C)<sup>-1</sup>                                          |
+| `diamaxqf`         | Max Fe:C (micro-phytoplankton)                                              | 50e-6         | mol Fe (mol C)<sup>-1</sup>                                          |
 | `diaminqs`         | Min Si:C (micro-phytoplankton)                                              | 0.04          | mol Si (mol C)<sup>-1</sup>                                          |
 | `diaoptqs`         | Optimal Si:C (micro-phytoplankton)                                          | 0.13          | mol Si (mol C)<sup>-1</sup>                                          |
-| `diamaxqs`         | Max Si:C (micro-phytoplankton)                                              | 0.60          | mol Si (mol C)<sup>-1</sup>                                          |
-| `diaVmaxs`         | Max Si uptake (micro-phytoplankton)                                         | 0.1/86400.0   | mol Si (mol C)<sup>-1</sup> s<sup>-1</sup>                           |
-| `dialmor`          | Linear mortality rate (micro-phytoplankton)                                 | 0.001/86400.0 | s<sup>-1</sup>                                                       |
+| `diamaxqs`         | Max Si:C (micro-phytoplankton)                                              | 0.42          | mol Si (mol C)<sup>-1</sup>                                          |
+| `diaVmaxs`         | Max Si uptake (micro-phytoplankton)                                         | 0.14/86400.0  | mol Si (mol C)<sup>-1</sup> s<sup>-1</sup>                           |
+| `dialmor`          | Linear mortality rate (micro-phytoplankton)                                 | 0.0025/86400.0 | s<sup>-1</sup>                                                       |
 | `diaqmor`          | Quadratic mortality rate (micro-phytoplankton)                              | 0.05/86400.0  | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>                  |
-| `diabiot`          | Biomass threshold (micro-phytoplankton)                                     | 0.5           | mmol C m<sup>-3</sup>                                                |
-| `alphabio_tri`     | Initial slope of P–I curve (trichodesmium)                                  | 1.8           | mol C (mol Chl)<sup>-1</sup> (W m<sup>-2</sup>)<sup>-1</sup>         |
+| `diabiot`          | Biomass threshold (micro-phytoplankton)                                     | 0.6           | mmol C m<sup>-3</sup>                                                |
+| `alphabio_tri`     | Initial slope of P–I curve (trichodesmium)                                  | 1.0           | mol C (mol Chl)<sup>-1</sup> (W m<sup>-2</sup>)<sup>-1</sup>         |
 | `trikf`            | Fe half-saturation coefficient (trichodesmium)                              | 0.125         | µmol Fe m<sup>-3</sup>                                               |
 | `trichlc`          | Chl:C (trichodesmium)                                                       | 0.01          | mol Chl (mol C)<sup>-1</sup>                                         |
 | `trin2c`           | N:C (trichodesmium)                                                         | 50/300        | mol N (mol C)<sup>-1</sup>                                           |
 | `chltau`           | Chlorophyll adjustment timescale                                            | 86400         | s                                                                    |
 | `overflow`         | Max DOC exudation fraction by phytoplankton                                 | 0.50          | dimensionless                                                        |
 | `bbioh`            | Heterotrophic growth scaling parameter b (Q10 = b^(10))                     | 1.072         | dimensionless                                                        |
-| `zooCingest`       | Micro-zooplankton C ingestion efficiency                                    | 0.70          | mol C (mol C)<sup>-1</sup>                                           |
-| `zooCassim`        | Micro-zooplankton C assimilation efficiency                                 | 0.40          | mol C (mol C)<sup>-1</sup>                                           |
-| `zooFeingest`      | Micro-zooplankton Fe ingestion efficiency                                   | 0.06          | mol Fe (mol Fe)<sup>-1</sup>                                         |
-| `zooFeassim`       | Micro-zooplankton Fe assimilation efficiency                                | 0.60          | mol Fe (mol Fe)<sup>-1</sup>                                         |
-| `zooexcrdom`       | Micro-zooplankton excretion fraction routed to DOM                          | 0.70          | dimensionless                                                        |
-| `zoogmax`          | Micro-zooplankton max grazing rate                                          | 3.3/86400.0   | s<sup>-1</sup>                                                       |
+| `zooCingest`       | Micro-zooplankton C ingestion efficiency                                    | 0.95          | mol C (mol C)<sup>-1</sup>                                           |
+| `zooCassim`        | Micro-zooplankton C assimilation efficiency                                 | 0.45          | mol C (mol C)<sup>-1</sup>                                           |
+| `zooFeingest`      | Micro-zooplankton Fe ingestion efficiency                                   | 0.20          | mol Fe (mol Fe)<sup>-1</sup>                                         |
+| `zooFeassim`       | Micro-zooplankton Fe assimilation efficiency                                | 0.82          | mol Fe (mol Fe)<sup>-1</sup>                                         |
+| `zooexcrdom`       | Micro-zooplankton excretion fraction routed to DOM                          | 0.35          | dimensionless                                                        |
+| `zoogmax`          | Micro-zooplankton max grazing rate                                          | 2.5/86400.0   | s<sup>-1</sup>                                                       |
 | `zooepslbac`       | Micro-zooplankton prey capture efficiency (sharing bacteria)                | 0.40/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
 | `zooepsobac`       | Micro-zooplankton prey capture efficiency (selfish bacteria)                | 0.40/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
 | `zooepssbac`       | Micro-zooplankton prey capture efficiency (scavenging bacteria)             | 0.40/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
@@ -496,122 +496,133 @@ The model carries tracers in [mol kg-1]. That is, moles of solute/tracer per kil
 | `zprefsbac`        | Micro-zooplankton preference (scavenging bacteria)                          | 1.0           | dimensionless                                                        |
 | `zprefaoa`         | Micro-zooplankton preference (AOA)                                          | 1.0           | dimensionless                                                        |
 | `zprefphy`         | Micro-zooplankton preference (nano-phytoplankton)                           | 1.0           | dimensionless                                                        |
-| `zprefdia`         | Micro-zooplankton preference (micro-phytoplankton)                          | 0.25          | dimensionless                                                        |
+| `zprefdia`         | Micro-zooplankton preference (micro-phytoplankton)                          | 0.70          | dimensionless                                                        |
 | `zprefsdet`        | Micro-zooplankton preference (small detritus)                               | 1.0           | dimensionless                                                        |
-| `zoolmor`          | Micro-zooplankton linear mortality rate                                     | 0.002/86400.0 | s<sup>-1</sup>                                                       |
+| `zoolmor`          | Micro-zooplankton linear mortality rate                                     | 0.02/86400.0 | s<sup>-1</sup>                                                       |
 | `zooqmor`          | Micro-zooplankton quadratic mortality rate                                  | 0.05/86400.0  | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>                  |
-| `zoopreyswitch`    | Micro-zooplankton prey switching exponent                                   | 1.8           | dimensionless                                                        |
-| `mesCingest`       | Meso-zooplankton C ingestion                                                | 0.75          | mol C (mol C)<sup>-1</sup>                                           |
-| `mesCassim`        | Meso-zooplankton C assimilation                                             | 0.50          | mol C (mol C)<sup>-1</sup>                                           |
-| `mesFeingest`      | Meso-zooplankton Fe ingestion                                               | 0.43          | mol Fe (mol Fe)<sup>-1</sup>                                         |
-| `mesFeassim`       | Meso-zooplankton Fe assimilation                                            | 0.75          | mol Fe (mol Fe)<sup>-1</sup>                                         |
-| `mesexcrdom`       | Meso-zooplankton excretion fraction routed to DOM                           | 0.35          | dimensionless                                                        |
-| `mesgmax`          | Meso-zooplankton maximum grazing rate                                       | 0.30/86400.0  | s<sup>-1</sup>                                                       |
-| `mesepslbac`       | Meso-zooplankton prey capture efficiency (sharing bacteria)                 | 0.11/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
-| `mesepsobac`       | Meso-zooplankton prey capture efficiency (selfish bacteria)                 | 0.11/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
-| `mesepssbac`       | Meso-zooplankton prey capture efficiency (scavenging bacteria)              | 0.11/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
-| `mesepsaoa`        | Meso-zooplankton prey capture efficiency (AOA)                              | 0.11/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
-| `mesepsphy`        | Meso-zooplankton prey capture efficiency (nano-phytoplankton)               | 0.11/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
-| `mesepsdia`        | Meso-zooplankton prey capture efficiency (micro-phytoplankton)              | 0.11/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
-| `mesepssdet`       | Meso-zooplankton prey capture efficiency (small detritus)                   | 0.11/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
-| `mesepsldet`       | Meso-zooplankton prey capture efficiency (large detritus)                   | 0.11/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
-| `mesepszoo`        | Meso-zooplankton prey capture efficiency (micro-zooplankton)                | 0.11/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
+| `zoopreyswitch`    | Micro-zooplankton prey switching exponent                                   | 2.0           | dimensionless                                                        |
+| `mesCingest`       | Meso-zooplankton C ingestion                                                | 0.85          | mol C (mol C)<sup>-1</sup>                                           |
+| `mesCassim`        | Meso-zooplankton C assimilation                                             | 0.575         | mol C (mol C)<sup>-1</sup>                                           |
+| `mesFeingest`      | Meso-zooplankton Fe ingestion                                               | 0.21          | mol Fe (mol Fe)<sup>-1</sup>                                         |
+| `mesFeassim`       | Meso-zooplankton Fe assimilation                                            | 0.65          | mol Fe (mol Fe)<sup>-1</sup>                                         |
+| `mesexcrdom`       | Meso-zooplankton excretion fraction routed to DOM                           | 0.12          | dimensionless                                                        |
+| `mesgmax`          | Meso-zooplankton maximum grazing rate                                       | 0.80/86400.0  | s<sup>-1</sup>                                                       |
+| `mesepslbac`       | Meso-zooplankton prey capture efficiency (sharing bacteria)                 | 0.175/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
+| `mesepsobac`       | Meso-zooplankton prey capture efficiency (selfish bacteria)                 | 0.175/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
+| `mesepssbac`       | Meso-zooplankton prey capture efficiency (scavenging bacteria)              | 0.175/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
+| `mesepsaoa`        | Meso-zooplankton prey capture efficiency (AOA)                              | 0.175/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
+| `mesepsphy`        | Meso-zooplankton prey capture efficiency (nano-phytoplankton)               | 0.175/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
+| `mesepsdia`        | Meso-zooplankton prey capture efficiency (micro-phytoplankton)              | 0.175/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
+| `mesepssdet`       | Meso-zooplankton prey capture efficiency (small detritus)                   | 0.175/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
+| `mesepsldet`       | Meso-zooplankton prey capture efficiency (large detritus)                   | 0.175/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
+| `mesepszoo`        | Meso-zooplankton prey capture efficiency (micro-zooplankton)                | 0.175/86400.0  | m<sup>6</sup> mmol<sup>-2</sup> s<sup>-1</sup>                       |
 | `mpreflbac`        | Meso-zooplankton preference (sharing bacteria)                              | 0.0           | dimensionless                                                        |
 | `mprefobac`        | Meso-zooplankton preference (selfish bacteria)                              | 0.0           | dimensionless                                                        |
 | `mprefsbac`        | Meso-zooplankton preference (scavenging bacteria)                           | 0.0           | dimensionless                                                        |
 | `mprefaoa`         | Meso-zooplankton preference (AOA)                                           | 0.0           | dimensionless                                                        |
-| `mprefphy`         | Meso-zooplankton preference (nano-phytoplankton)                            | 0.5           | dimensionless                                                        |
+| `mprefphy`         | Meso-zooplankton preference (nano-phytoplankton)                            | 0.1           | dimensionless                                                        |
 | `mprefdia`         | Meso-zooplankton preference (micro-phytoplankton)                           | 1.0           | dimensionless                                                        |
 | `mprefsdet`        | Meso-zooplankton preference (small detritus)                                | 1.0           | dimensionless                                                        |
 | `mprefldet`        | Meso-zooplankton preference (large detritus)                                | 1.0           | dimensionless                                                        |
 | `mprefzoo`         | Meso-zooplankton preference (micro-zooplankton)                             | 1.0           | dimensionless                                                        |
 | `meslmor`          | Meso-zooplankton linear mortality rate                                      | 0.002/86400.0 | s<sup>-1</sup>                                                       |
-| `mesqmor`          | Meso-zooplankton quadratic mortality rate                                   | 0.75/86400.0  | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>                  |
-| `mespreyswitch`    | Meso-zooplankton prey switching exponent                                    | 1.8           | dimensionless                                                        |
-| `detqrem`          | Detritus hydrolysation rate                                                 | 0.7/86400.0   | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>                  |
-| `detlrem_sed`      | Sediment detritus hydrolysation rate                                        | 0.005/86400.0 | s<sup>-1</sup>                                                       |
-| `sdetphi`          | Porosity (small detritus)                                                   | 0.25          | dimensionless                                                        |
-| `ldetphi`          | Porosity (large detritus)                                                   | 0.75          | dimensionless                                                        |
-| `detrho`           | Detritus density                                                            | 1375          | kg m<sup>-3</sup>                                                    |
+| `mesqmor`          | Meso-zooplankton quadratic mortality rate                                   | 0.25/86400.0  | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>                  |
+| `mespreyswitch`    | Meso-zooplankton prey switching exponent                                    | 2.0           | dimensionless                                                        |
+| `detqrem`          | Detritus hydrolysation rate                                                 | 1.0/86400.0   | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>                  |
+| `sdetphi`          | Porosity (small detritus)                                                   | 0.10          | dimensionless                                                        |
+| `ldetphi`          | Porosity (large detritus)                                                   | 0.95          | dimensionless                                                        |
+| `detrho`           | Detritus density                                                            | 1250          | kg m<sup>-3</sup>                                                    |
 | `caco3rho`         | CaCO3 density                                                               | 2710          | kg m<sup>-3</sup>                                                    |
 | `bsirho`           | Opal density                                                                | 2000          | kg m<sup>-3</sup>                                                    |
-| `phyrad0`          | Nano-phytoplankton mean radius                                              | 10            | µm                                                                   |
-| `diarad0`          | Micro-phytoplankton mean radius                                             | 50            | µm                                                                   |
-| `zoorad0`          | Micro-zooplankton mean radius                                               | 30            | µm                                                                   |
-| `mesrad0`          | Meso-zooplankton mean radius                                                | 1000          | µm                                                                   |
-| `caco3lrem`        | CaCO<sub>3</sub> dissolution rate                                           | 0.01/86400.0  | s<sup>-1</sup>                                                       |
-| `caco3lrem_sed`    | Sediment CaCO<sub>3</sub> dissolution rate                                  | 0.01/86400.0  | s<sup>-1</sup>                                                       |
+| `phyrad0`          | Nano-phytoplankton mean radius                                              | 15            | µm                                                                   |
+| `diarad0`          | Micro-phytoplankton mean radius                                             | 100           | µm                                                                   |
+| `zoorad0`          | Micro-zooplankton mean radius                                               | 32            | µm                                                                   |
+| `mesrad0`          | Meso-zooplankton mean radius                                                | 650           | µm                                                                   |
 | `f_inorg`          | Base inorganic fraction (PIC:POC ratio)                                     | 0.04          | mol CaCO3 (mol C)<sup>-1</sup>                                       |
-| `disscal`          | Calcite dissolution rate                                                    | 0.10/86400.0  | s<sup>-1</sup>                                                       |
-| `dissara`          | Aragonite dissolution rate                                                  | 0.10/86400.0  | s<sup>-1</sup>                                                       |
-| `dissdet`          | Fraction CaCO3 dissolved per detritus hydrolyzed                            | 0.20          | (mmol C m<sup>-3</sup>)<sup>-1</sup>                                       |
+| `disscal`          | Calcite dissolution rate                                                    | 0.35/86400.0  | s<sup>-1</sup>                                                       |
+| `dissara`          | Aragonite dissolution rate                                                  | 0.02/86400.0  | s<sup>-1</sup>                                                       |
+| `dissdet`          | Fraction CaCO3 dissolved per detritus hydrolyzed                            | 0.41          | (mmol C m<sup>-3</sup>)<sup>-1</sup>                                       |
 | `fgutdiss`         | Zooplankton gut CaCO3 dissolution efficiency                                | 0.80          | dimensionless                                                        |
-| `ligW`             | Weak ligand concentration                                                   | 1.7           | µmol m<sup>-3</sup>                                                  |
-| `ligS`             | Strong ligand concentration                                                 | 0.4           | µmol m<sup>-3</sup>                                                  |
-| `dfefloor`         | Minimum open water concentration of dissolved iron (detection limit)        | 0.025         | µmol Fe m<sup>-3</sup>                                               |
+| `ligW`             | Weak ligand concentration                                                   | 2.0           | µmol m<sup>-3</sup>                                                  |
+| `ligS`             | Strong ligand concentration                                                 | 0.7           | µmol m<sup>-3</sup>                                                  |
+| `dfefloor`         | Minimum open water concentration of dissolved iron (detection limit)        | 0.040         | µmol Fe m<sup>-3</sup>                                               |
+| `detlrem_sed`      | Sediment detritus remineralisation                                          | 0.001/86400.0 | s<sup>-1</sup>                                                       |
+| `detfelrem_sed`    | Sediment detrital iron remineralisation                                     | 0.01/86400.0  | s<sup>-1</sup>                                                       |
+| `caco3lrem`        | Base CaCO₃ remineralisation                                                 | 0.01/86400.0  | s<sup>-1</sup>                                                       |
+| `caco3lrem_sed`    | Sediment CaCO₃ remineralisation                                             | 0.001/86400.0 | s<sup>-1</sup>                                                       |
+| `omegamax_sed`     | Omega ceiling in sediments                                                  | 0.9           | dimensionless                                                        |
+| `caco3rem_sedexp`  | Exponent for CaCO3 dissolution due to undersaturation in sediments          | 4.5           | dimensionless                                                        |
+| `detsedimentmax`   | Maximum allowable concentration of detrital carbon in active pool           | 1.0           | mmol m<sup>-2</sup>                                                  |
+| `detfesedimentmax` | Maximum allowable concentration of detrital iron in active pool             | 0.001         | mmol m<sup>-2</sup>                                                  |
+| `detsisedimentmax` | Maximum allowable concentration of detrital silica in active pool           | 1.0           | mmol m<sup>-2</sup>                                                  |
+| `caco3sedimentmax` | Maximum allowable concentration of CaCO3 carbon in active pool              | 1.0           | mmol m<sup>-2</sup>                                                  |
 | `detfesedfloor`    | Minimum detrital iron sediment reservoir in shallow (≤200m) columns         | 30.0          | µmol Fe m<sup>-2</sup>                                               |
 | `ffeburymax`       | Maximum fraction of particulate iron permanently buried                     | 0.90          | dimensionless                                                        |
 | `ffeburymin`       | Minimum fraction of particulate iron permanently buried                     | 0.50          | dimensionless                                                        |
-| `kscav_dfe`        | Free dissolved iron scavenging rate                                         | 0.01/86400.0  | (mmol mass of particle m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>   |
-| `kcoag_dfe`        | Colloidal dissolved iron coagulation rate                                   | 1e-5/86400.0  | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>                  |
-| `kagg_col`         | Colloidal dissolved iron aggregation rate                                   | 0.1/86400.0   | s<sup>-1</sup>                                                       |
-| `kagg_kcol`        | Half-saturation coefficient for colloidal iron aggregation                  | 2.0           | µmol Fe m<sup>-3</sup>                                               |
-| `ksafe_dfe`        | Authigenic iron dissolution rate (small)                                    | 1e-4/86400    | s<sup>-1</sup>                                                       |
-| `klafe_dfe`        | Authigenic iron dissolution rate (large)                                    | 1e-4/86400    | s<sup>-1</sup>                                                       |
-| `wsafe`            | Authigenic iron sinking rate (small)                                        | 0.5/86400     | m s<sup>-1</sup>                                                     |
-| `wlafe`            | Authigenic iron sinking rate (large)                                        | 5.0/86400     | m s<sup>-1</sup>                                                     |
-| `bsi_alpha`        | Natural-log intercept of temperature-dependent biogenic silica dissolution  | -10           | ln(per hour)                                                         |
-| `bsi_fbac`         | Bacterial enhancement factor for silica dissolution                         | 10            | dimensionless                                                        |
-| `bsi_kbac`         | Half-saturation coefficient for bacterial enhancement of silica dissolution | 0.5           | mmol C m<sup>-3</sup>                                                |
-| `aoa_knh4`         | AOA NH<sub>4</sub> half-saturation coefficient                              | 0.08           | mmol N m<sup>-3</sup>                                                |
-| `aoa_poxy`         | AOA O<sub>2</sub> diffusive uptake limit                                    | 275/86400     | (mmol C biomass m<sup>3</sup>)<sup>-1</sup> s<sup>-1</sup>           |
-| `aoa_ynh4`         | AOA NH<sub>4</sub> demand per C biomass                                     | 11.0          | mol N (mol C)<sup>-1</sup>                                           |
-| `aoa_yoxy`         | AOA O<sub>2</sub> demand per C biomass                                      | 28.4          | mol O<sub>2</sub> (mol C)<sup>-1</sup>                               |
+| `kscav_dfe`        | Free dissolved iron scavenging rate                                         | 0.03/86400.0  | (mmol mass of particle m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>   |
+| `kcoag_dfe`        | Colloidal dissolved iron coagulation rate                                   | 3e-7/86400.0  | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>         |
+| `kagg_col`         | Colloidal dissolved iron aggregation rate                                   | 0.1/86400.0   | s<sup>-1</sup>                                              |
+| `kagg_kcol`        | Half-saturation coefficient for colloidal iron aggregation                  | 2.0           | µmol Fe m<sup>-3</sup>                                      |
+| `ksafe_dfe`        | Authigenic iron dissolution rate (small)                                    | 1e-4/86400    | s<sup>-1</sup>                                              |
+| `klafe_dfe`        | Authigenic iron dissolution rate (large)                                    | 1e-4/86400    | s<sup>-1</sup>                                              |
+| `wsafe`            | Authigenic iron sinking rate (small)                                        | 0.5/86400     | m s<sup>-1</sup>                                            |
+| `wlafe`            | Authigenic iron sinking rate (large)                                        | 5.0/86400     | m s<sup>-1</sup>                                            |
+| `bsi_alpha`        | Natural-log intercept of temperature-dependent biogenic silica dissolution  | -8.4           | ln(per hour)                                               |
+| `bsi_fbac`         | Bacterial enhancement factor for silica dissolution                         | 10            | dimensionless                                               |
+| `bsi_kbac`         | Half-saturation coefficient for bacterial enhancement of silica dissolution | 0.5           | mmol C m<sup>-3</sup>                                       |
+| `aoa_knh4`         | AOA NH<sub>4</sub> half-saturation coefficient                              | 0.08           | mmol N m<sup>-3</sup>                                      |
+| `aoa_poxy`         | AOA O<sub>2</sub> diffusive uptake limit                                    | 275/86400     | (mmol C biomass m<sup>3</sup>)<sup>-1</sup> s<sup>-1</sup>  |
+| `aoa_ynh4`         | AOA NH<sub>4</sub> demand per C biomass                                     | 11.0          | mol N (mol C)<sup>-1</sup>                                  |
+| `aoa_yoxy`         | AOA O<sub>2</sub> demand per C biomass                                      | 28.4          | mol O<sub>2</sub> (mol C)<sup>-1</sup>                      |
 | `aoa_C2N`       | AOA biomass carbon-to-nitrogen ratio                                           | 5.0           | mol C (mol N)<sup>-1</sup>                                  |
 | `aoa_C2Fe`      | AOA biomass carbon-to-iron ratio                                               | 1.0/20e-6     | mol C (mol Fe)<sup>-1</sup>                                 |
 | `aoalmor`       | AOA linear mortality rate constant                                             | 0.005/86400   | s<sup>-1</sup>                                              |
 | `aoaqmor`       | AOA quadratic mortality rate constant                                          | 0.001/86400   | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>         |
 | `pbac_alpha`    | Degree of partial oxidation by implicit particle-associated bacteria           | 1.0           | dimensionless                                               |
-| `lbac_Vmax_doc` | Maximum DOC uptake rate of sharing bacteria                                    | 6.7/86400     | mol C (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>                        |
-| `lbac_Vmax_no3` | Maximum NO<sub>3</sub> uptake rate of sharing bacteria                         | 7.2/86400     | mol N (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>                        |
-| `lbac_Vmax_dFe` | Maximum dissolved iron uptake rate of sharing bacteria                             | 0.00010/86400 | mol Fe (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>                       |
-| `lbac_Vmax_nh4` | Maximum NH<sub>4</sub> uptake rate of sharing bacteria                             | 0.5/86400     | mol N (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>                        |
-| `lbac_poxy`     | O<sub>2</sub> diffusive uptake limit of sharing bacteria                           | 450.0/86400   | (mmol C biomass m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup> |
-| `lbac_kno3`     | Half-saturation coefficient for NO<sub>3</sub> uptake by sharing bacteria          | 15.0          | mmol N m<sup>-3</sup>                                       |
-| `lbac_kdoc`     | Half-saturation coefficient for DOC uptake by sharing bacteria                     | 100.0         | mmol C m<sup>-3</sup>                                       |
-| `lbac_kfer`     | Half-saturation coefficient for dissolved iron uptake by sharing bacteria          | 0.35          | µmol Fe m<sup>-3</sup>                                      |
-| `lbac_knh4`     | Half-saturation coefficient for NH<sub>4</sub> uptake by sharing bacteria          | 0.30          | mmol N m<sup>-3</sup>                                       |
-| `lbac_alpha`    | Degree of partial oxidation by sharing bacteria                                    | 0.50          | dimensionless                                               |
-| `lbac_beta`     | Fraction of partially oxidized material directed to short-chain DOM                | 0.10          | dimensionless                                               |
-| `lbac_fele`     | Fraction of electrons allocated to biosynthesis by sharing bacteria                | 0.15          | dimensionless                                               |
-| `obac_Vmax_doc` | Maximum DOC uptake rate of selfish bacteria                                    | 6.7/86400     | mol C (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>                        |
-| `obac_Vmax_no3` | Maximum NO<sub>3</sub> uptake rate of selfish bacteria                         | 7.2/86400     | mol N (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>                        |
-| `obac_Vmax_dFe` | Maximum dissolved iron uptake rate of selfish bacteria                             | 0.00010/86400 | mol Fe (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>                       |
-| `obac_Vmax_nh4` | Maximum NH<sub>4</sub> uptake rate of selfish bacteria                             | 0.5/86400     | mol N (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>                        |
-| `obac_poxy`     | O<sub>2</sub> diffusive uptake limit of selfish bacteria                           | 450.0/86400   | (mmol C biomass m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup> |
-| `obac_kno3`     | Half-saturation coefficient for NO<sub>3</sub> uptake by selfish bacteria          | 15.0          | mmol N m<sup>-3</sup>                                       |
-| `obac_kdoc`     | Half-saturation coefficient for DOC uptake by selfish bacteria                     | 200.0         | mmol C m<sup>-3</sup>                                       |
-| `obac_kfer`     | Half-saturation coefficient for dissolved iron uptake by selfish bacteria          | 0.35          | µmol Fe m<sup>-3</sup>                                      |
-| `obac_knh4`     | Half-saturation coefficient for NH<sub>4</sub> uptake by selfish bacteria          | 0.30          | mmol N m<sup>-3</sup>                                       |
-| `obac_fele`     | Fraction of electrons allocated to biosynthesis by selfish bacteria                | 0.05          | dimensionless                                               |
-| `sbac_Vmax_doc` | Maximum DOC uptake rate of scavenging bacteria                                     | 2.23/86400     | mol C (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>                        |
-| `sbac_Vmax_no3` | Maximum NO<sub>3</sub> uptake rate of scavenging bacteria                          | 2.4/86400     | mol N (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>                        |
-| `sbac_Vmax_dFe` | Maximum dissolved iron uptake rate of scavenging bacteria                          | 0.00010/86400 | mol Fe (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>                       |
-| `sbac_Vmax_nh4` | Maximum NH<sub>4</sub> uptake rate of scavenging bacteria                          | 0.067/86400   | mol N (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>                        |
-| `sbac_poxy`     | O<sub>2</sub> diffusive uptake limit of scavenging bacteria                        | 450.0/86400   | (mmol C biomass m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup> |
-| `sbac_kno3`     | Half-saturation coefficient for NO<sub>3</sub> uptake by scavenging bacteria       | 15.0          | mmol N m<sup>-3</sup>                                       |
-| `sbac_kdoc`     | Half-saturation coefficient for DOC uptake by scavenging bacteria                  | 10.0          | mmol C m<sup>-3</sup>                                       |
-| `sbac_kfer`     | Half-saturation coefficient for dissolved iron uptake by scavenging bacteria       | 0.35          | µmol Fe m<sup>-3</sup>                                      |
-| `sbac_knh4`     | Half-saturation coefficient for NH<sub>4</sub> uptake by scavenging bacteria       | 0.10          | mmol N m<sup>-3</sup>                                       |
-| `sbac_fele`     | Fraction of electrons allocated to biosynthesis by scavenging bacteria             | 0.15          | dimensionless                                               |
-| `donpersist`    | Fraction of long-chain DON converted to short-chain DON rather than NH<sub>4</sub> | 0.4           | dimensionless                                               |
-| `bac_C2N`       | Heterotrophic bacterial biomass carbon-to-nitrogen ratio                           | 5.0           | mol C (mol N)<sup>-1</sup>                                  |
-| `bac_C2Fe`      | Heterotrophic bacterial biomass carbon-to-iron ratio                               | 1.0/40e-6     | mol C (mol Fe)<sup>-1</sup>                                 |
-| `baclmor`       | Heterotrophic bacterial linear mortality rate constant                             | 0.005/86400   | s<sup>-1</sup>                                              |
-| `bacqmor`       | Heterotrophic bacterial quadratic mortality rate constant                          | 0.10/86400    | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>         |
-| `aox_knh4`         | Anammox NH<sub>4</sub> half-saturation coefficient                          | 0.5           | mmol N m<sup>-3</sup>                                                |
-| `aox_mumax`        | Anammox maximum growth rate                                                 | 0.0025/86400  | s<sup>-1</sup>                                                       |
-| `bottom_thickness` | Bottom layer thickness                                                      | 0.1           | m                                                                    |
+| `lbac_Vmax_doc` | Maximum DOC uptake rate of sharing bacteria                                    | 6.7/86400     | mol C (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>           |
+| `lbac_Vmax_no3` | Maximum NO<sub>3</sub> uptake rate of sharing bacteria                         | 7.2/86400     | mol N (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>           |
+| `lbac_Vmax_dFe` | Maximum dissolved iron uptake rate of sharing bacteria                         | 0.00010/86400 | mol Fe (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>          |
+| `lbac_Vmax_nh4` | Maximum NH<sub>4</sub> uptake rate of sharing bacteria                         | 0.5/86400     | mol N (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>           |
+| `lbac_poxy`     | O<sub>2</sub> diffusive uptake limit of sharing bacteria                       | 450.0/86400   | (mmol C biomass m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup> |
+| `lbac_kno3`     | Half-saturation coefficient for NO<sub>3</sub> uptake by sharing bacteria      | 15.0          | mmol N m<sup>-3</sup>                                       |
+| `lbac_kdoc`     | Half-saturation coefficient for DOC uptake by sharing bacteria                 | 100.0         | mmol C m<sup>-3</sup>                                       |
+| `lbac_kfer`     | Half-saturation coefficient for dissolved iron uptake by sharing bacteria      | 0.35          | µmol Fe m<sup>-3</sup>                                      |
+| `lbac_knh4`     | Half-saturation coefficient for NH<sub>4</sub> uptake by sharing bacteria      | 0.30          | mmol N m<sup>-3</sup>                                       |
+| `lbac_alpha`    | Degree of partial oxidation by sharing bacteria                                | 0.50          | dimensionless                                               |
+| `lbac_beta`     | Fraction of partially oxidized material directed to short-chain DOM            | 0.10          | dimensionless                                               |
+| `lbac_fele`     | Fraction of electrons allocated to biosynthesis by sharing bacteria            | 0.15          | dimensionless                                               |
+| `obac_Vmax_doc` | Maximum DOC uptake rate of selfish bacteria                                    | 6.7/86400     | mol C (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>           |
+| `obac_Vmax_no3` | Maximum NO<sub>3</sub> uptake rate of selfish bacteria                         | 7.2/86400     | mol N (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>           |
+| `obac_Vmax_dFe` | Maximum dissolved iron uptake rate of selfish bacteria                         | 0.00010/86400 | mol Fe (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>          |
+| `obac_Vmax_nh4` | Maximum NH<sub>4</sub> uptake rate of selfish bacteria                         | 0.5/86400     | mol N (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>           |
+| `obac_poxy`     | O<sub>2</sub> diffusive uptake limit of selfish bacteria                       | 450.0/86400   | (mmol C biomass m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup> |
+| `obac_kno3`     | Half-saturation coefficient for NO<sub>3</sub> uptake by selfish bacteria      | 15.0          | mmol N m<sup>-3</sup>                                       |
+| `obac_kdoc`     | Half-saturation coefficient for DOC uptake by selfish bacteria                 | 200.0         | mmol C m<sup>-3</sup>                                       |
+| `obac_kfer`     | Half-saturation coefficient for dissolved iron uptake by selfish bacteria      | 0.35          | µmol Fe m<sup>-3</sup>                                      |
+| `obac_knh4`     | Half-saturation coefficient for NH<sub>4</sub> uptake by selfish bacteria      | 0.30          | mmol N m<sup>-3</sup>                                       |
+| `obac_fele`     | Fraction of electrons allocated to biosynthesis by selfish bacteria            | 0.05          | dimensionless                                               |
+| `sbac_Vmax_doc` | Maximum DOC uptake rate of scavenging bacteria                                 | 2.23/86400     | mol C (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>          |
+| `sbac_Vmax_no3` | Maximum NO<sub>3</sub> uptake rate of scavenging bacteria                      | 2.4/86400     | mol N (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>           |
+| `sbac_Vmax_dFe` | Maximum dissolved iron uptake rate of scavenging bacteria                      | 0.00010/86400 | mol Fe (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>          |
+| `sbac_Vmax_nh4` | Maximum NH<sub>4</sub> uptake rate of scavenging bacteria                      | 0.067/86400   | mol N (mol C-biomass)<sup>-1</sup> s<sup>-1</sup>           |
+| `sbac_poxy`     | O<sub>2</sub> diffusive uptake limit of scavenging bacteria                    | 450.0/86400   | (mmol C biomass m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup> |
+| `sbac_kno3`     | Half-saturation coefficient for NO<sub>3</sub> uptake by scavenging bacteria   | 15.0          | mmol N m<sup>-3</sup>                                       |
+| `sbac_kdoc`     | Half-saturation coefficient for DOC uptake by scavenging bacteria              | 10.0          | mmol C m<sup>-3</sup>                                       |
+| `sbac_kfer`     | Half-saturation coefficient for dissolved iron uptake by scavenging bacteria   | 0.35          | µmol Fe m<sup>-3</sup>                                      |
+| `sbac_knh4`     | Half-saturation coefficient for NH<sub>4</sub> uptake by scavenging bacteria   | 0.10          | mmol N m<sup>-3</sup>                                       |
+| `sbac_fele`     | Fraction of electrons allocated to biosynthesis by scavenging bacteria         | 0.15          | dimensionless                                               |
+| `donpersist`    | Fraction of long-chain DON converted to short-chain DON rather than NH<sub>4</sub> | 0.4           | dimensionless                                           |
+| `bac_C2N`       | Heterotrophic bacterial biomass carbon-to-nitrogen ratio                       | 5.0           | mol C (mol N)<sup>-1</sup>                                  |
+| `bac_C2Fe`      | Heterotrophic bacterial biomass carbon-to-iron ratio                           | 1.0/40e-6     | mol C (mol Fe)<sup>-1</sup>                                 |
+| `baclmor`       | Heterotrophic bacterial linear mortality rate constant                         | 0.005/86400   | s<sup>-1</sup>                                              |
+| `bacqmor`       | Heterotrophic bacterial quadratic mortality rate constant                      | 0.10/86400    | (mmol C m<sup>-3</sup>)<sup>-1</sup> s<sup>-1</sup>         |
+| `aox_knh4`         | Anammox NH<sub>4</sub> half-saturation coefficient                          | 0.5           | mmol N m<sup>-3</sup>                                       |
+| `aox_mumax`        | Anammox maximum growth rate                                                 | 0.0025/86400  | s<sup>-1</sup>                                              |
+| `bottom_thickness` | Bottom layer thickness                                                      | 0.1           | m                                                           |
+| `fburymin`         | Minimum fraction of particulate carbon permanently buried                   | 0.05          | dimensionless |
+| `fburyscaler`      | Scaler on fraction of particulate carbon permanently buried                 | 0.70          | dimensionless |
+| `fburykflux`      | Half-saturation coefficient for the burial of detrital carbon                | 7.0           | mmol C m<sup>-2</sup> day<sup>-2</sup>                       |
+
 
 
 ---
@@ -3310,11 +3321,17 @@ The fraction of organic matter buried (`fbury(i,j)`, $F_{bury}^{C}$, [dimensionl
 
 $$
 \begin{align}
-F_{bury}^{C} =& \quad 0.013 + 0.53 \dfrac{\left(f_{org}\right)^{2}}{\left(7 + f_{org}\right)^{2}}
+F_{bury}^{C} =& \quad F_{bury}^{C,min} + F_{bury}^{C,scaler} \dfrac{\left(f_{org}\right)^{2}}{\left(F_{bury}^{C,K} + f_{org}\right)^{2}}
 \end{align}
 $$
 
-where $f_{org}$ is the rain rate of organic carbon detritus on the seafloor in [mmol C m<sup>-2</sup> s<sup>-1</sup>]. As organic matter rains down at a more rapid rate, the fraction of incident organic carbon, organic iron and $CaCO_3$ that is buried increases.
+_where_ <br>
+- $f_{org}$ is the rain rate of organic carbon detritus on the seafloor in [mmol C m<sup>-2</sup> s<sup>-1</sup>].  <br>
+- $F_{bury}^{C,min}$ is the minimum fraction of organic carbon buried on contact with the sea floor (`fburymin`, [mol C (mol C)<sup>-1</sup>]). <br>
+- $F_{bury}^{C,scaler}$ is the scaler increasing organic carbon burial with rain rate (`fburyscaler`, [mol C (mol C)<sup>-1</sup>]). <br>
+- $F_{bury}^{C,K}$ is the half-saturation constant for the burial of detrital carbon (`fburykflux`, [mol C m<sup>-2</sup> day<sup>-1</sup>]).
+
+As organic matter rains down at a more rapid rate, the fraction of incident organic carbon, silica and $CaCO_3$ that is buried increases.
 
 The burial of iron that sinks to the sediment is treated differently to organic matter. According to [Dale et al. (2015)](https://doi.org/10.1002/2014GB005017), the flux of iron from the sediments into the overlying water column is a function of oxygen and the amount of organic carbon being remineralised in the sediment, with oxic sediments having much lower fluxes than reducing, anoxic sediments. We derive instead an estimate of the fraction of iron that is permanently buried (`ffebury(i,j)`, $F_{bury}^{Fe}$, [dimensionless]) from their relationship. Specifically, the fraction of iron that rains onto the sedimment and is permanently buried is equal to:
 
